@@ -134,12 +134,23 @@
     </div>
   </div>
 
-  <!-- Thong bao khi lam bai (thay alert() - luat R2) -->
+  <!-- Thong bao trong trang hoc sinh (thay alert() - luat R2) -->
   <div id="examNoticeModal" class="overlay" style="display: none; z-index: 104;" role="dialog" aria-modal="true" aria-labelledby="examNoticeTitle">
     <div class="lock-screen" style="max-width: 420px;">
       <h3 id="examNoticeTitle" style="margin-bottom: 12px;">Thông báo</h3>
       <p id="examNoticeText" style="margin-bottom: 20px;"></p>
-      <button type="button" id="btnExamNoticeOk" class="btn btn-primary btn-block" onclick="closeModal('examNoticeModal')">Quay lại làm bài</button>
+      <button type="button" id="btnExamNoticeOk" class="btn btn-primary btn-block" onclick="closeModal('examNoticeModal')">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Xac nhan dang xuat (thay confirm() - luat R2) -->
+  <div id="logoutConfirmModal" class="overlay" style="display: none; z-index: 104;" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
+    <div class="lock-screen" style="max-width: 380px;">
+      <h3 id="logoutConfirmTitle" style="margin-bottom: 20px;">Đăng xuất khỏi tài khoản thí sinh?</h3>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" id="btnLogoutCancel" class="btn btn-outline" style="flex: 1;" onclick="closeModal('logoutConfirmModal')">Huỷ</button>
+        <button type="button" id="btnLogoutConfirm" class="btn btn-primary" style="flex: 1;" onclick="window.location.href = 'index.html'">Đăng xuất</button>
+      </div>
     </div>
   </div>
 

@@ -73,7 +73,7 @@ function showWelcomeOnce() {
 }
 
 function logoutStudent() {
-  if (confirm("Đăng xuất khỏi tài khoản thí sinh?")) window.location.href = "index.html";
+  openModal("logoutConfirmModal"); // modal trong trang, khong dung confirm() (luat R2)
 }
 
 // Dem so cau da tra loi hop le
@@ -325,7 +325,7 @@ async function startExam(examId) {
       SubmissionKey.clear(examId, currentStudent);
     }
     if (!examDetail || !examDetail.questions || examDetail.questions.length === 0) {
-      alert("Đề thi này chưa có nội dung câu hỏi!");
+      showExamNotice("Không vào được đề", "Đề thi này chưa có nội dung câu hỏi!");
       return;
     }
 
@@ -389,10 +389,10 @@ async function startExam(examId) {
     }
     // De bat buoc SEB ma dang o trinh duyet thuong
     if (err.status === 403 && err.data && err.data.needsSeb) {
-      alert("Đề này bắt buộc làm trên Safe Exam Browser. Hãy bấm \"Mở bằng Safe Exam Browser\" ở danh sách đề.");
+      showExamNotice("Cần Safe Exam Browser", "Đề này bắt buộc làm trên Safe Exam Browser. Hãy bấm \"Mở bằng Safe Exam Browser\" ở danh sách đề.");
       return loadAssignedExams();
     }
-    alert(err.status === 409 ? err.message : "Lỗi khi tải đề thi: " + err.message);
+    showExamNotice("Không vào được đề", err.status === 409 ? err.message : "Lỗi khi tải đề thi: " + err.message);
     if (err.status === 409) loadAssignedExams();
   }
 }
@@ -554,7 +554,7 @@ function confirmSubmit() {
   const missing = missingCount();
   if (missing > 0) {
     updateSubmitState();
-    showExamNotice("Chưa làm đủ bài", `Còn ${missing} câu chưa trả lời. Bạn cần làm đủ tất cả các câu mới được nộp bài.`);
+    showExamNotice("Chưa làm đủ bài", `Còn ${missing} câu chưa trả lời. Bạn cần làm đủ tất cả các câu mới được nộp bài.`, "Quay lại làm bài");
     return;
   }
 
@@ -580,10 +580,11 @@ function acceptSubmitConfirm() {
   if (!isSubmitting) doSubmitExam();
 }
 
-// Thong bao trong trang luc lam bai (thay alert())
-function showExamNotice(title, text) {
+// Thong bao trong trang hoc sinh (thay alert() - luat R2)
+function showExamNotice(title, text, button = "Đóng") {
   document.getElementById("examNoticeTitle").textContent = title;
   document.getElementById("examNoticeText").textContent = text;
+  document.getElementById("btnExamNoticeOk").textContent = button;
   document.getElementById("examNoticeModal").style.display = "flex";
 }
 
@@ -625,7 +626,7 @@ async function doSubmitExam() {
       const network = !err.status || err.status >= 500;
       showExamNotice("Chưa nộp được bài", network
         ? "Không thể nộp bài do lỗi kết nối. Vui lòng kiểm tra Wifi/4G và bấm Thử nộp lại. Bài làm của bạn vẫn được giữ nguyên!"
-        : "Không nộp được bài: " + err.message);
+        : "Không nộp được bài: " + err.message, "Quay lại làm bài");
       return;
     }
   }
