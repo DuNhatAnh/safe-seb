@@ -13,7 +13,8 @@ const TF_LETTERS = "abcd";
 const TF_SCALE = [0, 0.1, 0.25, 0.5, 1]; // Thang THPT 2025: dung 0/1/2/3/4 y
 const SHORT_MAX_LEN = 4;
 const NUMBER_HINT = "Ví dụ: 0,75 · -12 · 1/2 · 2 1/3";
-const FILL_KEYPADS = { number: "Bàn phím số", chem: "Bàn phím Hóa học", text: "Bàn phím của máy" };
+const FILL_KEYPADS = { number: "Bàn phím số", sci: "Bàn phím số khoa học (×10ⁿ)", chem: "Bàn phím Hóa học", text: "Bàn phím của máy" };
+const SCI_HINT = "Ví dụ: 1,6×10^-19 · 3×10^8 · 0,25 (bấm ×10ⁿ rồi nhập số mũ).";
 
 const str = v => String(v ?? "").trim();
 
@@ -64,11 +65,50 @@ function chemHtml(value) {
   return escapeHtml(String(value ?? "")).replace(/([A-Za-z)\]])(\d+)/g, "$1<sub>$2</sub>");
 }
 
+// ---- So khoa hoc (dang dien keypad "sci", vd Vat li): a×10^n
+const SUP_SIGNS = { "⁻": "-", "⁺": "+" };
+
+// Doc so co the viet dang khoa hoc: "1,6×10^-19", "1.6e-19", "1,6.10^-19", "1,6*10^-19", "1,6·10^-19", "3×10⁸", "10^-3".
+// Khong phai dang khoa hoc -> parseNumber (so thuong, phan so, hon so). Khong doc duoc -> null.
+function parseSciNumber(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  // Bo dau cach CHI de khop dang khoa hoc ("1,6 × 10^-19"); so thuong / hon so ("2 1/3") doc bang chuoi goc
+  let s = raw.replace(/\s+/g, "");
+  // So mu viet bang ky tu nho (10⁻¹⁹) -> 10^-19
+  s = s.replace(/10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, e) => "10^" + [...e].map(c => SUP_SIGNS[c] ?? String(SUP_DIGITS.indexOf(c))).join(""));
+  const m = /^(?:(-?[\d.,]+)(?:[×xX*·.]))?10\^\{?([-+]?\d+)\}?$/.exec(s) || /^(-?[\d.,]+)[eE]([-+]?\d+)$/.exec(s);
+  if (!m) return parseNumber(raw);
+  const mantissa = m[1] === undefined ? 1 : parseNumber(m[1]);
+  const exponent = Number(m[2]);
+  if (mantissa === null || !Number.isInteger(exponent) || Math.abs(exponent) > 300) return null;
+  const v = mantissa * Math.pow(10, exponent);
+  return Number.isFinite(v) ? v : null;
+}
+
+// So 2 so khoa hoc theo sai lech TUONG DOI (so rat nho / rat lon: 1,6e-19 khac 1,7e-19)
+function sameSciValue(a, b) {
+  if (a === null || b === null) return false;
+  if (a === b) return true;
+  return Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
+}
+
+// Hien thi so khoa hoc go tay: 1,6×10^-19 / 1,6e-19 -> 1,6×10<sup>-19</sup>
+function sciHtml(value) {
+  return escapeHtml(String(value ?? ""))
+    .replace(/(?:[×xX*·.])?10\^\{?([-+]?\d+)\}?/g, (m, e) => (/^[×xX*·.]/.test(m) ? "×" : "") + "10<sup>" + e + "</sup>")
+    .replace(/(\d)[eE]([-+]?\d+)/g, "$1×10<sup>$2</sup>");
+}
+
 function fillKeypad(q) {
   if (FILL_KEYPADS[q?.keypad]) return q.keypad;
   if (q?.type === "short_number") return "number";
   const answers = fillAnswers(q);
-  if (answers.length) return answers.every(a => parseNumber(a) !== null) ? "number" : "text";
+  if (answers.length) {
+    if (answers.every(a => parseNumber(a) !== null)) return "number";
+    if (answers.every(a => parseSciNumber(a) !== null)) return "sci";
+    return "text";
+  }
   return q?.numeric ? "number" : "text";
 }
 
@@ -81,11 +121,20 @@ const KEYPAD_ROWS = [
   [["0", "0"], [",", ","], [".", "."], ["space", "Dấu cách"]]
 ];
 
-function numberKeypadHtml() {
-  const key = ([k, label]) => `<button type="button" class="keypad-key${/^\d$/.test(k) ? "" : " keypad-key-sym"}" data-key="${k}" aria-label="${k === "back" ? "Xoá 1 ký tự" : k === "space" ? "Dấu cách" : label}">${escapeHtml(label)}</button>`;
+// Ban phim so khoa hoc: thay "Dau cach" bang ×10ⁿ (chen "×10^", sau do nhap so mu)
+const SCI_KEYPAD_ROWS = [
+  [["7", "7"], ["8", "8"], ["9", "9"], ["back", "Xoá"]],
+  [["4", "4"], ["5", "5"], ["6", "6"], ["-", "-"]],
+  [["1", "1"], ["2", "2"], ["3", "3"], ["×10^", "×10ⁿ"]],
+  [["0", "0"], [",", ","], [".", "."], ["/", "/"]]
+];
+
+function numberKeypadHtml(rows = KEYPAD_ROWS, label = "Bàn phím nhập số") {
+  const aria = (k, text) => (k === "back" ? "Xoá 1 ký tự" : k === "space" ? "Dấu cách" : k === "×10^" ? "nhân 10 mũ" : text);
+  const key = ([k, text]) => `<button type="button" class="keypad-key${/^\d$/.test(k) ? "" : " keypad-key-sym"}" data-key="${escapeHtml(k)}" aria-label="${aria(k, text)}">${escapeHtml(text)}</button>`;
   return `
-    <div class="num-keypad" role="group" aria-label="Bàn phím nhập số">
-      ${KEYPAD_ROWS.map(row => row.map(key).join("")).join("")}
+    <div class="num-keypad" role="group" aria-label="${label}">
+      ${rows.map(row => row.map(key).join("")).join("")}
       <button type="button" class="keypad-key keypad-key-sym keypad-wide" data-key="clear">Xoá hết</button>
     </div>`;
 }
@@ -112,19 +161,20 @@ function chemKeypadHtml() {
 // O nhap dap an cua dang dien
 // O so: inputmode="none" -> dien thoai khong bat ban phim cua may, dung ban phim rieng ben duoi
 // (may tinh van go phim binh thuong).
-// keypad: "number" | "chem" -> inputmode="none" + ban phim rieng; "text" -> ban phim cua may.
-// Ban phim Hoa: them dong xem truoc (chi so duoi), exam.js cap nhat khi go (data-live-preview).
+// keypad: "number" | "sci" | "chem" -> inputmode="none" + ban phim rieng; "text" -> ban phim cua may.
+// Ban phim Hoa / so khoa hoc: them dong xem truoc (chi so duoi / so mu), exam.js cap nhat khi go (data-live-preview).
 function typedInputHtml(raw, { keypad = "text", numeric = false, maxLength = 0, placeholder = "", hint = "", boxes = false }) {
   const pad = numeric ? "number" : keypad;
-  const ownKeypad = pad === "number" || pad === "chem";
+  const ownKeypad = pad === "number" || pad === "sci" || pad === "chem";
   return `
     ${boxes ? '<div class="answer-boxes-label">Đáp án:</div>' : ""}
     <input type="text" class="form-control answer-input ${boxes ? "answer-boxes" : ""}" data-ans="input"
       ${ownKeypad ? 'inputmode="none"' : ""} ${maxLength ? `maxlength="${maxLength}"` : ""}
       placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(raw ?? "")}" autocomplete="off" autocapitalize="off" spellcheck="false">
     ${pad === "chem" ? `<div class="chem-preview" data-live-preview>${chemHtml(raw ?? "")}</div>` : ""}
+    ${pad === "sci" ? `<div class="chem-preview sci-preview" data-live-preview>${sciHtml(raw ?? "")}</div>` : ""}
     <div class="field-error" style="display:none;"></div>
-    ${pad === "number" ? numberKeypadHtml() : pad === "chem" ? chemKeypadHtml() : ""}
+    ${pad === "number" ? numberKeypadHtml() : pad === "sci" ? numberKeypadHtml(SCI_KEYPAD_ROWS, "Bàn phím số khoa học") : pad === "chem" ? chemKeypadHtml() : ""}
     <div class="field-hint">${escapeHtml(hint)}</div>`;
 }
 
@@ -308,7 +358,8 @@ const QUESTION_TYPES = {
       `"answers": mảng các đáp án chấp nhận, ít nhất 1 (vd ["0,5"] hoặc ["Hà Nội", "Ha Noi"]).`,
       `Mọi đáp án đều là số: chấm theo giá trị (3/4 = 0,75 = 0.75). Ngược lại: so chữ, không phân biệt hoa/thường, bỏ khoảng trắng thừa (có dấu và không dấu là khác nhau).`,
       `"max_length" (tuỳ chọn): số ký tự tối đa, tính cả dấu "-" và dấu phẩy. Câu trả lời ngắn kiểu phiếu THPT: 4.`,
-      `"keypad" (tuỳ chọn): "number" = bàn phím số (chỉ khi mọi đáp án là số), "chem" = bàn phím Hóa học, "text" = bàn phím của máy. Bỏ trống: đáp án là số thì dùng bàn phím số.`,
+      `"keypad" (tuỳ chọn): "number" = bàn phím số (chỉ khi mọi đáp án là số), "sci" = bàn phím số khoa học ×10ⁿ, "chem" = bàn phím Hóa học, "text" = bàn phím của máy. Bỏ trống: đáp án là số thì bàn phím số, dạng a×10^n thì bàn phím số khoa học.`,
+      `"keypad": "sci" (số rất lớn / rất nhỏ, vd Vật lí): đáp án viết "1,6×10^-19" (hoặc "1.6e-19"). Chấm theo giá trị: 1,6×10^-19 = 1.6e-19 = 16×10^-20.`,
       `"keypad": "chem" (công thức / phương trình Hóa): đáp án viết thường như "H2SO4", "Fe + 2HCl → FeCl2 + H2" (hoặc \\ce{...}). Chấm phân biệt chữ hoa/thường (CO khác Co), bỏ dấu cách, -> / → / = là một, <=> / ⇌ là một, bỏ qua ↑ ↓.`
     ],
     example: {
@@ -337,13 +388,15 @@ const QUESTION_TYPES = {
         out.keypad = keypad;
         const notNumber = keypad === "number" ? answers.find(a => parseNumber(a) === null) : undefined;
         if (notNumber !== undefined) errors.push(`đáp án "${notNumber}" không phải số hợp lệ (bàn phím số chỉ dùng cho đáp án số)`);
+        const notSci = keypad === "sci" ? answers.find(a => parseSciNumber(a) === null) : undefined;
+        if (notSci !== undefined) errors.push(`đáp án "${notSci}" không phải số hợp lệ (bàn phím số khoa học: vd "1,6×10^-19")`);
       }
       return { q: out, errors };
     },
 
     renderPreview: q => {
       const extra = [FILL_KEYPADS[fillKeypad(q)], fillMaxLength(q) ? `tối đa ${fillMaxLength(q)} ký tự` : ""].filter(Boolean).join(" · ");
-      const show = fillKeypad(q) === "chem" ? chemHtml : renderMath;
+      const show = fillKeypad(q) === "chem" ? chemHtml : fillKeypad(q) === "sci" ? sciHtml : renderMath;
       return `<div class="pv-row pv-correct">Đáp án chấp nhận: <strong>${fillAnswers(q).map(show).join(" | ")}</strong></div>
         <div class="pv-row field-hint">${escapeHtml(extra)}</div>`;
     },
@@ -381,19 +434,20 @@ const QUESTION_TYPES = {
       const maxLength = fillMaxLength(q);
       const boxes = numeric && maxLength > 0;
       const hint = numeric ? NUMBER_HINT
+        : keypad === "sci" ? SCI_HINT
         : keypad === "chem" ? "Bấm nguyên tố và số trên bàn phím Hóa học; chữ số sau nguyên tố tự thành chỉ số (H2SO4 → H₂SO₄). Phân biệt chữ hoa / thường."
           : "Nhập câu trả lời ngắn gọn, chính xác.";
       return typedInputHtml(raw ?? answer, {
         keypad,
         maxLength,
         boxes,
-        placeholder: boxes ? "" : numeric ? "Nhập đáp án số..." : keypad === "chem" ? "Nhập công thức..." : "Nhập câu trả lời...",
+        placeholder: boxes ? "" : numeric || keypad === "sci" ? "Nhập đáp án số..." : keypad === "chem" ? "Nhập công thức..." : "Nhập câu trả lời...",
         hint: [maxLength ? `Tối đa ${maxLength} ký tự.` : "", hint].filter(Boolean).join(" ")
       });
     },
 
-    // Dong xem truoc khi dang go (ban phim Hoa: chi so duoi)
-    livePreview: (q, value) => (fillKeypad(q) === "chem" ? chemHtml(value) : ""),
+    // Dong xem truoc khi dang go (ban phim Hoa: chi so duoi; so khoa hoc: so mu)
+    livePreview: (q, value) => (fillKeypad(q) === "chem" ? chemHtml(value) : fillKeypad(q) === "sci" ? sciHtml(value) : ""),
 
     update(q, prev, el) {
       const v = el.value.trim();
@@ -401,11 +455,16 @@ const QUESTION_TYPES = {
       const maxLength = fillMaxLength(q);
       if (maxLength && v.length > maxLength) return { invalid: `Quá ${maxLength} ký tự.` };
       if (fillKeypad(q) === "number" && parseNumber(v) === null) return { invalid: "Sai định dạng số, xem ví dụ bên dưới." };
+      if (fillKeypad(q) === "sci" && parseSciNumber(v) === null) return { invalid: "Sai định dạng số, xem ví dụ bên dưới." };
       return { value: v, log: `nhập "${v}"` };
     },
 
     isAnswered: a => typeof a === "string" && a !== "",
     grade: (q, a) => {
+      if (fillKeypad(q) === "sci") {
+        const u = parseSciNumber(a);
+        return fillAnswers(q).some(x => sameSciValue(parseSciNumber(x), u)) ? 1 : 0;
+      }
       if (fillKeypad(q) !== "chem") return matchTypedAnswer(a, fillAnswers(q)) ? 1 : 0;
       const u = normalizeChem(a);
       return u !== "" && fillAnswers(q).some(x => normalizeChem(x) === u) ? 1 : 0;
@@ -465,6 +524,7 @@ const BUILTIN_KINDS = [
   { id: "fill", name: "Dạng điền", base: "fill", points: 0.5 },
   { id: "short_number", name: "Trả lời ngắn (phiếu 4 ô)", base: "fill", points: 0.5, settings: { max_length: SHORT_MAX_LEN, keypad: "number" } },
   { id: "fill_chem", name: "Điền công thức / phương trình Hóa", base: "fill", points: 0.5, settings: { keypad: "chem" } },
+  { id: "fill_sci", name: "Điền số khoa học (×10ⁿ)", base: "fill", points: 0.5, settings: { keypad: "sci" } },
   { id: "essay_manual", name: "Tự luận (giáo viên chấm)", base: "essay_manual", points: 1 }
 ];
 // Ten cu van nhan khi nhap JSON: "essay" (tu luan ngan), "short" -> dang dien
@@ -814,6 +874,7 @@ function buildRulesText(kinds = []) {
     "   Giữ nguyên nội dung, giữ đúng số phần và thứ tự các phần như đề gốc. Lấy đáp án từ phần đáp án/lời giải của đề.",
     "   Chọn dạng theo cách thí sinh làm: chọn 1 phương án → single; 4 ý đúng/sai → true_false;",
     "   điền số kiểu phiếu THPT → short_number; điền công thức / phương trình Hóa → fill_chem;",
+    "   điền số rất lớn / rất nhỏ dạng a×10^n (vd Vật lí) → fill_sci, đáp án viết \"1,6×10^-19\";",
     "   điền đáp án khác → fill; làm ra giấy → essay_manual.",
     '   Đáp án của fill_chem viết chữ thường, không cần \\\\ce: "H2SO4", "Fe + 2HCl → FeCl2 + H2".',
     '   Câu có hình vẽ: đưa mã base64 của hình vào "image" của câu đó; nếu không trích được',
