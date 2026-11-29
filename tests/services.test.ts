@@ -691,7 +691,40 @@ test("bàn phím Hóa (fill_chem): chấm phân biệt hoa/thường, bỏ dấu
   // Dang dien thuong (khong phai ban phim Hoa) van khong phan biet hoa/thuong nhu cu
   const text = grading.normalize({ parts: [{ type: "fill", questions: [{ question: "?", answers: ["CO"] }] }] }).questions;
   assert.equal(grading.grade(text, { 0: "co" }).entries[0].points, 0.5);
-  assert.match(grading.normalize({ parts: [{ type: "fill", questions: [{ question: "?", answers: ["1"], keypad: "abc" }] }] }).errors.join(" "), /"keypad" phải là "number", "chem", "text"/);
+  assert.match(grading.normalize({ parts: [{ type: "fill", questions: [{ question: "?", answers: ["1"], keypad: "abc" }] }] }).errors.join(" "), /"keypad" phải là "number", "sci", "chem", "text"/);
+});
+
+test("bàn phím số khoa học (fill_sci): chấm theo giá trị với sai lệch tương đối, nhận nhiều cách viết ×10ⁿ", () => {
+  const exam = grading.normalize({
+    subject: "vat_li",
+    parts: [{ type: "fill_sci", questions: [
+      { question: "Điện tích electron (độ lớn, C)?", answers: ["1,6×10^-19"] },
+      { question: "Tốc độ ánh sáng (m/s)?", answers: ["3.10^8"] },
+      { question: "Số thường vẫn được", answers: ["0,25"] }
+    ] }]
+  });
+  assert.deepEqual(exam.errors, []);
+  assert.ok(exam.questions.every(q => q.keypad === "sci" && q.points === 0.5));
+  const score = (answers: Record<number, string>) => grading.grade(exam.questions, answers).entries.map(e => e.points);
+  assert.deepEqual(score({ 0: "1,6×10^-19", 1: "3×10^8", 2: "1/4" }), [0.5, 0.5, 0.5]);
+  assert.deepEqual(score({ 0: "1.6e-19", 1: "300000000", 2: "0.25" }), [0.5, 0.5, 0.5]);
+  assert.deepEqual(score({ 0: "16×10^-20", 1: "3x10^8", 2: "0,25" }), [0.5, 0.5, 0.5]);
+  assert.deepEqual(score({ 0: "1,6 × 10^-19", 1: "3×10⁸", 2: "0,25" }), [0.5, 0.5, 0.5]);
+  // Sai: so rat nho khac nhau KHONG duoc coi la bang nhau (so theo ti le, khong theo hieu)
+  assert.deepEqual(score({ 0: "1,7×10^-19", 1: "3×10^7", 2: "0,26" }), [0, 0, 0]);
+  assert.deepEqual(score({ 0: "1×10^-20", 1: "", 2: "abc" }), [0, 0, 0]);
+  // Gui thi sinh: chi ban phim, khong dap an
+  const sent = grading.sanitizeQuestion(exam.questions[0]);
+  assert.equal(sent.keypad, "sci");
+  assert.doesNotMatch(JSON.stringify(sent), /10\^-19|answers/);
+  // Khong ghi keypad ma dap an dang a×10^n -> tu dung ban phim so khoa hoc; dap an hong -> loi
+  const auto = grading.normalize({ parts: [{ type: "fill", questions: [{ question: "?", answers: ["6,02×10^23"] }] }] });
+  assert.equal(auto.questions[0].keypad, "sci");
+  assert.match(grading.normalize({ parts: [{ type: "fill_sci", questions: [{ question: "?", answers: ["1,6×10^"] }] }] }).errors.join(" "), /không phải số hợp lệ/);
+  // Ban phim so cu khong doi: hon so, phan so van chay; dang ×10^ khong lot vao ban phim so thuong
+  const num = grading.normalize({ parts: [{ type: "fill", questions: [{ question: "?", answers: ["2 1/3"] }] }] }).questions;
+  assert.equal(num[0].keypad, "number");
+  assert.equal(grading.grade(num, { 0: "7/3" }).entries[0].points, 0.5);
 });
 
 test("nhập JSON: môn lấy từ \"subject\", không có thì đoán theo tiêu đề; môn sai báo lỗi", () => {
