@@ -17,6 +17,13 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ---
 
+## 1.9 · 2026-11-29
+
+- **Bỏ mẫu cấu trúc đề**: nhập JSON nhận mọi cấu trúc — đề có bao nhiêu phần, phần nào dạng gì, bao nhiêu câu thì nhập đúng như vậy, không còn hỏi tạo mẫu mới.
+- **Dạng điền** gộp "trả lời ngắn" và "tự luận ngắn": chọn số ký tự tối đa (4 = phiếu THPT) và bàn phím (bàn phím số / bàn phím của máy). Đề và kết quả cũ vẫn hiển thị, chấm điểm như trước.
+- **Trang Dạng câu hỏi** (thay "Định dạng cấu trúc đề"): xem các dạng, **thêm dạng mới** (dạng gốc + cài đặt + điểm mặc định mỗi câu) để dùng ở `"type"` khi nhập JSON.
+- Khung soạn đề: **+ Thêm phần** mới, đặt **điểm mỗi câu cho cả phần** một lần. JSON không ghi điểm thì lấy điểm mặc định của dạng (trắc nghiệm 0,25 · đúng sai 1 · điền 0,5 · tự luận 1).
+
 ## 1.5 · 2026-11-29
 
 - **Nộp bài xong có lại nút Home** (app Android): thanh trạng thái / điều hướng chỉ bị ẩn khi đang làm bài; nộp bài hoặc thoát khẩn cấp là hiện lại.
