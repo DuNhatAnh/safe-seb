@@ -74,6 +74,11 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 - Nhập đề không qua giao diện: `npm run exam:import -- file.json [--dry-run]`.
 - Xuất bản đề thi lên Supabase: Lưu thông tin đề thi và toàn bộ mảng câu hỏi có cấu trúc vào bảng `exams`.
 - Danh sách đề thi đã tạo: Hiển thị mã đề, tên đề thi, thời gian làm bài, ngày tạo.
+- Cột thao tác chỉ có **nút ⋮**: bấm mở menu (nổi trên trang, bấm ra ngoài / Esc / cuộn là đóng; bấm được bằng chuột và cảm ứng) gồm **Mật khẩu & cài đặt**, **SEB · Safe Exam Browser**, **✎ Sửa**, **Ẩn đề / Hiện đề**, **Xoá** (chữ đỏ, cuối menu).
+- **Ẩn / hiện đề** (`exams.is_hidden`, mặc định `false` = hiện; migration `0012`): đề ẩn có nhãn "Đang ẩn" ở trang admin.
+  - Học sinh **không thấy** đề ẩn trong danh sách (lọc ở server, phân trang / tổng số không tính đề ẩn) và **không bắt đầu lượt mới** được (`GET /api/exam` trả 409 `hidden`: "Đề thi này hiện không mở").
+  - Ai **đang làm dở** (có vé lượt hợp lệ) vẫn vào lại, làm tiếp và nộp được: trình duyệt gửi kèm mã các đề có bản nháp (`GET /api/exams?resume=12,34`, tối đa 20), server trả đề ẩn trong số đó ở `resuming`; trang 1 hiện thẻ đó với nhãn "Đề đã đóng · chỉ làm tiếp bài đang dở".
+  - Kết quả đã nộp của đề ẩn giữ nguyên (lịch sử học sinh, trang kết quả admin). Hiện lại là học sinh thấy và vào làm như cũ.
 - Xóa cứng đề thi: Cung cấp nút "Xóa" cho từng đề thi trong danh sách. Khi quản trị viên xác nhận, hệ thống gửi lệnh `DELETE` trực tiếp lên Supabase để xóa vĩnh viễn đề thi khỏi cơ sở dữ liệu.
 
 ### 2.7. Theo dõi kết quả và Nhật ký thao tác (Audit Logs)
@@ -94,7 +99,7 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 
 | Route | Quyền | Việc |
 |---|---|---|
-| `GET /api/exams` | công khai | danh sách đề (không có câu hỏi) |
+| `GET /api/exams` | công khai | danh sách đề đang hiện (không có câu hỏi); `resume` → kèm `resuming` (đề ẩn đang làm dở) |
 | `GET /api/exam?id=&student=` | công khai | đề đã lọc đáp án; đã nộp → 409 |
 | `GET /api/history?student=` | công khai | lịch sử điểm của thí sinh |
 | `POST /api/submit` | công khai | server chấm và lưu bài |
@@ -214,6 +219,8 @@ create table if not exists exams (
   questions jsonb not null default '[]'::jsonb,
   created_at timestamp with time zone default now()
 );
+-- Cac cot them sau (migration): proctor_code, require_seb, seb_quit_password, require_password,
+-- lock_on_leave, allow_retake, is_hidden boolean not null default false (0012: an de voi hoc sinh)
 ```
 
 ### 4.2. Bảng `exam_results` (Kết quả thi và Nhật ký thao tác)
