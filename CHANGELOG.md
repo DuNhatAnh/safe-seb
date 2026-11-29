@@ -77,3 +77,10 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 - Trang học sinh không còn hộp thoại của trình duyệt: **Đăng xuất** hỏi lại bằng hộp trong trang (Huỷ / Đăng xuất); lỗi khi vào đề (đề chưa có câu hỏi, đề bắt buộc Safe Exam Browser, lỗi tải đề) báo bằng hộp trong trang có nút Đóng.
 
+
+## 1.7 · 2026-11-29
+
+- **Menu thao tác ⋮** ở danh sách đề (trang admin): Mật khẩu & cài đặt, SEB, Sửa, Ẩn / Hiện đề, Xoá gộp vào 1 nút.
+- **Ẩn / hiện đề**: đề ẩn không hiện với học sinh và không vào làm mới được; ai đang làm dở vẫn làm tiếp và nộp được. Kết quả đã nộp giữ nguyên.
+- Database: migration `0012` (`exams.is_hidden`).
+
