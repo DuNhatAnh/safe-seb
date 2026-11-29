@@ -17,6 +17,11 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ---
 
+## 1.12 · 2026-11-29
+
+- **Bàn phím số khoa học** cho câu điền (Vật lí): phím **×10ⁿ** để nhập số rất lớn / rất nhỏ như 1,6×10⁻¹⁹; xem trước số mũ ngay dưới ô; số nhập dở (vd thiếu số mũ) được báo sai định dạng.
+- Dạng mới **Điền số khoa học** (`fill_sci`): chấm theo giá trị, nhiều cách viết đều đúng (1,6×10^-19 = 1.6e-19 = 16×10^-20), số khác nhau dù rất nhỏ vẫn chấm sai.
+
 ## 1.11 · 2026-11-29
 
 - **Bàn phím Hóa học** cho câu điền: 2 trang (Nguyên tố / Số & ký hiệu), có → ⇌ ↑ ↓ và điện tích; xem trước công thức với chỉ số dưới (H2SO4 → H₂SO₄). Điện thoại không bật bàn phím riêng.
