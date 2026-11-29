@@ -14,7 +14,9 @@ import { EntryPasswordService } from "../lib/services/EntryPasswordService.ts";
 import { AppDownloadService } from "../lib/services/AppDownloadService.ts";
 import { VersionService } from "../lib/services/VersionService.ts";
 import { compareVersions, parseChangelog, requiredAppVersion } from "../lib/changelog.ts";
-import { bump, VERSION_PATTERN } from "../scripts/bump-version.ts";
+import { addChangelogEntry, bump, VERSION_PATTERN } from "../scripts/bump-version.ts";
+import fs from "node:fs";
+import path from "node:path";
 import { APP_VERSION } from "../lib/version.ts";
 import crypto from "node:crypto";
 import { AuthService } from "../lib/services/AuthService.ts";
@@ -799,6 +801,27 @@ test("phiên bản: dạng LỚN.NHỎ; nhỏ 1.0 → 1.1, lớn 1.5 → 2.0", (
   assert.equal(bump("1.9", "small"), "1.10");
   assert.equal(bump("1.5", "big"), "2.0");
   assert.throws(() => bump("1", "small"), /LỚN.NHỎ/);
+});
+
+// Loi cu: file CHANGELOG tren Windows la CRLF -> khong thay moc "---\n\n" -> muc moi bi chen xuong CUOI file
+test("tăng phiên bản: mục mới luôn chèn lên đầu (sau ---), kể cả file xuống dòng Windows (CRLF); giữ kiểu xuống dòng", () => {
+  const lf = "# Lịch sử phiên bản\n\nGiới thiệu.\n\n---\n\n## 1.1 · 2026-11-20\n\n- cũ\n";
+  const crlf = lf.replace(/\n/g, "\r\n");
+  const want = "# Lịch sử phiên bản\n\nGiới thiệu.\n\n---\n\n## 1.2 · 2026-11-30\n\n- (ghi thay đổi ở đây)\n\n## 1.1 · 2026-11-20\n\n- cũ\n";
+  assert.equal(addChangelogEntry(lf, "1.2", "2026-11-30", "small"), want);
+  assert.equal(addChangelogEntry(crlf, "1.2", "2026-11-30", "small"), want.replace(/\n/g, "\r\n"));
+  assert.match(addChangelogEntry(lf, "2.0", "2026-11-30", "big"), /## 2\.0 · 2026-11-30\n\n- \(ghi thay đổi lớn ở đây\)/);
+  // Khong co moc "---": van dat len dau (sau dong tieu de), khong noi xuong cuoi
+  const noMarker = addChangelogEntry("# Lịch sử\n\n## 1.0 · 2026-11-20\n", "1.1", "2026-11-30", "small");
+  assert.ok(noMarker.indexOf("## 1.1") < noMarker.indexOf("## 1.0"), noMarker);
+});
+
+test("CHANGELOG.md: các mục phiên bản xếp mới nhất trước", () => {
+  const text = fs.readFileSync(path.join(import.meta.dirname, "..", "CHANGELOG.md"), "utf8");
+  const versions = [...text.matchAll(/^## (\d+\.\d+) · /gm)].map(m => m[1]);
+  assert.ok(versions.length > 5);
+  const sorted = [...versions].sort((a, b) => compareVersions(b, a));
+  assert.deepEqual(versions, sorted);
 });
 
 test("cho làm lại xong: mật khẩu đề không tự đổi, cả 2 mật khẩu vẫn dùng được", async () => {

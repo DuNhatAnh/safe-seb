@@ -41,6 +41,20 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 - **Trang Dạng câu hỏi** (thay "Định dạng cấu trúc đề"): xem các dạng, **thêm dạng mới** (dạng gốc + cài đặt + điểm mặc định mỗi câu) để dùng ở `"type"` khi nhập JSON.
 - Khung soạn đề: **+ Thêm phần** mới, đặt **điểm mỗi câu cho cả phần** một lần. JSON không ghi điểm thì lấy điểm mặc định của dạng (trắc nghiệm 0,25 · đúng sai 1 · điền 0,5 · tự luận 1).
 
+## 1.8 · 2026-11-29
+
+- Sửa lỗi: **Sửa đề** có câu thuộc dạng không nằm trong mẫu đề đang chọn thì khung xem trước bị trống và bảng đề không cập nhật. Giờ mỗi câu hiển thị đúng dạng của nó, câu ngoài mẫu được báo lỗi cấu trúc ngay tại câu.
+
+## 1.7 · 2026-11-29
+
+- **Menu thao tác ⋮** ở danh sách đề (trang admin): Mật khẩu & cài đặt, SEB, Sửa, Ẩn / Hiện đề, Xoá gộp vào 1 nút.
+- **Ẩn / hiện đề**: đề ẩn không hiện với học sinh và không vào làm mới được; ai đang làm dở vẫn làm tiếp và nộp được. Kết quả đã nộp giữ nguyên.
+- Database: migration `0012` (`exams.is_hidden`).
+
+## 1.6 · 2026-11-29
+
+- Trang học sinh không còn hộp thoại của trình duyệt: **Đăng xuất** hỏi lại bằng hộp trong trang (Huỷ / Đăng xuất); lỗi khi vào đề (đề chưa có câu hỏi, đề bắt buộc Safe Exam Browser, lỗi tải đề) báo bằng hộp trong trang có nút Đóng.
+
 ## 1.5 · 2026-11-29
 
 - **Nộp bài xong có lại nút Home** (app Android): thanh trạng thái / điều hướng chỉ bị ẩn khi đang làm bài; nộp bài hoặc thoát khẩn cấp là hiện lại.
@@ -96,20 +110,3 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 - Danh sách đề + lịch sử làm bài phân trang 3 mục, mới nhất trước, tìm đề theo tên.
 - Admin: kết quả + sự cố lọc theo ngày (mặc định hôm nay), thí sinh, mã đề; phân trang.
 - Tên dài hiện đầy đủ. Hiện phiên bản ở cuối trang.
-
-## 1.6 · 2026-11-29
-
-- Trang học sinh không còn hộp thoại của trình duyệt: **Đăng xuất** hỏi lại bằng hộp trong trang (Huỷ / Đăng xuất); lỗi khi vào đề (đề chưa có câu hỏi, đề bắt buộc Safe Exam Browser, lỗi tải đề) báo bằng hộp trong trang có nút Đóng.
-
-
-## 1.7 · 2026-11-29
-
-- **Menu thao tác ⋮** ở danh sách đề (trang admin): Mật khẩu & cài đặt, SEB, Sửa, Ẩn / Hiện đề, Xoá gộp vào 1 nút.
-- **Ẩn / hiện đề**: đề ẩn không hiện với học sinh và không vào làm mới được; ai đang làm dở vẫn làm tiếp và nộp được. Kết quả đã nộp giữ nguyên.
-- Database: migration `0012` (`exams.is_hidden`).
-
-
-## 1.8 · 2026-11-29
-
-- Sửa lỗi: **Sửa đề** có câu thuộc dạng không nằm trong mẫu đề đang chọn thì khung xem trước bị trống và bảng đề không cập nhật. Giờ mỗi câu hiển thị đúng dạng của nó, câu ngoài mẫu được báo lỗi cấu trúc ngay tại câu.
-

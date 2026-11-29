@@ -15,6 +15,20 @@ export function bump(version: string, kind: "small" | "big"): string {
   return kind === "big" ? `${major + 1}.0` : `${major}.${minor + 1}`;
 }
 
+// Them muc phien ban moi LEN DAU danh sach (ngay sau dong "---"), giu kieu xuong dong cua file (LF / CRLF).
+// Loi cu: file tren Windows la CRLF nen khong thay moc "---\n\n" -> muc moi bi noi xuong cuoi file.
+// Khong co "---": chen truoc muc "## x.y" dau tien (hoac cuoi file neu chua co muc nao).
+export function addChangelogEntry(changelog: string, version: string, date: string, kind: "small" | "big"): string {
+  const eol = changelog.includes("\r\n") ? "\r\n" : "\n";
+  const text = changelog.replace(/\r\n/g, "\n");
+  const entry = `## ${version} · ${date}\n\n- (ghi thay đổi${kind === "big" ? " lớn" : ""} ở đây)\n\n`;
+  const marker = /^---[ \t]*\n\n?/m.exec(text);
+  const firstEntry = /^## \d+\.\d+/m.exec(text);
+  const at = marker ? marker.index + marker[0].length : firstEntry ? firstEntry.index : -1;
+  const out = at >= 0 ? text.slice(0, at) + entry + text.slice(at) : `${text.replace(/\n*$/, "\n\n")}${entry.trimEnd()}\n`;
+  return out.replace(/\n/g, eol);
+}
+
 const kind = process.argv[2];
 if (kind === "small" || kind === "big") {
   const versionFile = path.join(PROJECT_ROOT, "VERSION");
@@ -23,12 +37,8 @@ if (kind === "small" || kind === "big") {
   const next = bump(current, kind);
   fs.writeFileSync(versionFile, `${next}\n`);
 
-  const changelog = fs.readFileSync(changelogFile, "utf8");
-  const marker = "---\n\n";
-  const at = changelog.indexOf(marker);
   const today = new Date().toISOString().slice(0, 10);
-  const entry = `## ${next} · ${today}\n\n- (ghi thay đổi${kind === "big" ? " lớn" : ""} ở đây)\n\n`;
-  fs.writeFileSync(changelogFile, at >= 0 ? changelog.slice(0, at + marker.length) + entry + changelog.slice(at + marker.length) : changelog + "\n" + entry);
+  fs.writeFileSync(changelogFile, addChangelogEntry(fs.readFileSync(changelogFile, "utf8"), next, today, kind));
   console.log(`✔ ${current.trim()} → ${next} (cập nhật ${kind === "big" ? "lớn" : "nhỏ"}). Ghi thay đổi vào CHANGELOG.md mục ## ${next}.`);
 } else if (kind !== undefined) {
   console.error("Dùng: npm run version:small | npm run version:big");
