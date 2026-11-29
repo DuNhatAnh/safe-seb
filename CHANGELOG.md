@@ -17,6 +17,12 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ---
 
+## 1.10 · 2026-11-29
+
+- **Tab môn học** ở danh sách đề của học sinh: **Toán | Vật lí | Hóa học**. Mỗi tab chỉ hiện đề của môn đó; tải lại trang vẫn giữ tab đang chọn. Đề cũ được xếp vào Toán.
+- Trang admin: chọn **Môn** khi tạo / sửa đề (nhập JSON tự nhận môn từ `"subject"` hoặc từ tiêu đề), danh sách đề có cột Môn và **lọc theo môn**.
+- Database: migration `0013` (`exams.subject`).
+
 ## 1.9 · 2026-11-29
 
 - **Bỏ mẫu cấu trúc đề**: nhập JSON nhận mọi cấu trúc — đề có bao nhiêu phần, phần nào dạng gì, bao nhiêu câu thì nhập đúng như vậy, không còn hỏi tạo mẫu mới.
