@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
-import android.view.View
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -40,7 +39,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
 
         setContentView(R.layout.activity_main)
-        hideSystemBars()
+        KioskManager.applySystemBars(this) // chi an thanh he thong khi dang lam bai
 
         webView = findViewById(R.id.webView)
 
@@ -120,7 +119,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
+        if (hasFocus) KioskManager.applySystemBars(this)
         // Dang lam bai (da ghim): mat tieu diem = bam vao bong bong chat / keo thanh thong bao / cua so app khac.
         // Chua ghim xong (hop "Ghim ung dung?" cua he thong) thi bo qua.
         if (KioskManager.wasActive(this) && isPinned()) notifyWeb(if (hasFocus) "focus" else "blur")
@@ -168,17 +167,6 @@ class MainActivity : AppCompatActivity() {
         webView.evaluateJavascript(
             "window.dispatchEvent(new CustomEvent('safeexam-native',{detail:{type:'$type'}}))", null
         )
-    }
-
-    // An thanh trang thai + thanh dieu huong (toan man hinh)
-    @Suppress("DEPRECATION")
-    private fun hideSystemBars() {
-        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-            or View.SYSTEM_UI_FLAG_FULLSCREEN
-            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-            or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
     }
 
     // Chan nut Back vat ly cua he dieu hanh
