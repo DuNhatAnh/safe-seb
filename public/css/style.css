@@ -347,6 +347,20 @@ tr:hover td {
   border: 1px solid var(--primary-border);
 }
 
+.alert-warning {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+/* Trang tong ket sau khi nop bai */
+.result-page { max-height: 92vh; overflow-y: auto; }
+.result-exam-title { font-weight: 600; margin-bottom: 2px; }
+.result-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.9rem; text-align: left; }
+.result-table th, .result-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
+.result-table th { font-weight: 500; color: var(--text-muted); }
+.result-table td { text-align: right; font-weight: 600; }
+
 
 /* Khung ma nguon Code Block */
 .code-block {

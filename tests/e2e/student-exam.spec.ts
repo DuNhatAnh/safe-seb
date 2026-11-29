@@ -2,7 +2,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { FULL_EXAM, FULL_EXAM_CODE, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
 import { PROCTOR_PASSWORD } from "./support/env.ts";
-import { acceptDialogs, answerCurrent, dbState, leaveExam, loginStudent, resetDb, returnToExam, seed, updateRow, type StudentAnswer } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, dbState, leaveExam, loginStudent, resetDb, returnToExam, seed, updateRow, type StudentAnswer, submitExam } from "./support/helpers.ts";
 
 let examId: number;
 
@@ -73,7 +73,7 @@ test("làm đủ mới nộp được → server chấm đúng → lưu kết qu
   await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 5 / 5");
   await expect(submit).toBeEnabled();
 
-  await submit.click();
+  await submitExam(page);
 
   // Man ket qua: diem phan tu dong 5/5, 1 cau tu luan cho giao vien cham
   await expect(page.locator("#viewLockScreen")).toBeVisible();
@@ -108,7 +108,7 @@ test("làm lại lần 2 (mặc định): phải nhập đúng mật khẩu đ�
   await startExam(page, "hs_lam_lai");
   // Lan 1: sai cau 1, dung 4 cau con lai -> 4/5 phan tu dong
   await answerAll(page, [{ kind: "option", index: 0 }, ...FULL_EXAM_RIGHT.slice(1, 5)]);
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   await expect(page.locator("#viewLockScreen")).toBeVisible();
   await page.getByRole("button", { name: "Xem lịch sử làm bài" }).click();
   await page.getByRole("button", { name: "Đóng" }).click();
@@ -133,7 +133,7 @@ test("làm lại lần 2 (mặc định): phải nhập đúng mật khẩu đ�
   await expect(page.locator("#viewExamPlay")).toBeVisible();
   await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 5");
   await answerAll(page, FULL_EXAM_RIGHT);
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   await expect(page.locator("#finalScore")).toHaveText("5 / 5");
 
   const { exam_results, exam_events } = await dbState();
@@ -159,9 +159,9 @@ test("đề bật cho làm lại: 3 lần đầu bấm Làm lại là vào ngay;
   await startExam(page, "hs_lam_nhieu");
   for (let lan = 1; lan <= 3; lan++) {
     await answerAll(page, FULL_EXAM_RIGHT);
-    await page.locator("#btnSubmit").click();
+    await submitExam(page);
     await expect(page.locator("#viewLockScreen")).toBeVisible();
-    await page.getByRole("button", { name: "Về trang đề thi" }).click();
+    await page.getByRole("button", { name: "Về trang chủ" }).click();
     if (lan < 3) {
       await page.getByRole("button", { name: "Làm lại" }).click();
       await expect(page.locator("#viewUnlockModal")).toBeHidden();
@@ -219,8 +219,8 @@ test("đang làm lượt 2 thì admin tắt \"làm lại nhiều lần\": tải 
   await updateRow("exams", examId, { allow_retake: true });
   await startExam(page, "hs_doi_cai_dat");
   await answerAll(page, [{ kind: "option", index: 0 }, ...FULL_EXAM_RIGHT.slice(1)]);
-  await page.locator("#btnSubmit").click();
-  await page.getByRole("button", { name: "Về trang đề thi" }).click();
+  await submitExam(page);
+  await page.getByRole("button", { name: "Về trang chủ" }).click();
   await page.getByRole("button", { name: "Làm lại" }).click();
   await expect(page.locator("#viewExamPlay")).toBeVisible();
   await answerCurrent(page, FULL_EXAM_RIGHT[0]);
@@ -238,7 +238,7 @@ test("đang làm lượt 2 thì admin tắt \"làm lại nhiều lần\": tải 
     await page.locator(".q-nav-btn").nth(i).click();
     await answerCurrent(page, a);
   }
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   await expect(page.locator("#finalScore")).toHaveText("5 / 5");
   const { exam_results } = await dbState();
   expect(exam_results.map(r => r.score)).toEqual([6.67, 8.33]);
@@ -469,7 +469,7 @@ test("trả lời sai được chấm 0, đúng sai chấm theo thang THPT", asy
     { kind: "text", value: "0,6" },                     // sai
     { kind: "text", value: "Hà Nội" }                   // dung
   ]);
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   await expect(page.locator("#finalScore")).toHaveText("2,25 / 5");
 });
 
@@ -586,11 +586,83 @@ test("nộp bài xong: không có nút thoát, chỉ xem lịch sử hoặc về
   acceptDialogs(page);
   await startExam(page, "hs_sau_nop");
   await answerAll(page, FULL_EXAM_RIGHT);
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   const done = page.locator("#viewLockScreen");
   await expect(done).toBeVisible();
-  await expect(done.getByRole("button")).toHaveText(["Xem lịch sử làm bài", "Về trang đề thi"]);
-  await done.getByRole("button", { name: "Về trang đề thi" }).click();
+  await expect(done.getByRole("button")).toHaveText(["🏠 Về trang chủ", "Xem lịch sử làm bài"]);
+  await done.getByRole("button", { name: "Về trang chủ" }).click();
   await expect(page.locator("#viewExamList")).toBeVisible();
   await expect(page.locator(".card", { hasText: FULL_EXAM.title })).toContainText("Đã nộp");
+});
+
+// Luat R2: nop bai dung modal trong trang, KHONG dung confirm()/alert() cua trinh duyet
+test("nộp bài: modal \"Bạn có chắc chắn đã hoàn thành bài thi chưa?\" (Huỷ / Nộp) → trang tổng kết → về trang chủ", async ({ page }) => {
+  const nativeDialogs: string[] = [];
+  page.on("dialog", d => { nativeDialogs.push(d.message()); void d.dismiss(); });
+  await startExam(page, "hs_modal_nop");
+  await answerAll(page, FULL_EXAM_RIGHT);
+
+  // Huy: van o bai, chua luu gi
+  await page.locator("#btnSubmit").click();
+  const modal = page.locator("#submitConfirmModal");
+  await expect(modal).toBeVisible();
+  await expect(modal.locator("#submitConfirmTitle")).toHaveText("Bạn có chắc chắn đã hoàn thành bài thi chưa?");
+  await expect(modal.locator("#submitConfirmText")).toContainText("5 / 5 câu");
+  await modal.locator("#btnSubmitCancel").click();
+  await expect(modal).toBeHidden();
+  await expect(page.locator("#viewExamPlay")).toBeVisible();
+  await expect(page.locator("#viewShield")).toBeHidden(); // modal trong trang khong tinh la roi bai
+  expect((await dbState()).exam_results).toHaveLength(0);
+
+  // Nop: cham bang tay (cam ung) cung bam duoc
+  await page.locator("#btnSubmit").click();
+  await expect(modal).toBeVisible();
+  await modal.locator("#btnSubmitConfirm").dispatchEvent("click");
+  const done = page.locator("#viewLockScreen");
+  await expect(done).toBeVisible();
+  await expect(modal).toBeHidden();
+  await expect(done.locator("#resultExamTitle")).toHaveText(FULL_EXAM.title);
+  await expect(done.locator("#resultStudent")).toContainText("hs_modal_nop");
+  await expect(done.locator("#resultPoints")).toContainText("5 / 5");
+  await expect(done.locator("#resultAnswered")).toHaveText("5 / 5");
+  await expect(done.locator("#resultPendingRow")).toBeVisible();
+  await expect(done.locator("#resultPending")).toHaveText("1 câu");
+  await expect(done.locator("#resultDuration")).toContainText("phút");
+  await expect(done.locator("#resultSubmittedAt")).not.toHaveText("--");
+  await expect(done.locator("#resultUnpinNote")).toBeHidden(); // trinh duyet thuong: khong co ghim man hinh
+  expect((await dbState()).exam_results).toHaveLength(1);
+
+  await done.getByRole("button", { name: "Về trang chủ" }).click();
+  await expect(page.locator("#viewExamList")).toBeVisible();
+  expect(nativeDialogs).toEqual([]);
+});
+
+test("app Android: nộp xong tự bỏ ghim đúng 1 lần + báo trước Android có thể hỏi mã khoá máy", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, screen: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, number>;
+    w.__locks = 0; w.__unlocks = 0;
+    Object.assign(window, {
+      KioskBridge: {
+        startLock() { w.__locks++; }, stopLock() { }, unlock() { w.__unlocks++; }, isDeviceOwner: () => false, releaseDevice() { },
+        isPinned: () => true, appVersion: () => "v1.4", accessibilityServices: () => ""
+      }
+    });
+  });
+  const nativeDialogs: string[] = [];
+  page.on("dialog", d => { nativeDialogs.push(d.message()); void d.dismiss(); });
+  await startExam(page, "hs_android_nop");
+  expect(await page.evaluate("window.__locks")).toBeGreaterThan(0);
+  await answerAll(page, FULL_EXAM_RIGHT);
+  await page.locator("#btnSubmit").click();
+  await page.locator("#submitConfirmModal #btnSubmitCancel").click();
+  expect(await page.evaluate("window.__unlocks")).toBe(0); // huy: van ghim
+  await submitExam(page);
+  await expect(page.locator("#viewLockScreen")).toBeVisible();
+  await expect(page.locator("#resultUnpinNote")).toBeVisible();
+  await expect(page.locator("#resultUnpinNote")).toContainText("mã khoá máy");
+  expect(await page.evaluate("window.__unlocks")).toBe(1);
+  expect(nativeDialogs).toEqual([]);
+  await ctx.close();
 });

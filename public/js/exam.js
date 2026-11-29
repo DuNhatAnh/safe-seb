@@ -554,18 +554,37 @@ function confirmSubmit() {
   const missing = missingCount();
   if (missing > 0) {
     updateSubmitState();
-    Lockdown.dialog(() => alert(`Còn ${missing} câu chưa trả lời. Bạn cần làm đủ tất cả các câu mới được nộp bài.`));
+    showExamNotice("Chưa làm đủ bài", `Còn ${missing} câu chưa trả lời. Bạn cần làm đủ tất cả các câu mới được nộp bài.`);
     return;
   }
 
+  // Modal trong trang (KHONG dung confirm(): Android WebView / Edge co the khong bam duoc - luat R2)
   const manual = currentQuestions.length - answerableIndexes().length;
-  let msg = `Bạn đã trả lời đủ ${getAnsweredCount()} / ${answerableIndexes().length} câu.`;
+  let msg = `Bạn đã trả lời ${getAnsweredCount()} / ${answerableIndexes().length} câu.`;
   if (manual) msg += ` (${manual} câu tự luận làm trên giấy.)`;
-  msg += " Sau khi nộp sẽ không sửa được bài. Bạn chắc chắn muốn nộp?";
+  msg += " Sau khi nộp sẽ không sửa được bài.";
+  document.getElementById("submitConfirmText").textContent = msg;
+  document.getElementById("btnSubmitConfirm").disabled = false;
+  document.getElementById("submitConfirmModal").style.display = "flex";
+}
 
-  if (Lockdown.dialog(() => confirm(msg))) {
-    doSubmitExam();
-  }
+function closeSubmitConfirm() {
+  document.getElementById("submitConfirmModal").style.display = "none";
+}
+
+function acceptSubmitConfirm() {
+  const btn = document.getElementById("btnSubmitConfirm");
+  if (btn.disabled) return; // cham 2 lan lien tiep
+  btn.disabled = true;
+  closeSubmitConfirm();
+  if (!isSubmitting) doSubmitExam();
+}
+
+// Thong bao trong trang luc lam bai (thay alert())
+function showExamNotice(title, text) {
+  document.getElementById("examNoticeTitle").textContent = title;
+  document.getElementById("examNoticeText").textContent = text;
+  document.getElementById("examNoticeModal").style.display = "flex";
 }
 
 // Thuc hien nop bai ("Luu truoc - Khoa sau")
@@ -573,6 +592,7 @@ async function doSubmitExam() {
   if (isSubmitting) return;
   isSubmitting = true;
   if (timerInterval) clearInterval(timerInterval);
+  closeSubmitConfirm(); // het gio luc modal xac nhan dang mo
 
   const btnSubmit = document.getElementById("btnSubmit");
   btnSubmit.disabled = true;
@@ -603,9 +623,9 @@ async function doSubmitExam() {
       btnSubmit.disabled = false;
       btnSubmit.textContent = "Thử nộp lại";
       const network = !err.status || err.status >= 500;
-      Lockdown.dialog(() => alert(network
+      showExamNotice("Chưa nộp được bài", network
         ? "Không thể nộp bài do lỗi kết nối. Vui lòng kiểm tra Wifi/4G và bấm Thử nộp lại. Bài làm của bạn vẫn được giữ nguyên!"
-        : "Không nộp được bài: " + err.message));
+        : "Không nộp được bài: " + err.message);
       return;
     }
   }
@@ -617,13 +637,16 @@ async function doSubmitExam() {
   tracker.stop();
   Lockdown.stop();
   document.getElementById("timerDisplay").style.display = "none";
-  // Nop xong: bo ghim man hinh (app Android). Man hinh ket qua: xem lich su / ve trang de thi
-  // (+ "Thoat Safe Exam Browser" neu dang chay trong SEB).
+  // Nop xong: tu bo ghim man hinh (app Android) + bao truoc Android co the hoi ma khoa may.
+  // Trang tong ket: ve trang chu / xem lich su (+ "Thoat Safe Exam Browser" neu dang chay trong SEB).
   lastSebQuitUrl = result.seb_quit_url || null;
   document.getElementById("btnSebQuit").style.display = lastSebQuitUrl ? "" : "none";
-  if (window.KioskBridge && typeof window.KioskBridge.unlock === "function") window.KioskBridge.unlock();
+  const inApp = !!(window.KioskBridge && typeof window.KioskBridge.unlock === "function");
+  if (inApp) window.KioskBridge.unlock();
+  document.getElementById("resultUnpinNote").style.display = inApp ? "" : "none";
 
   const minutes = result.duration_minutes || durationSpent;
+  showResultSummary(result, minutes);
   if (result.pending) {
     // Con cau tu luan cho cham: chi bao diem phan tu dong
     document.getElementById("finalScore").textContent = `${fmtNum(result.earned)} / ${fmtNum(result.autoMax)}`;
@@ -634,6 +657,22 @@ async function doSubmitExam() {
   }
   document.getElementById("viewExamPlay").style.display = "none";
   document.getElementById("viewLockScreen").style.display = "flex";
+}
+
+// Bang tong ket (khong hien dap an tung cau: tranh lo dap an cho luot lam lai / ban thi sau)
+function showResultSummary(result, minutes) {
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  set("resultExamTitle", currentExam.title || "");
+  set("resultStudent", `Thí sinh: ${currentStudent}`);
+  set("resultPoints", result.pending
+    ? `${fmtNum(result.earned)} / ${fmtNum(result.autoMax)} (phần tự động)`
+    : `${fmtNum(result.earned)} / ${fmtNum(result.total)}`);
+  set("resultAnswered", `${getAnsweredCount()} / ${answerableIndexes().length}`);
+  document.getElementById("resultPendingRow").style.display = result.pending ? "" : "none";
+  set("resultPending", result.pending ? `${result.pending} câu` : "");
+  set("resultDuration", `${minutes} phút`);
+  const at = result.submitted_at ? new Date(result.submitted_at) : new Date();
+  set("resultSubmittedAt", at.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }));
 }
 
 // Sau khi nop: xem lich su
