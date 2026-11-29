@@ -61,7 +61,7 @@ Trình duyệt thường không chặn được Alt+Tab / phím Windows. Muốn 
 npm run exam:import -- docs/de-mau/ten-de.json --dry-run   # chỉ kiểm tra
 npm run exam:import -- docs/de-mau/ten-de.json             # nhập thật
 ```
-Kiểm tra bằng đúng logic "Nhập JSON" của trang admin, tự chọn / tạo mẫu cấu trúc đề, tự kiểm tra "trả lời đúng hết = 10 điểm", tự sinh mật khẩu riêng của đề. Đề mẫu nằm trong `docs/de-mau/`.
+Kiểm tra bằng đúng logic "Nhập JSON" của trang admin, nhận mọi cấu trúc đề (dạng admin thêm đọc từ `app_settings`), tự kiểm tra "trả lời đúng hết = 10 điểm", tự sinh mật khẩu riêng của đề. Đề mẫu nằm trong `docs/de-mau/`.
 
 **Mã đề** là số ngẫu nhiên 5 chữ số (10000–99999), database tự cấp khi tạo đề (migration `0006`), không theo thứ tự để học sinh không đoán được mã đề khác.
 
@@ -97,7 +97,7 @@ Test giao diện tự bật một **Supabase giả lập trong bộ nhớ** và 
 | Vai trò | Cách đăng nhập | Quyền hạn |
 |---|---|---|
 | **Thí sinh (User)** | Nhập bất kỳ tên tài khoản nào (ví dụ: nam, an, hoa...) | **Vào thẳng phòng thi**, không cần mật khẩu. Nhận danh sách tất cả đề thi hiện có. |
-| **Quản trị (Admin)** | Nhập tài khoản: `admin`<br>Mật khẩu: giá trị `ADMIN_PASSWORD` trên server | Tạo mẫu cấu trúc đề theo Phần I, II, III... (Trắc nghiệm, Đúng sai, Trả lời ngắn, Tự luận), nhập đề bằng JSON, thêm/sửa câu kèm công thức KaTeX và hình vẽ, chấm tay câu tự luận, xem kết quả và nhật ký thao tác. |
+| **Quản trị (Admin)** | Nhập tài khoản: `admin`<br>Mật khẩu: giá trị `ADMIN_PASSWORD` trên server | Nhập đề bằng JSON với mọi cấu trúc (Phần I, II, III... dạng Trắc nghiệm, Đúng sai, Dạng điền, Tự luận), thêm dạng câu hỏi, thêm/sửa câu kèm công thức KaTeX và hình vẽ, chấm tay câu tự luận, xem kết quả và nhật ký thao tác. |
 
 ---
 

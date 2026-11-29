@@ -52,6 +52,7 @@ window.addEventListener("DOMContentLoaded", () => {
     handleAnswer(e.target, true);
   });
 
+  renderSubjectTabs();
   loadAssignedExams();
 });
 
@@ -144,7 +145,33 @@ function goToQuestion(index) {
 // 1. Danh sach de + lich su lam bai: phan trang PHIA SERVER (3 muc / trang, moi nhat truoc),
 //    chi tai trang dang xem; tim de theo ten (gui len server sau khi ngung go 350ms)
 const PAGE_SIZE = 3;
-let examQuery = { q: "", page: 1 };
+// Tab mon hoc (Toan / Vat li / Hoa hoc): loc o server; tab dang chon nho trong phien (sessionStorage)
+const SUBJECT_KEY = "examSubject";
+let examQuery = { q: "", page: 1, subject: savedSubject() };
+
+function savedSubject() {
+  try {
+    const s = sessionStorage.getItem(SUBJECT_KEY);
+    return isSubject(s) ? s : DEFAULT_SUBJECT;
+  } catch (_) {
+    return DEFAULT_SUBJECT;
+  }
+}
+
+function renderSubjectTabs() {
+  document.getElementById("subjectTabs").innerHTML = EXAM_SUBJECTS.map(s => `
+    <button type="button" role="tab" class="subject-tab ${s.id === examQuery.subject ? "active" : ""}"
+      aria-selected="${s.id === examQuery.subject}" data-subject="${s.id}" onclick="selectSubject('${s.id}')">${escapeHtml(s.label)}</button>`).join("");
+}
+
+// Doi tab: ve trang 1, giu o tim kiem
+function selectSubject(id) {
+  if (!isSubject(id) || id === examQuery.subject) return;
+  examQuery = { q: examQuery.q, page: 1, subject: id };
+  try { sessionStorage.setItem(SUBJECT_KEY, id); } catch (_) { }
+  renderSubjectTabs();
+  loadExamPage(1);
+}
 let historyPage = 1;
 let historyExam = null;    // { id, title } de dang xem lich su (modal)
 let examSearchTimer = null;
@@ -169,7 +196,7 @@ async function reloadExamList() {
 function onExamSearch(value) {
   clearTimeout(examSearchTimer);
   examSearchTimer = setTimeout(() => {
-    examQuery = { q: value.trim(), page: 1 };
+    examQuery = { ...examQuery, q: value.trim(), page: 1 };
     loadExamPage(1);
   }, 350);
 }
@@ -180,7 +207,9 @@ async function loadExamPage(page) {
   const pager = document.getElementById("examPager");
   try {
     const resume = StorageHelper.draftExamIds(currentStudent).join(",");
-    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGE_SIZE, student: currentStudent, resume });
+    const subject = examQuery.subject;
+    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGE_SIZE, student: currentStudent, resume, subject });
+    if (subject !== examQuery.subject) return; // da doi tab trong luc tai: bo ket qua cu
     // Trang vuot qua cuoi (vd: vua xoa de) -> ve trang cuoi
     if (!data.items.length && data.total && page > 1) return loadExamPage(Math.ceil(data.total / data.size));
     // De giao vien da an nhung thi sinh dang lam do tren may: hien o dau trang 1 de con "Tiep tuc lam bai"
@@ -190,7 +219,7 @@ async function loadExamPage(page) {
     if (!data.items.length && !resuming.length) {
       container.innerHTML = `
         <div class="card" style="text-align: center; padding: 24px;">
-          <p>${examQuery.q ? `Không có đề nào khớp "${escapeHtml(examQuery.q)}".` : "Hiện tại chưa có đề thi nào trên hệ thống."}</p>
+          <p>${examQuery.q ? `Không có đề ${escapeHtml(subjectLabel(examQuery.subject))} nào khớp "${escapeHtml(examQuery.q)}".` : `Hiện chưa có đề ${escapeHtml(subjectLabel(examQuery.subject))} nào.`}</p>
         </div>`;
       return;
     }
@@ -237,6 +266,8 @@ function examCardHtml(exam, hidden = false) {
   }
   if (exam.require_password && !done) status += ` <span class="badge badge-blue">Cần mật khẩu</span>`;
   if (hidden) status += ` <span class="badge badge-muted">Đề đã đóng · chỉ làm tiếp bài đang dở</span>`;
+  // De dang lam do (resuming) hien o moi tab: ghi mon neu khac tab dang xem
+  if (exam.subject && exam.subject !== examQuery.subject) status += ` <span class="badge badge-blue">${escapeHtml(subjectLabel(exam.subject))}</span>`;
   examTitles[exam.id] = exam.title;
   return `
     <div class="card exam-card">
@@ -333,6 +364,9 @@ async function startExam(examId) {
       showExamNotice("Không vào được đề", "Đề thi này chưa có nội dung câu hỏi!");
       return;
     }
+
+    // De co cong thuc Hoa ($\ce{...}$): nap them mhchem cho KaTeX truoc khi ve cau hoi (khong duoc thi van vao bai)
+    if (needsMhchem(examDetail.questions)) await loadMhchem();
 
     currentExam = examDetail;
     currentQuestions = examDetail.questions;
@@ -470,6 +504,9 @@ function handleAnswer(el, commit) {
 
   if (isInput) {
     showInputError(el, result.invalid);
+    // Dong xem truoc (ban phim Hoa: chi so duoi)
+    const preview = el.parentElement.querySelector("[data-live-preview]");
+    if (preview && getType(q).livePreview) preview.innerHTML = getType(q).livePreview(q, el.value);
     updateAnsweredStatus();
   } else {
     renderQuestion();
@@ -487,7 +524,9 @@ function showInputError(input, message) {
 // Luu o nhap dang go do (truoc khi chuyen cau / nop bai)
 // Ban phim so rieng (question-types.js numberKeypadHtml): chen / xoa ky tu tai con tro cua o dap an
 let keypadCommitTimer = null;
+// Ban phim rieng (so / Hoa hoc): phim co the la nhieu ky tu (vd "Cl"); "page:..." doi trang ban phim Hoa
 function pressKeypad(k) {
+  if (k.startsWith("page:")) return switchKeypadPage(k);
   const input = document.querySelector("#optionsContainer [data-ans=input]");
   if (!input || input.disabled || isSubmitting || Lockdown.locked) return;
   const v = input.value;
@@ -503,9 +542,9 @@ function pressKeypad(k) {
     next = v.slice(0, start) + v.slice(end);
   } else {
     const ch = k === "space" ? " " : k;
-    if (input.maxLength > 0 && v.length - (end - start) + 1 > input.maxLength) return; // het cho
+    if (input.maxLength > 0 && v.length - (end - start) + ch.length > input.maxLength) return; // het cho
     next = v.slice(0, start) + ch + v.slice(end);
-    start += 1;
+    start += ch.length;
   }
   input.value = next;
   if (focused) try { input.setSelectionRange(start, start); } catch (e) { }
@@ -517,6 +556,13 @@ function pressKeypad(k) {
   keypadCommitTimer = setTimeout(() => {
     if (currentQuestionIndex === idx && document.contains(input)) handleAnswer(input, true);
   }, 1200);
+}
+
+function switchKeypadPage(key) {
+  const pad = document.querySelector("#optionsContainer .chem-keypad");
+  if (!pad) return;
+  pad.dataset.page = key.slice("page:".length);
+  pad.querySelectorAll(".kp-tab").forEach(b => b.classList.toggle("active", b.dataset.key === key));
 }
 
 function flushPendingInput() {

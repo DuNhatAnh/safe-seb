@@ -103,6 +103,28 @@ function renderMath(str) {
 }
 
 // Chu thuong: escape + xuong dong
+// 4a. Cong thuc Hoa hoc $\ce{...}$: KaTeX can them mhchem (~33 KB). Trang hoc sinh chi nap khi de co \ce;
+// toi da 5 giay, loi / mat mang thi bo qua (cong thuc hien chu bao loi, bai van lam duoc).
+const MHCHEM_SRC = "vendor/katex/contrib/mhchem.min.js";
+let mhchemPromise = null;
+
+function needsMhchem(questions) {
+  return JSON.stringify(questions || []).includes("\\\\ce");
+}
+
+function loadMhchem(timeoutMs = 5000) {
+  if (!mhchemPromise) {
+    mhchemPromise = new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = MHCHEM_SRC;
+      script.onload = () => resolve(true);
+      script.onerror = () => { mhchemPromise = null; resolve(false); };
+      document.head.appendChild(script);
+    });
+  }
+  return Promise.race([mhchemPromise, new Promise(resolve => setTimeout(() => resolve(false), timeoutMs))]);
+}
+
 function textHtml(t) {
   return escapeHtml(t).replace(/\r?\n/g, "<br>");
 }
@@ -229,7 +251,7 @@ const pgValue = v => encodeURIComponent(v);
 const StudentApi = {
   // Phan trang phia server: { items, total, page, size }
   // resume: ma cac de dang lam do tren may ("12,34") -> server tra kem de da bi an trong so do (resuming)
-  listExams: ({ q = "", page = 1, size = 3, student = "", resume = "" } = {}) => apiRequest("exams", { query: { q, page, size, student, resume } }),
+  listExams: ({ q = "", page = 1, size = 3, student = "", resume = "", subject = "" } = {}) => apiRequest("exams", { query: { q, page, size, student, resume, subject } }),
   // entry: { password } (vua nhap) hoac { token } (ve vao de lan truoc) - gui qua header, khong de trong URL
   getExam: (id, student, entry = {}) => apiRequest("exam", {
     query: { id, student },
@@ -265,11 +287,13 @@ const ExamService = {
     return data && data.length > 0 ? data[0] : null;
   },
 
-  async createExam(title, durationMinutes, questions, assignedTo = "all") {
+  // subject: mon cua de (tab o trang hoc sinh), xem EXAM_SUBJECTS
+  async createExam(title, durationMinutes, questions, subject = "toan") {
     const payload = {
       title,
       duration_minutes: parseInt(durationMinutes, 10),
-      assigned_to: assignedTo || "all",
+      assigned_to: "all",
+      subject,
       questions
     };
     return await supabaseRequest("exams", "POST", payload);

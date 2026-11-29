@@ -28,8 +28,8 @@ test("nhập đề JSON → xem trước → xuất bản → lưu vào DB kèm 
 
   await importJson(page, IMPORT_JSON);
 
-  // Tu nhan dien mau "Trac nghiem + Tu luan ngan", tu dien tieu de + thoi gian
-  await expect(page.locator("#uploadStatus")).toContainText("Đã nhập 3 câu hỏi");
+  // Nhan moi cau truc (khong can mau), tu dien tieu de + thoi gian
+  await expect(page.locator("#uploadStatus")).toContainText("Đã nhập 3 câu hỏi, 2 phần");
   await expect(page.locator("#examTitle")).toHaveValue(IMPORT_JSON.title);
   await expect(page.locator("#examDuration")).toHaveValue("15");
   await expect(page.locator("#previewCount")).toHaveText("3");
@@ -49,27 +49,74 @@ test("nhập đề JSON → xem trước → xuất bản → lưu vào DB kèm 
   const questions = exams[0].questions as Record<string, unknown>[];
   expect(questions).toHaveLength(3);
   expect(questions[0]).toMatchObject({ type: "single", part: 0 });
-  expect(questions[2]).toMatchObject({ type: "essay", part: 1, answers: ["2"] });
+  // "essay" cu duoc luu thanh dang dien; diem lay mac dinh cua dang (trac nghiem 0,25 · dien 0,5)
+  expect(questions[0]).toMatchObject({ points: 0.25 });
+  expect(questions[2]).toMatchObject({ type: "fill", part: 1, answers: ["2"], keypad: "number", points: 0.5 });
 });
 
-test("JSON có cấu trúc mới → xác nhận mẫu → xuất bản, mẫu được lưu", async ({ page }) => {
+test("JSON cấu trúc tuỳ ý (phần lặp lại dạng, thứ tự lạ) → nhập thẳng, không hỏi mẫu, thêm phần mới bằng tay", async ({ page }) => {
   const dialogs = acceptDialogs(page);
   await loginAdmin(page);
   await importJson(page, IMPORT_JSON_NEW_STRUCTURE);
 
-  const modal = page.locator("#detectTplModal");
-  await expect(modal).toBeVisible();
-  await modal.locator("#detectTplName").fill("Mẫu E2E đúng sai + ngắn");
-  await modal.getByRole("button", { name: "Lưu mẫu & nhập đề" }).click();
+  await expect(page.locator("#uploadStatus")).toContainText("Đã nhập 2 câu hỏi, 2 phần");
+  await expect(page.locator("#previewErrors")).toBeHidden();
+  await expect(page.locator(".part-block")).toHaveCount(2);
+  // Cau tra loi ngan: dang dien 4 ky tu, ban phim so
+  await expect(page.locator(".part-block").nth(1)).toContainText("tối đa 4 ký tự");
 
-  await expect(page.locator("#uploadStatus")).toContainText("Đã tạo cấu trúc mới");
+  // Them PHAN III (tu luan) bang tay
+  await page.locator("#newPartKind").selectOption("essay_manual");
+  await page.getByRole("button", { name: "+ Thêm phần" }).click();
+  await page.locator("#modalQText").fill("Chứng minh bất đẳng thức.");
+  await page.locator("#questionModal").getByRole("button", { name: "Lưu câu hỏi" }).click();
+  await expect(page.locator(".part-block")).toHaveCount(3);
+  await expect(page.locator(".part-block").nth(2)).toContainText("PHẦN III");
+
+  // Dat diem ca phan I
+  await page.locator(".part-points[data-part=\"0\"]").fill("2");
+  await page.locator(".part-block").first().getByRole("button", { name: "Áp dụng cả phần" }).click();
+  await expect(page.locator("#previewPoints")).toHaveText("3,5");
+
   await page.locator("#btnSaveExam").click();
   await expect.poll(() => dialogs.join(" ")).toContain("Đã xuất bản đề thi");
+  const questions = (await dbState()).exams[0].questions as Record<string, unknown>[];
+  expect(questions.map(q => [q.type, q.part, q.points])).toEqual([["true_false", 0, 2], ["fill", 1, 0.5], ["essay_manual", 2, 1]]);
+  expect(questions[1]).toMatchObject({ max_length: 4, keypad: "number", answers: ["0,5"] });
+});
 
-  const state = await dbState();
-  expect(state.exams[0]).toMatchObject({ title: IMPORT_JSON_NEW_STRUCTURE.title });
-  const templates = state.app_settings.find(s => s.key === "exam_templates")?.value as { name: string }[];
-  expect(templates.map(t => t.name)).toContain("Mẫu E2E đúng sai + ngắn");
+test("trang Dạng câu hỏi: thêm dạng mới → nhập JSON dùng dạng đó, cài đặt + điểm được chép vào câu", async ({ page }) => {
+  const dialogs = acceptDialogs(page);
+  await loginAdmin(page);
+  await page.getByRole("button", { name: "Dạng câu hỏi" }).click();
+  await expect(page.locator("#kindTableBody")).toContainText("short_number");
+
+  await page.getByRole("button", { name: "+ Thêm dạng" }).click();
+  await page.locator("#kindName").fill("Điền công thức Hóa");
+  await page.locator("#kindId").fill("dien-hoa");
+  await page.locator("#kindBase").selectOption("fill");
+  await page.locator("#kindPoints").fill("0.25");
+  await page.locator("#kindKeypad").selectOption("text");
+  await page.getByRole("button", { name: "Lưu dạng" }).click();
+  await expect(page.locator("#kindTableBody")).toContainText("dien-hoa");
+  const kinds = (await dbState()).app_settings.find(s => s.key === "question_kinds")?.value as { id: string }[];
+  expect(kinds.map(k => k.id)).toEqual(["dien-hoa"]);
+
+  // Trung ma dang co san -> bao loi, khong luu
+  await page.getByRole("button", { name: "+ Thêm dạng" }).click();
+  await page.locator("#kindName").fill("Trùng");
+  await page.locator("#kindId").fill("single");
+  await page.locator("#kindPoints").fill("1");
+  await page.getByRole("button", { name: "Lưu dạng" }).click();
+  await expect(page.locator("#kindError")).toContainText("trùng dạng có sẵn");
+  await page.locator("#kindModal").getByRole("button", { name: "Huỷ" }).click();
+
+  await page.getByRole("button", { name: "Tạo đề thi" }).click();
+  await importJson(page, { title: "Đề Hóa", duration_minutes: 10, parts: [{ type: "dien-hoa", questions: [{ question: "Công thức của nước?", answers: ["H2O"] }] }] });
+  await expect(page.locator("#uploadStatus")).toContainText("Đã nhập 1 câu hỏi");
+  await page.locator("#btnSaveExam").click();
+  await expect.poll(() => dialogs.join(" ")).toContain("Đã xuất bản đề thi");
+  expect((await dbState()).exams[0].questions).toEqual([{ type: "fill", question: "Công thức của nước?", answers: ["H2O"], keypad: "text", part: 0, points: 0.25 }]);
 });
 
 test("JSON hỏng hoặc sai dữ liệu thì báo lỗi, không xuất bản", async ({ page }) => {
@@ -114,9 +161,9 @@ test("icon chìa khoá: xem mật khẩu riêng của đề + mật khẩu chung
   expect((await dbState()).exams[0].allow_retake).toBe(false);
 });
 
-// Loi cu: de co dang cau khong nam trong mau de (vd: tu luan ngan) -> xem truoc ve theo dang cua PHAN
-// (trac nghiem) -> doc q.options -> loi JS, khung xem truoc + bang de khong cap nhat ("Dang sua" khong hien)
-test("sửa đề có dạng câu ngoài mẫu: xem trước vẽ đúng dạng từng câu, báo lỗi cấu trúc, không lỗi JS", async ({ page }) => {
+// Loi cu: de co dang cau khong nam trong mau de -> xem truoc ve theo dang cua PHAN -> loi JS.
+// Nay khong con mau: de cu (short_number / essay) mo ra du cac phan, ve dung dang tung cau, khong bao loi.
+test("sửa đề cũ đủ 5 dạng: xem trước vẽ đúng dạng từng câu, đủ các phần, không lỗi JS", async ({ page }) => {
   acceptDialogs(page);
   const pageErrors: string[] = [];
   page.on("pageerror", e => pageErrors.push(e.message));
@@ -124,11 +171,12 @@ test("sửa đề có dạng câu ngoài mẫu: xem trước vẽ đúng dạng 
   await loginAdmin(page);
   await examMenu(page, exam.id, "✎ Sửa");
   await expect(page.locator("#examEditorHeading")).toHaveText(`Sửa đề thi #${exam.id}`);
-  // Du 6 cau (ke ca cau ngoai mau), cau tu luan ngan ve dung dang (khong bi ve thanh trac nghiem)
   await expect(page.locator("#previewList .pv-card")).toHaveCount(FULL_EXAM.questions.length);
+  await expect(page.locator(".part-block")).toHaveCount(5);
   const essay = page.locator("#previewList .pv-card", { hasText: "Thủ đô của Việt Nam?" });
   await expect(essay).toContainText("Hà Nội");
-  await expect(essay).toContainText("không có trong cấu trúc");
+  await expect(page.locator("#previewErrors")).toBeHidden();
+  await expect(page.locator("#btnSaveExam")).toBeEnabled();
   await expect(page.locator("#examTableBody tr", { hasText: FULL_EXAM.title })).toContainText("Đang sửa");
   expect(pageErrors).toEqual([]);
 });

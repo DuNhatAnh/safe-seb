@@ -17,6 +17,44 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ---
 
+## 1.12 · 2026-11-29
+
+- **Bàn phím số khoa học** cho câu điền (Vật lí): phím **×10ⁿ** để nhập số rất lớn / rất nhỏ như 1,6×10⁻¹⁹; xem trước số mũ ngay dưới ô; số nhập dở (vd thiếu số mũ) được báo sai định dạng.
+- Dạng mới **Điền số khoa học** (`fill_sci`): chấm theo giá trị, nhiều cách viết đều đúng (1,6×10^-19 = 1.6e-19 = 16×10^-20), số khác nhau dù rất nhỏ vẫn chấm sai.
+
+## 1.11 · 2026-11-29
+
+- **Bàn phím Hóa học** cho câu điền: 2 trang (Nguyên tố / Số & ký hiệu), có → ⇌ ↑ ↓ và điện tích; xem trước công thức với chỉ số dưới (H2SO4 → H₂SO₄). Điện thoại không bật bàn phím riêng.
+- Dạng mới **Điền công thức / phương trình Hóa** (`fill_chem`): chấm phân biệt chữ hoa / thường (CO khác Co), không tính dấu cách, các kiểu mũi tên như nhau.
+- Công thức Hóa trong đề (`$\ce{...}$`) hiển thị đúng; chỉ tải thêm khi đề có công thức Hóa.
+
+## 1.10 · 2026-11-29
+
+- **Tab môn học** ở danh sách đề của học sinh: **Toán | Vật lí | Hóa học**. Mỗi tab chỉ hiện đề của môn đó; tải lại trang vẫn giữ tab đang chọn. Đề cũ được xếp vào Toán.
+- Trang admin: chọn **Môn** khi tạo / sửa đề (nhập JSON tự nhận môn từ `"subject"` hoặc từ tiêu đề), danh sách đề có cột Môn và **lọc theo môn**.
+- Database: migration `0013` (`exams.subject`).
+
+## 1.9 · 2026-11-29
+
+- **Bỏ mẫu cấu trúc đề**: nhập JSON nhận mọi cấu trúc — đề có bao nhiêu phần, phần nào dạng gì, bao nhiêu câu thì nhập đúng như vậy, không còn hỏi tạo mẫu mới.
+- **Dạng điền** gộp "trả lời ngắn" và "tự luận ngắn": chọn số ký tự tối đa (4 = phiếu THPT) và bàn phím (bàn phím số / bàn phím của máy). Đề và kết quả cũ vẫn hiển thị, chấm điểm như trước.
+- **Trang Dạng câu hỏi** (thay "Định dạng cấu trúc đề"): xem các dạng, **thêm dạng mới** (dạng gốc + cài đặt + điểm mặc định mỗi câu) để dùng ở `"type"` khi nhập JSON.
+- Khung soạn đề: **+ Thêm phần** mới, đặt **điểm mỗi câu cho cả phần** một lần. JSON không ghi điểm thì lấy điểm mặc định của dạng (trắc nghiệm 0,25 · đúng sai 1 · điền 0,5 · tự luận 1).
+
+## 1.8 · 2026-11-29
+
+- Sửa lỗi: **Sửa đề** có câu thuộc dạng không nằm trong mẫu đề đang chọn thì khung xem trước bị trống và bảng đề không cập nhật. Giờ mỗi câu hiển thị đúng dạng của nó, câu ngoài mẫu được báo lỗi cấu trúc ngay tại câu.
+
+## 1.7 · 2026-11-29
+
+- **Menu thao tác ⋮** ở danh sách đề (trang admin): Mật khẩu & cài đặt, SEB, Sửa, Ẩn / Hiện đề, Xoá gộp vào 1 nút.
+- **Ẩn / hiện đề**: đề ẩn không hiện với học sinh và không vào làm mới được; ai đang làm dở vẫn làm tiếp và nộp được. Kết quả đã nộp giữ nguyên.
+- Database: migration `0012` (`exams.is_hidden`).
+
+## 1.6 · 2026-11-29
+
+- Trang học sinh không còn hộp thoại của trình duyệt: **Đăng xuất** hỏi lại bằng hộp trong trang (Huỷ / Đăng xuất); lỗi khi vào đề (đề chưa có câu hỏi, đề bắt buộc Safe Exam Browser, lỗi tải đề) báo bằng hộp trong trang có nút Đóng.
+
 ## 1.5 · 2026-11-29
 
 - **Nộp bài xong có lại nút Home** (app Android): thanh trạng thái / điều hướng chỉ bị ẩn khi đang làm bài; nộp bài hoặc thoát khẩn cấp là hiện lại.
@@ -72,20 +110,3 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 - Danh sách đề + lịch sử làm bài phân trang 3 mục, mới nhất trước, tìm đề theo tên.
 - Admin: kết quả + sự cố lọc theo ngày (mặc định hôm nay), thí sinh, mã đề; phân trang.
 - Tên dài hiện đầy đủ. Hiện phiên bản ở cuối trang.
-
-## 1.6 · 2026-11-29
-
-- Trang học sinh không còn hộp thoại của trình duyệt: **Đăng xuất** hỏi lại bằng hộp trong trang (Huỷ / Đăng xuất); lỗi khi vào đề (đề chưa có câu hỏi, đề bắt buộc Safe Exam Browser, lỗi tải đề) báo bằng hộp trong trang có nút Đóng.
-
-
-## 1.7 · 2026-11-29
-
-- **Menu thao tác ⋮** ở danh sách đề (trang admin): Mật khẩu & cài đặt, SEB, Sửa, Ẩn / Hiện đề, Xoá gộp vào 1 nút.
-- **Ẩn / hiện đề**: đề ẩn không hiện với học sinh và không vào làm mới được; ai đang làm dở vẫn làm tiếp và nộp được. Kết quả đã nộp giữ nguyên.
-- Database: migration `0012` (`exams.is_hidden`).
-
-
-## 1.8 · 2026-11-29
-
-- Sửa lỗi: **Sửa đề** có câu thuộc dạng không nằm trong mẫu đề đang chọn thì khung xem trước bị trống và bảng đề không cập nhật. Giờ mỗi câu hiển thị đúng dạng của nó, câu ngoài mẫu được báo lỗi cấu trúc ngay tại câu.
-
