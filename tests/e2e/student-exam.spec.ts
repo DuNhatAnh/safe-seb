@@ -666,3 +666,32 @@ test("app Android: nộp xong tự bỏ ghim đúng 1 lần + báo trước Andr
   expect(nativeDialogs).toEqual([]);
   await ctx.close();
 });
+
+// Luat R2: trang hoc sinh khong con hop thoai goc nao (dang xuat, loi vao de)
+test("đăng xuất và lỗi vào đề dùng modal trong trang (Huỷ / Đăng xuất, Đóng), không có hộp thoại gốc", async ({ page }) => {
+  const nativeDialogs: string[] = [];
+  page.on("dialog", d => { nativeDialogs.push(d.message()); void d.dismiss(); });
+  await seed("exams", [{ ...FULL_EXAM, title: "Đề rỗng", questions: [] }]);
+  await loginStudent(page, "hs_dang_xuat");
+
+  // De chua co cau hoi -> modal thong bao, van o danh sach de
+  await page.locator(".card", { hasText: "Đề rỗng" }).getByRole("button", { name: "Vào làm bài" }).click();
+  const notice = page.locator("#examNoticeModal");
+  await expect(notice).toBeVisible();
+  await expect(notice.locator("#examNoticeText")).toContainText("chưa có nội dung câu hỏi");
+  await notice.getByRole("button", { name: "Đóng" }).click();
+  await expect(notice).toBeHidden();
+  await expect(page.locator("#viewExamList")).toBeVisible();
+
+  // Dang xuat: Huy thi o lai, Dang xuat thi ve trang dang nhap
+  await page.locator("#btnLogout").click();
+  const modal = page.locator("#logoutConfirmModal");
+  await expect(modal).toBeVisible();
+  await modal.getByRole("button", { name: "Huỷ" }).click();
+  await expect(modal).toBeHidden();
+  await expect(page).toHaveURL(/exam\.html/);
+  await page.locator("#btnLogout").click();
+  await modal.locator("#btnLogoutConfirm").dispatchEvent("click"); // cham (cam ung)
+  await expect(page).toHaveURL(/index\.html/);
+  expect(nativeDialogs).toEqual([]);
+});

@@ -72,3 +72,8 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 - Danh sách đề + lịch sử làm bài phân trang 3 mục, mới nhất trước, tìm đề theo tên.
 - Admin: kết quả + sự cố lọc theo ngày (mặc định hôm nay), thí sinh, mã đề; phân trang.
 - Tên dài hiện đầy đủ. Hiện phiên bản ở cuối trang.
+
+## 1.6 · 2026-11-29
+
+- Trang học sinh không còn hộp thoại của trình duyệt: **Đăng xuất** hỏi lại bằng hộp trong trang (Huỷ / Đăng xuất); lỗi khi vào đề (đề chưa có câu hỏi, đề bắt buộc Safe Exam Browser, lỗi tải đề) báo bằng hộp trong trang có nút Đóng.
+
