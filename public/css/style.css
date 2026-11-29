@@ -650,6 +650,16 @@ body.exam-locked input, body.exam-locked textarea { user-select: text; -webkit-u
 .keypad-key-sym { background: var(--bg); color: var(--primary); font-size: 1rem; }
 .keypad-wide { grid-column: 1 / -1; font-size: 0.95rem; }
 
+/* Ban phim Hoa hoc: 6 cot, 2 trang (nguyen to / so & ky hieu) */
+.chem-keypad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 6px; max-width: 420px; user-select: none; -webkit-user-select: none; }
+.chem-keypad .keypad-key { font-size: 1.05rem; padding: 0 2px; }
+.chem-keypad .kp-tab { grid-column: span 3; font-size: 0.9rem; }
+.chem-keypad .kp-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.chem-keypad .kp-wide2 { grid-column: span 2; font-size: 0.9rem; }
+.chem-keypad[data-page="elements"] .kp-sym, .chem-keypad[data-page="symbols"] .kp-el { display: none; }
+.chem-preview { min-height: 1.6em; margin-top: 6px; font-size: 1.25rem; color: var(--text-main); }
+.chem-preview:empty::before { content: "Xem trước công thức"; color: var(--text-muted); font-size: 0.85rem; }
+
 /* Logo: khien + dau tick (public/img/logo.svg) */
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-logo { width: 28px; height: 28px; flex-shrink: 0; display: block; }

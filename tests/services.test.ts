@@ -668,6 +668,32 @@ test("danh sách đề theo môn (tab): lọc + phân trang ở server; không g
   assert.deepEqual(toan.resuming.map(e => [e.title, e.subject]), [["Lý 12 ẩn", "vat_li"]]);
 });
 
+test("bàn phím Hóa (fill_chem): chấm phân biệt hoa/thường, bỏ dấu cách, gộp kiểu mũi tên, chỉ số Unicode, \\ce{...}", () => {
+  const exam = grading.normalize({
+    subject: "hoa_hoc",
+    parts: [{ type: "fill_chem", questions: [
+      { question: "Công thức muối?", answers: ["Na2SO4"] },
+      { question: "Phản ứng?", answers: ["Fe + 2HCl -> FeCl2 + H2"] },
+      { question: "Ion sunfat?", answers: ["\\ce{SO4^2-}"] },
+      { question: "Tổng hợp NH3?", answers: ["N2 + 3H2 <=> 2NH3"] },
+      { question: "Cacbon monoxit?", answers: ["CO"] }
+    ] }]
+  });
+  assert.deepEqual(exam.errors, []);
+  assert.ok(exam.questions.every(q => q.keypad === "chem" && q.points === 0.5));
+  const score = (answers: Record<number, string>) => grading.grade(exam.questions, answers).entries.map(e => e.points);
+  assert.deepEqual(score({ 0: "Na₂SO₄", 1: "Fe+2HCl→FeCl₂+H₂↑", 2: "SO₄²⁻", 3: "N₂ + 3H₂ ⇌ 2NH₃", 4: " CO " }), [0.5, 0.5, 0.5, 0.5, 0.5]);
+  assert.deepEqual(score({ 0: "na2so4", 1: "Fe + HCl -> FeCl2 + H2", 2: "SO4", 3: "N2 + 3H2 -> 2NH3", 4: "Co" }), [0, 0, 0, 0, 0]);
+  // Gui thi sinh: chi co ban phim, khong co dap an
+  const sent = grading.sanitizeQuestion(exam.questions[0]);
+  assert.equal(sent.keypad, "chem");
+  assert.doesNotMatch(JSON.stringify(sent), /Na2SO4|answers/);
+  // Dang dien thuong (khong phai ban phim Hoa) van khong phan biet hoa/thuong nhu cu
+  const text = grading.normalize({ parts: [{ type: "fill", questions: [{ question: "?", answers: ["CO"] }] }] }).questions;
+  assert.equal(grading.grade(text, { 0: "co" }).entries[0].points, 0.5);
+  assert.match(grading.normalize({ parts: [{ type: "fill", questions: [{ question: "?", answers: ["1"], keypad: "abc" }] }] }).errors.join(" "), /"keypad" phải là "number", "chem", "text"/);
+});
+
 test("nhập JSON: môn lấy từ \"subject\", không có thì đoán theo tiêu đề; môn sai báo lỗi", () => {
   const one = [{ question: "?", options: [{ text: "a", is_correct: true }, { text: "b", is_correct: false }] }];
   const subjectOf = (data: Record<string, unknown>) => grading.normalize({ ...data, parts: [{ type: "single", questions: one }] });

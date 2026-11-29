@@ -13,7 +13,7 @@ const TF_LETTERS = "abcd";
 const TF_SCALE = [0, 0.1, 0.25, 0.5, 1]; // Thang THPT 2025: dung 0/1/2/3/4 y
 const SHORT_MAX_LEN = 4;
 const NUMBER_HINT = "Ví dụ: 0,75 · -12 · 1/2 · 2 1/3";
-const FILL_KEYPADS = { number: "Bàn phím số", text: "Bàn phím của máy" };
+const FILL_KEYPADS = { number: "Bàn phím số", chem: "Bàn phím Hóa học", text: "Bàn phím của máy" };
 
 const str = v => String(v ?? "").trim();
 
@@ -42,6 +42,28 @@ function fillMaxLength(q) {
   return q?.type === "short_number" ? SHORT_MAX_LEN : 0;
 }
 
+// ---- Cong thuc / phuong trinh Hoa hoc (dang dien keypad "chem")
+const SUB_DIGITS = "₀₁₂₃₄₅₆₇₈₉";
+const SUP_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+// Chuan hoa de so dap an Hoa: GIU hoa/thuong (CO khac Co), bo dau cach, bo \ce{...}, ^, {}, ↑ ↓;
+// chi so / so mu Unicode -> chu so thuong; -> / → / = la 1 mui ten; <=> / ⇌ la 1 mui ten 2 chieu.
+function normalizeChem(value) {
+  let s = String(value ?? "").normalize("NFC");
+  s = s.replace(/\\ce\s*\{([\s\S]*)\}/g, "$1");
+  s = s.replace(/[₀-₉]/g, c => String(SUB_DIGITS.indexOf(c)))
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => String(SUP_DIGITS.indexOf(c)))
+    .replace(/⁺/g, "+").replace(/⁻/g, "-");
+  s = s.replace(/<-->|<=>|<->|⇌|⇄|⟷/g, "⇌").replace(/-->|->|=>|⟶|→|=/g, "→");
+  return s.replace(/[↑↓^{}]/g, "").replace(/\s+/g, "");
+}
+
+// Hien thi cong thuc go tay: chu so dung sau ky hieu nguyen to / ngoac dong -> chi so duoi (H2SO4 -> H₂SO₄).
+// He so dau chat (2HCl) giu nguyen.
+function chemHtml(value) {
+  return escapeHtml(String(value ?? "")).replace(/([A-Za-z)\]])(\d+)/g, "$1<sub>$2</sub>");
+}
+
 function fillKeypad(q) {
   if (FILL_KEYPADS[q?.keypad]) return q.keypad;
   if (q?.type === "short_number") return "number";
@@ -68,17 +90,41 @@ function numberKeypadHtml() {
     </div>`;
 }
 
+// Ban phim Hoa hoc: 2 trang (nguyen to / so & ky hieu), doi trang bang phim "page:..." (exam.js xu ly).
+const CHEM_ELEMENTS = ["H", "C", "N", "O", "S", "P", "Cl", "Br", "I", "F", "Si", "Na", "K", "Li", "Mg", "Ca", "Ba", "Al", "Fe", "Cu", "Zn", "Ag", "Pb", "Mn"];
+const CHEM_SYMBOLS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "(", ")", "+", "-", "→", "⇌", "↑", "↓", "⁺", "⁻", "²", "³", ",", "."];
+const CHEM_KEY_LABELS = { "-": "−" };
+
+function chemKeypadHtml() {
+  const key = (k, cls) => `<button type="button" class="keypad-key ${cls}" data-key="${escapeHtml(k)}" aria-label="${escapeHtml(k)}">${escapeHtml(CHEM_KEY_LABELS[k] || k)}</button>`;
+  return `
+    <div class="chem-keypad" data-page="elements" role="group" aria-label="Bàn phím Hóa học">
+      <button type="button" class="keypad-key keypad-key-sym kp-tab active" data-key="page:elements">Nguyên tố</button>
+      <button type="button" class="keypad-key keypad-key-sym kp-tab" data-key="page:symbols">Số &amp; ký hiệu</button>
+      ${CHEM_ELEMENTS.map(k => key(k, "kp-el")).join("")}
+      ${CHEM_SYMBOLS.map(k => key(k, "kp-sym keypad-key-sym")).join("")}
+      <button type="button" class="keypad-key keypad-key-sym kp-wide2" data-key="space" aria-label="Dấu cách">Dấu cách</button>
+      <button type="button" class="keypad-key keypad-key-sym kp-wide2" data-key="back" aria-label="Xoá 1 ký tự">Xoá</button>
+      <button type="button" class="keypad-key keypad-key-sym kp-wide2" data-key="clear">Xoá hết</button>
+    </div>`;
+}
+
 // O nhap dap an cua dang dien
 // O so: inputmode="none" -> dien thoai khong bat ban phim cua may, dung ban phim rieng ben duoi
 // (may tinh van go phim binh thuong).
-function typedInputHtml(raw, { numeric = false, maxLength = 0, placeholder = "", hint = "", boxes = false }) {
+// keypad: "number" | "chem" -> inputmode="none" + ban phim rieng; "text" -> ban phim cua may.
+// Ban phim Hoa: them dong xem truoc (chi so duoi), exam.js cap nhat khi go (data-live-preview).
+function typedInputHtml(raw, { keypad = "text", numeric = false, maxLength = 0, placeholder = "", hint = "", boxes = false }) {
+  const pad = numeric ? "number" : keypad;
+  const ownKeypad = pad === "number" || pad === "chem";
   return `
     ${boxes ? '<div class="answer-boxes-label">Đáp án:</div>' : ""}
     <input type="text" class="form-control answer-input ${boxes ? "answer-boxes" : ""}" data-ans="input"
-      ${numeric ? 'inputmode="none"' : ""} ${maxLength ? `maxlength="${maxLength}"` : ""}
-      placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(raw ?? "")}" autocomplete="off">
+      ${ownKeypad ? 'inputmode="none"' : ""} ${maxLength ? `maxlength="${maxLength}"` : ""}
+      placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(raw ?? "")}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    ${pad === "chem" ? `<div class="chem-preview" data-live-preview>${chemHtml(raw ?? "")}</div>` : ""}
     <div class="field-error" style="display:none;"></div>
-    ${numeric ? numberKeypadHtml() : ""}
+    ${pad === "number" ? numberKeypadHtml() : pad === "chem" ? chemKeypadHtml() : ""}
     <div class="field-hint">${escapeHtml(hint)}</div>`;
 }
 
@@ -262,7 +308,8 @@ const QUESTION_TYPES = {
       `"answers": mảng các đáp án chấp nhận, ít nhất 1 (vd ["0,5"] hoặc ["Hà Nội", "Ha Noi"]).`,
       `Mọi đáp án đều là số: chấm theo giá trị (3/4 = 0,75 = 0.75). Ngược lại: so chữ, không phân biệt hoa/thường, bỏ khoảng trắng thừa (có dấu và không dấu là khác nhau).`,
       `"max_length" (tuỳ chọn): số ký tự tối đa, tính cả dấu "-" và dấu phẩy. Câu trả lời ngắn kiểu phiếu THPT: 4.`,
-      `"keypad" (tuỳ chọn): "number" = bàn phím số (chỉ khi mọi đáp án là số), "text" = bàn phím của máy. Bỏ trống: đáp án là số thì dùng bàn phím số.`
+      `"keypad" (tuỳ chọn): "number" = bàn phím số (chỉ khi mọi đáp án là số), "chem" = bàn phím Hóa học, "text" = bàn phím của máy. Bỏ trống: đáp án là số thì dùng bàn phím số.`,
+      `"keypad": "chem" (công thức / phương trình Hóa): đáp án viết thường như "H2SO4", "Fe + 2HCl → FeCl2 + H2" (hoặc \\ce{...}). Chấm phân biệt chữ hoa/thường (CO khác Co), bỏ dấu cách, -> / → / = là một, <=> / ⇌ là một, bỏ qua ↑ ↓.`
     ],
     example: {
       type: "fill",
@@ -285,7 +332,7 @@ const QUESTION_TYPES = {
       }
 
       const keypad = str(q.keypad) || fillKeypad({ ...q, keypad: undefined });
-      if (!FILL_KEYPADS[keypad]) errors.push(`"keypad" phải là "number" hoặc "text"`);
+      if (!FILL_KEYPADS[keypad]) errors.push(`"keypad" phải là ${Object.keys(FILL_KEYPADS).map(k => `"${k}"`).join(", ")}`);
       else {
         out.keypad = keypad;
         const notNumber = keypad === "number" ? answers.find(a => parseNumber(a) === null) : undefined;
@@ -296,7 +343,8 @@ const QUESTION_TYPES = {
 
     renderPreview: q => {
       const extra = [FILL_KEYPADS[fillKeypad(q)], fillMaxLength(q) ? `tối đa ${fillMaxLength(q)} ký tự` : ""].filter(Boolean).join(" · ");
-      return `<div class="pv-row pv-correct">Đáp án chấp nhận: <strong>${fillAnswers(q).map(renderMath).join(" | ")}</strong></div>
+      const show = fillKeypad(q) === "chem" ? chemHtml : renderMath;
+      return `<div class="pv-row pv-correct">Đáp án chấp nhận: <strong>${fillAnswers(q).map(show).join(" | ")}</strong></div>
         <div class="pv-row field-hint">${escapeHtml(extra)}</div>`;
     },
 
@@ -328,17 +376,24 @@ const QUESTION_TYPES = {
     }),
 
     renderExam(q, answer, raw) {
-      const numeric = fillKeypad(q) === "number";
+      const keypad = fillKeypad(q);
+      const numeric = keypad === "number";
       const maxLength = fillMaxLength(q);
       const boxes = numeric && maxLength > 0;
+      const hint = numeric ? NUMBER_HINT
+        : keypad === "chem" ? "Bấm nguyên tố và số trên bàn phím Hóa học; chữ số sau nguyên tố tự thành chỉ số (H2SO4 → H₂SO₄). Phân biệt chữ hoa / thường."
+          : "Nhập câu trả lời ngắn gọn, chính xác.";
       return typedInputHtml(raw ?? answer, {
-        numeric,
+        keypad,
         maxLength,
         boxes,
-        placeholder: boxes ? "" : numeric ? "Nhập đáp án số..." : "Nhập câu trả lời...",
-        hint: [maxLength ? `Tối đa ${maxLength} ký tự.` : "", numeric ? NUMBER_HINT : "Nhập câu trả lời ngắn gọn, chính xác."].filter(Boolean).join(" ")
+        placeholder: boxes ? "" : numeric ? "Nhập đáp án số..." : keypad === "chem" ? "Nhập công thức..." : "Nhập câu trả lời...",
+        hint: [maxLength ? `Tối đa ${maxLength} ký tự.` : "", hint].filter(Boolean).join(" ")
       });
     },
+
+    // Dong xem truoc khi dang go (ban phim Hoa: chi so duoi)
+    livePreview: (q, value) => (fillKeypad(q) === "chem" ? chemHtml(value) : ""),
 
     update(q, prev, el) {
       const v = el.value.trim();
@@ -350,7 +405,11 @@ const QUESTION_TYPES = {
     },
 
     isAnswered: a => typeof a === "string" && a !== "",
-    grade: (q, a) => (matchTypedAnswer(a, fillAnswers(q)) ? 1 : 0),
+    grade: (q, a) => {
+      if (fillKeypad(q) !== "chem") return matchTypedAnswer(a, fillAnswers(q)) ? 1 : 0;
+      const u = normalizeChem(a);
+      return u !== "" && fillAnswers(q).some(x => normalizeChem(x) === u) ? 1 : 0;
+    },
     formatAnswer: a => (a ? `Điền [${renderMath(String(a))}]` : "Bỏ trống")
   },
 
@@ -405,6 +464,7 @@ const BUILTIN_KINDS = [
   { id: "true_false", name: "Trắc nghiệm đúng sai", base: "true_false", points: 1 },
   { id: "fill", name: "Dạng điền", base: "fill", points: 0.5 },
   { id: "short_number", name: "Trả lời ngắn (phiếu 4 ô)", base: "fill", points: 0.5, settings: { max_length: SHORT_MAX_LEN, keypad: "number" } },
+  { id: "fill_chem", name: "Điền công thức / phương trình Hóa", base: "fill", points: 0.5, settings: { keypad: "chem" } },
   { id: "essay_manual", name: "Tự luận (giáo viên chấm)", base: "essay_manual", points: 1 }
 ];
 // Ten cu van nhan khi nhap JSON: "essay" (tu luan ngan), "short" -> dang dien
@@ -476,7 +536,7 @@ function normalizeKind(raw, existing = []) {
     const maxLength = Number(raw?.settings?.max_length ?? 0);
     const keypad = str(raw?.settings?.keypad);
     if (!Number.isInteger(maxLength) || maxLength < 0) errors.push("số ký tự tối đa phải là số nguyên ≥ 0");
-    if (keypad && !FILL_KEYPADS[keypad]) errors.push('bàn phím phải là "number" hoặc "text"');
+    if (keypad && !FILL_KEYPADS[keypad]) errors.push(`bàn phím phải là ${Object.keys(FILL_KEYPADS).map(k => `"${k}"`).join(", ")}`);
     const settings = {};
     if (maxLength > 0) settings.max_length = maxLength;
     if (keypad) settings.keypad = keypad;
@@ -745,10 +805,17 @@ function buildRulesText(kinds = []) {
     "   Pi, độ        $\\\\pi$  $90^\\\\circ$     Tập số     $\\\\mathbb{R}$  $\\\\mathbb{Z}$",
     "   Lượng giác    $\\\\sin x$  $\\\\cos x$     Song song  $\\\\parallel$   Thuộc $\\\\in$",
     "",
+    "   CÔNG THỨC HÓA HỌC (trong đề, phương án) — viết $\\\\ce{...}$:",
+    "   Chất          $\\\\ce{H2SO4}$  $\\\\ce{Fe2(SO4)3}$      Ion        $\\\\ce{SO4^2-}$  $\\\\ce{NH4+}$",
+    "   Phản ứng      $\\\\ce{Fe + 2HCl -> FeCl2 + H2 ^}$   Thuận nghịch $\\\\ce{N2 + 3H2 <=> 2NH3}$",
+    "   Kết tủa / khí $\\\\ce{v}$ (↓)  $\\\\ce{^}$ (↑)",
+    "",
     "6. CHUYỂN TỪ ĐỀ PDF",
     "   Giữ nguyên nội dung, giữ đúng số phần và thứ tự các phần như đề gốc. Lấy đáp án từ phần đáp án/lời giải của đề.",
     "   Chọn dạng theo cách thí sinh làm: chọn 1 phương án → single; 4 ý đúng/sai → true_false;",
-    "   điền số kiểu phiếu THPT → short_number; điền đáp án khác → fill; làm ra giấy → essay_manual.",
+    "   điền số kiểu phiếu THPT → short_number; điền công thức / phương trình Hóa → fill_chem;",
+    "   điền đáp án khác → fill; làm ra giấy → essay_manual.",
+    '   Đáp án của fill_chem viết chữ thường, không cần \\\\ce: "H2SO4", "Fe + 2HCl → FeCl2 + H2".',
     '   Câu có hình vẽ: đưa mã base64 của hình vào "image" của câu đó; nếu không trích được',
     '   hình thì để "image": "" và giáo viên thêm hình sau trong trang quản trị.',
     "",
