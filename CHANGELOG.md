@@ -84,3 +84,8 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 - **Ẩn / hiện đề**: đề ẩn không hiện với học sinh và không vào làm mới được; ai đang làm dở vẫn làm tiếp và nộp được. Kết quả đã nộp giữ nguyên.
 - Database: migration `0012` (`exams.is_hidden`).
 
+
+## 1.8 · 2026-11-29
+
+- Sửa lỗi: **Sửa đề** có câu thuộc dạng không nằm trong mẫu đề đang chọn thì khung xem trước bị trống và bảng đề không cập nhật. Giờ mỗi câu hiển thị đúng dạng của nó, câu ngoài mẫu được báo lỗi cấu trúc ngay tại câu.
+
