@@ -19,8 +19,7 @@
   <div class="admin-layout">
     <nav class="sidebar">
       <button class="sidebar-item active" data-page="pageCreate" onclick="showPage('pageCreate')">Tạo đề thi</button>
-      <button class="sidebar-item" data-page="pageStructure" onclick="showPage('pageStructure')">Định dạng cấu trúc
-        đề</button>
+      <button class="sidebar-item" data-page="pageKinds" onclick="showPage('pageKinds')">Dạng câu hỏi</button>
       <button class="sidebar-item" data-page="pageVersions" onclick="showPage('pageVersions')">Phiên bản</button>
       <button class="sidebar-item" data-page="pageResults" onclick="showPage('pageResults')">Kết quả &amp; nhật
         ký</button>
@@ -37,7 +36,7 @@
           </div>
           <div id="editExamNote" class="alert-box alert-info" style="display: none;"></div>
 
-          <div class="grid-3">
+          <div class="grid-2">
             <div class="form-group">
               <label class="form-label" for="examTitle">Tiêu đề đề thi</label>
               <input type="text" id="examTitle" class="form-control" placeholder="Ví dụ: Kiểm tra giữa kì I - Toán 11">
@@ -46,12 +45,9 @@
               <label class="form-label" for="examDuration">Thời gian (phút)</label>
               <input type="number" id="examDuration" class="form-control" value="45" min="1">
             </div>
-            <div class="form-group">
-              <label class="form-label" for="examTemplate">Cấu trúc đề</label>
-              <select id="examTemplate" class="form-control" onchange="onTemplateChange()"></select>
-            </div>
           </div>
-          <div id="templateSummary" class="chip-row" style="margin: -4px 0 14px;"></div>
+          <p class="field-hint" style="margin: -4px 0 14px;">Đề nhận mọi cấu trúc: JSON có bao nhiêu phần, phần nào dạng gì,
+            bao nhiêu câu thì đề như vậy. Dạng dùng được xem ở trang <strong>Dạng câu hỏi</strong>.</p>
 
           <div class="btn-row">
             <button type="button" class="btn btn-primary" onclick="openJsonModal()">Nhập JSON</button>
@@ -101,53 +97,40 @@
         </div>
       </section>
 
-      <!-- TRANG 2: Mau cau truc de -->
-      <section id="pageStructure" class="page" hidden>
+      <!-- TRANG 2: Dang cau hoi (khong con mau cau truc de) -->
+      <section id="pageKinds" class="page" hidden>
         <div class="card">
-          <h2 style="margin-bottom: 8px;">Định dạng cấu trúc đề</h2>
-          <p style="margin-bottom: 12px;">Mỗi mẫu gồm các phần (I, II, III...), mỗi phần là một dạng câu với số câu và
-            điểm mỗi câu. Khi tạo đề, chọn mẫu để kiểm tra JSON và sinh quy tắc định dạng.</p>
-          <div id="structureLocalNote" class="field-hint" style="display: none; margin-bottom: 12px;">
-            Đang lưu mẫu trên trình duyệt này. Muốn dùng chung cho mọi máy admin, chạy <code>npm run db:migrate</code>
+          <h2 style="margin-bottom: 8px;">Dạng câu hỏi</h2>
+          <p style="margin-bottom: 12px;">Đề không cần mẫu cấu trúc: khi nhập JSON, mỗi phần ghi <code>"type"</code> là mã một
+            dạng dưới đây; số phần, số câu, thứ tự các phần tuỳ đề. Có thể thêm dạng mới từ một dạng gốc kèm cài đặt riêng
+            (vd dạng điền tối đa 4 ký tự kiểu phiếu THPT) và điểm mặc định mỗi câu.</p>
+          <div id="kindsLocalNote" class="field-hint" style="display: none; margin-bottom: 12px;">
+            Đang lưu dạng câu hỏi trên trình duyệt này. Muốn dùng chung cho mọi máy admin, chạy <code>npm run db:migrate</code>
             trên Supabase (bảng <code>app_settings</code>).
           </div>
-
-          <div class="chip-row" id="templateTabs" style="margin-bottom: 14px;"></div>
-
-          <div class="tpl-editor">
-            <div class="form-group">
-              <label class="form-label" for="tplName">Tên mẫu</label>
-              <input type="text" id="tplName" class="form-control">
-            </div>
-            <div class="table-responsive">
-              <table class="tpl-table">
-                <thead>
-                  <tr>
-                    <th>Phần</th>
-                    <th>Dạng câu</th>
-                    <th>Số câu <small>(0 = tuỳ ý)</small></th>
-                    <th>Điểm / câu</th>
-                    <th>Cộng</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="tplParts"></tbody>
-              </table>
-            </div>
-            <div class="preview-head" style="margin-top: 10px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="addTemplatePart()">+ Thêm phần</button>
-              <strong id="tplTotal"></strong>
-            </div>
-            <div class="btn-row" style="margin-top: 14px;">
-              <button class="btn btn-primary" onclick="saveTemplate()">Lưu mẫu</button>
-              <button class="btn btn-outline" onclick="openRulesModal(editingTplId)">Sửa quy tắc định dạng</button>
-              <button class="btn btn-outline btn-danger-outline" onclick="deleteTemplate()">Xoá mẫu</button>
-            </div>
+          <div class="table-responsive">
+            <table class="tpl-table">
+              <thead>
+                <tr>
+                  <th>Mã (<code>type</code>)</th>
+                  <th>Tên dạng</th>
+                  <th>Dạng gốc</th>
+                  <th>Cài đặt</th>
+                  <th>Điểm / câu</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="kindTableBody"></tbody>
+            </table>
+          </div>
+          <div class="btn-row" style="margin-top: 14px;">
+            <button class="btn btn-primary" onclick="openKindModal()">+ Thêm dạng</button>
+            <button class="btn btn-outline" onclick="openRulesModal()">Quy tắc định dạng</button>
           </div>
         </div>
 
         <div class="card">
-          <h3 style="margin-bottom: 12px;">Các dạng câu có sẵn</h3>
+          <h3 style="margin-bottom: 12px;">Các dạng gốc</h3>
           <div id="typeCards" class="type-grid"></div>
         </div>
       </section>
@@ -286,40 +269,49 @@
     </div>
   </div>
 
-  <!-- Modal: Cau truc moi nhan dien tu JSON (sua truoc khi luu) -->
-  <div id="detectTplModal" class="overlay" style="display: none; z-index: 130;">
+  <!-- Modal: Them / sua dang cau hoi -->
+  <div id="kindModal" class="overlay" style="display: none; z-index: 130;">
     <div class="lock-screen modal-wide">
       <div class="modal-head">
-        <h3>Cấu trúc đề mới</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('detectTplModal')">Đóng</button>
+        <h3 id="kindModalTitle">Thêm dạng câu hỏi</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('kindModal')">Đóng</button>
       </div>
-      <p class="field-hint" style="margin-bottom: 12px;">Chưa có mẫu cấu trúc nào khớp với JSON. Kiểm tra và chỉnh lại mẫu
-        dưới đây, mẫu sẽ được lưu để dùng cho các đề cùng dạng sau này.</p>
-      <div class="form-group">
-        <label class="form-label" for="detectTplName">Tên mẫu</label>
-        <input type="text" id="detectTplName" class="form-control">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="kindName">Tên dạng</label>
+          <input type="text" id="kindName" class="form-control" placeholder="vd: Trả lời ngắn Hóa học">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="kindId">Mã dùng ở "type" trong JSON</label>
+          <input type="text" id="kindId" class="form-control" placeholder="vd: tra-loi-ngan-hoa">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="kindBase">Dạng gốc</label>
+          <select id="kindBase" class="form-control" onchange="onKindBaseChange()"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="kindPoints">Điểm mặc định mỗi câu</label>
+          <input type="number" id="kindPoints" class="form-control" min="0" step="0.05">
+        </div>
       </div>
-      <div class="table-responsive">
-        <table class="tpl-table">
-          <thead>
-            <tr>
-              <th>Phần</th>
-              <th>Dạng câu</th>
-              <th>Số câu <small>(0 = tuỳ ý)</small></th>
-              <th>Điểm / câu</th>
-              <th>Cộng</th>
-            </tr>
-          </thead>
-          <tbody id="detectTplParts"></tbody>
-        </table>
+      <div id="kindFillSettings" class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="kindMaxLength">Số ký tự tối đa <small>(0 = không giới hạn, 4 = kiểu phiếu THPT)</small></label>
+          <input type="number" id="kindMaxLength" class="form-control" min="0" step="1" value="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="kindKeypad">Bàn phím của thí sinh</label>
+          <select id="kindKeypad" class="form-control">
+            <option value="">Tự chọn (đáp án là số thì dùng bàn phím số)</option>
+            <option value="number">Bàn phím số</option>
+            <option value="text">Bàn phím của máy</option>
+          </select>
+        </div>
       </div>
-      <p style="margin-top: 10px;"><strong id="detectTplTotal"></strong></p>
-      <div id="detectTplError" class="alert-box alert-danger" style="display: none; margin-top: 10px;"></div>
-      <button class="btn btn-outline" onclick="closeModal('detectTplModal')">Quay lại</button>
-      <button class="btn btn-primary" onclick="confirmDetectedTemplate()">Lưu mẫu &amp; nhập đề</button>
+      <div id="kindError" class="alert-box alert-danger" style="display: none; margin-top: 10px;"></div>
+      <button class="btn btn-outline" onclick="closeModal('kindModal')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveKind()">Lưu dạng</button>
     </div>
-  </div>
-  </div>
   </div>
 
   <!-- Modal: Them / sua cau hoi -->

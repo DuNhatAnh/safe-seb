@@ -29,12 +29,13 @@ test("admin nhập đề → học sinh làm và nộp → admin thấy kết qu
   await studentPage.locator("#btnNext").click();
   await answerCurrent(studentPage, { kind: "text", value: "2" }); // dung
   await submitExam(studentPage);
-  await expect(studentPage.locator("#finalScore")).toHaveText("6,67");
+  // JSON khong ghi diem -> diem mac dinh cua dang: trac nghiem 0,25 · dien 0,5 => (0,25 + 0,5) / 1 = 7,5
+  await expect(studentPage.locator("#finalScore")).toHaveText("7,5");
 
   // ---- Admin xem ket qua
   await adminPage.locator('.sidebar-item[data-page="pageResults"]').click();
   const row = adminPage.locator("#resultsTableBody tr", { hasText: "hs_luong_chinh" });
-  await expect(row).toContainText("6,67 / 10");
+  await expect(row).toContainText("7,5 / 10");
   await row.getByRole("button", { name: "Xem" }).click();
   await expect(adminPage.locator("#modalAnswersList")).toContainText("Chọn [A]");
   await expect(adminPage.locator("#modalLogsList")).toContainText("NOP_BAI");

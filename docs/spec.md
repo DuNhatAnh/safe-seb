@@ -12,7 +12,7 @@ Mục đích: Bản đặc tả chi tiết toàn bộ luồng hoạt động, c�
 - Xây dựng hệ thống thi trực tuyến có cơ chế khóa màn hình nghiêm ngặt (Kiosk Mode trên Android Native và Fullscreen trên trình duyệt web), ngăn chặn thí sinh thoát ứng dụng hoặc can thiệp hệ thống trong và sau khi hoàn thành bài thi.
 - Đảm bảo an toàn dữ liệu tuyệt đối theo nguyên tắc "Lưu trước - Khóa sau": Dữ liệu bài làm phải được xác nhận lưu thành công trên Supabase trước khi thiết bị chuyển sang trạng thái khóa cứng.
 - Phía thí sinh trên điện thoại đảm bảo tải nhẹ nhất (dưới 50 KB tải về, file cài đặt APK dưới 3 MB).
-- Quản trị viên (Admin) nhập đề qua định dạng JSON chuẩn (tự động nhận diện tiêu đề, thời lượng làm bài), tạo/sửa câu hỏi thủ công kèm xem trước công thức toán học KaTeX, hỗ trợ câu trắc nghiệm và câu tự luận ngắn, xóa cứng đề thi, và theo dõi chi tiết toàn bộ nhật ký thao tác (Action Logs) của thí sinh.
+- Quản trị viên (Admin) nhập đề qua định dạng JSON chuẩn (tự động nhận diện tiêu đề, thời lượng làm bài), tạo/sửa câu hỏi thủ công kèm xem trước công thức toán học KaTeX, hỗ trợ trắc nghiệm, đúng sai, dạng điền và tự luận (giáo viên chấm), đề nhận mọi cấu trúc, xóa cứng đề thi, và theo dõi chi tiết toàn bộ nhật ký thao tác (Action Logs) của thí sinh.
 - Toàn bộ giao diện tuân thủ quy chuẩn màu chủ đạo Xanh biển - Trắng, CSS tập trung tại một file duy nhất, không sử dụng icon hay emoji.
 
 ### 1.2. Công nghệ lựa chọn
@@ -33,36 +33,39 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
   - Mật khẩu kiểm tra trên server (`ADMIN_PASSWORD`). Đúng thì server trả token ký HMAC hạn 12 giờ, lưu ở `sessionStorage`; mọi thao tác admin gửi kèm token qua proxy `/api/admin/rest` (chỉ các bảng `exams`, `exam_results`, `exam_events`, `app_settings`). Sai 5 lần tạm khoá 5 phút.
 
 ### 2.2. Bố cục Sidebar
-- Trang quản trị dùng sidebar trái gồm 3 mục: **Tạo đề thi**, **Định dạng cấu trúc đề**, **Kết quả & nhật ký**. Dưới 768px sidebar chuyển thành thanh ngang ở đầu trang.
+- Trang quản trị dùng sidebar trái gồm 3 mục: **Tạo đề thi**, **Dạng câu hỏi**, **Phiên bản**, **Kết quả & nhật ký**. Dưới 768px sidebar chuyển thành thanh ngang ở đầu trang.
 
-### 2.3. Dạng câu hỏi và Cấu trúc đề
-- Toàn bộ logic theo dạng câu (kiểm tra JSON, xem trước, form thêm/sửa, giao diện thí sinh, đọc đáp án, chấm điểm, hiển thị kết quả, quy tắc định dạng) nằm tập trung ở `public/js/question-types.js` (registry `QUESTION_TYPES`). Thêm dạng mới chỉ cần thêm 1 entry.
-- 5 dạng có sẵn:
+### 2.3. Dạng câu hỏi
+- Toàn bộ logic theo dạng câu (kiểm tra JSON, xem trước, form thêm/sửa, giao diện thí sinh, đọc đáp án, chấm điểm, hiển thị kết quả, quy tắc định dạng) nằm tập trung ở `public/js/question-types.js` (registry `QUESTION_TYPES`). Thêm dạng gốc mới chỉ cần thêm 1 entry.
+- 4 **dạng gốc** (`type` lưu trong câu hỏi):
 
 | `type` | Tên | Dữ liệu | Chấm |
 |---|---|---|---|
 | `single` | Trắc nghiệm | `options: [{text, is_correct}]`, 2–6 phương án, đúng 1 đáp án đúng | Đúng = đủ điểm câu |
 | `true_false` | Trắc nghiệm đúng sai | `statements: [{text, is_true}]`, đúng 4 ý | Thang THPT: đúng 1/2/3/4 ý = 0,1 / 0,25 / 0,5 / 1 × điểm câu |
-| `short_number` | Trắc nghiệm trả lời ngắn | `answer: "0,75"` (số, tối đa 4 ký tự) | So theo giá trị (`1/2` = `0,5`) |
-| `essay` | Tự luận (tự chấm) | `answers: [...]` các đáp án chấp nhận | Số: so theo giá trị. Chữ: bỏ hoa/thường, khoảng trắng thừa |
+| `fill` | Dạng điền | `answers: [...]` các đáp án chấp nhận; `max_length` (số ký tự tối đa, không có = không giới hạn); `keypad`: `number` (bàn phím số riêng) / `text` (bàn phím của máy) | Mọi đáp án là số: so theo giá trị (`1/2` = `0,5`). Chữ: bỏ hoa/thường, khoảng trắng thừa |
 | `essay_manual` | Tự luận (giáo viên chấm) | `solution` (tuỳ chọn) | Thí sinh làm trên giấy, giáo viên nhập điểm ở trang Kết quả |
 
+- **Dạng điền** gộp 2 dạng cũ "Trắc nghiệm trả lời ngắn" (`short_number`) và "Tự luận tự chấm" (`essay`). Đề / kết quả cũ **không phải sửa dữ liệu**: câu `short_number` được đọc là dạng điền tối đa 4 ký tự, bàn phím số, ô đáp án kiểu phiếu; câu `essay` / `short` là dạng điền, đáp án là số thì bàn phím số, chữ thì bàn phím của máy. Mở đề cũ ra sửa rồi lưu thì câu được lưu lại thành `fill`. Điểm chấm không đổi.
+- Dạng điền có `keypad: "number"` và `max_length` > 0 thì hiện ô đáp án kiểu phiếu; server gửi cho thí sinh `keypad` + `max_length` (không gửi đáp án).
+- Câu không có `type` được coi là `single`.
 - Trường chung mọi câu: `question` (bắt buộc), `points` (điểm riêng), `image` (hình vẽ: link hoặc ảnh dán vào form, được nén và nhúng vào đề). Nội dung hỗ trợ `$...$`, `$$...$$`, xuống dòng `\n`, dòng bắt đầu `- ` là gạch đầu dòng.
-- Câu không có `type` được coi là `single`; câu `type: "short"` của đề cũ được đọc như `essay`.
 
-### 2.3b. Mẫu cấu trúc đề (Phần I, II, III...)
-- Trang **Định dạng cấu trúc đề** quản lý nhiều mẫu. Mỗi mẫu gồm các phần theo thứ tự, mỗi phần: dạng câu, số câu (0 = tuỳ ý), điểm mỗi câu. Hiển thị tổng điểm; tổng khác 10 thì quy về thang 10.
-- Mẫu có sẵn **Toán THPT 2025**: I. Trắc nghiệm 12 × 0,25 · II. Đúng sai 2 × 1 · III. Trả lời ngắn 4 × 0,5 · IV. Tự luận (giáo viên chấm) 3 × 1 = 10 điểm.
-- Mẫu lưu ở `app_settings` (key `exam_templates`); chưa có bảng thì tự lưu trên trình duyệt.
-- Câu hỏi lưu phẳng trong `exams.questions`, mỗi câu có `part` (chỉ số phần) và `points`. Số La Mã và lời dẫn từng phần ("Thí sinh trả lời từ câu 1 đến câu 12...") sinh tự động; mỗi phần đánh số lại từ Câu 1.
+### 2.3b. Không còn mẫu cấu trúc đề — trang "Dạng câu hỏi"
+- Bỏ hẳn mẫu cấu trúc đề (trước đây "Toán THPT 2025", "Trắc nghiệm + Tự luận ngắn"; key `exam_templates` cũ để nguyên, không dùng). Đề **nhận mọi cấu trúc**: JSON có bao nhiêu phần, phần nào dạng gì, thứ tự thế nào, bao nhiêu câu thì đề như vậy. Không kiểm tra số câu.
+- **Dạng câu** = tên dùng ở `"type"` của JSON: 1 dạng gốc + cài đặt sẵn + điểm mặc định mỗi câu. Dạng có sẵn: `single` (0,25đ), `true_false` (1đ), `fill` (0,5đ), `short_number` = Trả lời ngắn (phiếu 4 ô): dạng điền tối đa 4 ký tự + bàn phím số (0,5đ), `essay_manual` (1đ). Tên cũ `essay` / `short` vẫn nhận (= `fill`).
+- Trang **Dạng câu hỏi**: bảng các dạng; **Thêm dạng** (tên, mã chữ thường không dấu 2–40 ký tự, dạng gốc, điểm mặc định; với dạng điền: số ký tự tối đa + bàn phím). Lưu ở `app_settings` key `question_kinds` (`[{ id, name, base, points, settings? }]`); chưa có bảng thì lưu trên trình duyệt. Không được trùng mã dạng có sẵn.
+- Khi nhập, cài đặt của dạng được **chép vào từng câu** (`type` của câu = dạng gốc), nên sửa / xoá dạng sau này không làm đổi đề đã tạo.
+- **Điểm mỗi câu**: `points` của câu → `points` của phần → điểm mặc định của dạng. Câu đã lưu (có `part`) mà không có `points` (đề rất cũ) giữ nguyên = 1 điểm.
+- Câu hỏi lưu phẳng trong `exams.questions`, mỗi câu có `part` (chỉ số phần, đánh lại liên tục 0, 1, 2...; phần rỗng bị bỏ) và `points`. Số La Mã và lời dẫn từng phần sinh tự động theo dạng của phần; mỗi phần đánh số lại từ Câu 1.
 - Điểm bài = tổng điểm đạt / tổng điểm tối đa × 10. Câu giáo viên chấm được đánh dấu `pending` cho tới khi có điểm.
 
 ### 2.4. Nhập đề thi bằng JSON
-- Dán JSON vào modal (không cần file); cấu trúc đề được **tự nhận diện** theo thứ tự dạng câu của các phần: ưu tiên mẫu đang chọn, rồi mẫu cùng thứ tự dạng và không lỗi, rồi mẫu chỉ lệch số câu. Không có mẫu nào khớp thì tự tạo và lưu mẫu mới (số câu tuỳ ý, điểm/câu lấy giá trị phổ biến trong JSON). Chế độ "Nối thêm" giữ cấu trúc đang chọn. Định dạng: `{ "title", "duration_minutes", "parts": [{ "type", "questions": [...] }] }`. Vẫn nhận mảng câu hỏi phẳng (mỗi câu tự xếp vào phần cùng dạng). Tiêu đề và thời gian được tự điền.
-- Thiếu số câu so với mẫu vẫn cho nhập (báo lỗi theo phần, khoá xuất bản) để bổ sung bằng nút **+** của phần đó.
+- Dán JSON vào modal (không cần file). Định dạng: `{ "title", "duration_minutes", "parts": [{ "type", "points"?, "questions": [...] }] }`. Vẫn nhận mảng câu hỏi phẳng: câu có `part` giữ phần đó, câu không có `part` thì các câu liền nhau cùng dạng gom thành 1 phần. Tiêu đề và thời gian được tự điền.
+- Chế độ "Nối thêm": các phần của JSON xếp sau các phần đang có.
+- Chỉ chặn lỗi dữ liệu: dạng không tồn tại, lỗi theo từng câu (thiếu đáp án, đáp án quá số ký tự, bàn phím số mà đáp án không phải số...). Lỗi báo theo từng câu ngay trong modal.
 - Tự sửa dấu `\` thiếu trước lệnh LaTeX (`\frac`, `\{`, `\,` → `\\frac`...) trước khi parse, nhưng giữ `\n` là xuống dòng.
-- Lỗi được báo theo từng câu ngay trong modal, kể cả câu thuộc dạng chưa có trong cấu trúc đề.
-- Modal **Quy tắc định dạng**: một khối văn bản duy nhất, sao chép bằng 1 nút. Sinh tự động từ mẫu đang chọn: các phần (số câu, điểm), khung JSON, quy tắc từng dạng, công thức toán, hướng dẫn chuyển từ đề PDF, JSON mẫu. Có thể dán khối này cùng file PDF đề vào ChatGPT/Claude để chuyển đề sang JSON.
+- Modal **Quy tắc định dạng**: một khối văn bản duy nhất, sao chép bằng 1 nút. Sinh tự động từ các dạng câu (có sẵn + admin thêm): cách chia phần, danh sách mã dạng + điểm mặc định, khung JSON, quy tắc từng dạng gốc, công thức toán, hướng dẫn chuyển từ đề PDF, JSON mẫu. Sửa & lưu được (`app_settings` key `format_rules`, khoá `all`; quy tắc đã sửa riêng theo mẫu cũ không dùng nữa). Có thể dán khối này cùng file PDF đề vào ChatGPT/Claude để chuyển đề sang JSON.
 
 ### 2.5. Danh sách câu sau khi import
 - Chỉ hiện sau khi đã import. Câu hỏi nhóm theo phần, có tiêu đề PHẦN I, II... kèm lời dẫn và số câu/yêu cầu; có nút **Huỷ import**.
@@ -129,10 +132,10 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 - Mỗi dạng câu được hiển thị bằng `renderExam` của registry:
   - Trắc nghiệm: nút phương án cảm ứng lớn.
   - Đúng sai: bảng 4 ý, mỗi ý bấm Đ hoặc S.
-  - Tự luận / Trả lời ngắn: ô nhập (bàn phím số nếu đáp án là số; trả lời ngắn giới hạn 4 ký tự).
+  - Dạng điền: ô nhập (bàn phím số riêng nếu `keypad: "number"`; `max_length` giới hạn số ký tự, vd trả lời ngắn 4 ký tự kiểu phiếu).
 - Kiểm tra định dạng trực tiếp (debounce 300ms): gõ sai định dạng số (vd `3//4`) thì viền đỏ, hiện cảnh báo và câu đó không tính là đã trả lời. Khi nộp bài, hộp xác nhận liệt kê các câu đang sai định dạng.
 - Lưới điều hướng câu chia theo phần (I: 1–12, II: 1–2...), tô xanh câu đã làm, đỏ câu sai định dạng, nét đứt câu tự luận giấy. Mỗi câu hiển thị tiêu đề phần và lời dẫn như đề giấy.
-- Trả lời ngắn dùng ô "Đáp án" 4 ký tự kiểu phiếu thi. Câu tự luận (giáo viên chấm): chỉ hiện đề, thí sinh làm trên giấy.
+- Dạng điền có bàn phím số và giới hạn ký tự (vd trả lời ngắn) dùng ô "Đáp án" kiểu phiếu thi. Câu tự luận (giáo viên chấm): chỉ hiện đề, thí sinh làm trên giấy.
 - Nộp bài khi còn câu tự luận: trang tổng kết hiện điểm phần chấm tự động (vd `2,25 / 7`) và báo phần chờ giáo viên chấm.
 - Nút **Đăng xuất** chỉ hiện ở màn danh sách đề, ẩn khi đang làm bài.
 - Lưu trữ nháp an toàn (Offline Draft): Mọi thao tác làm bài được lưu tự động vào `localStorage` kèm mốc thời hạn `deadline`. Nếu bị tắt nguồn hoặc tải lại trang, bài làm và thời gian còn lại sẽ được khôi phục nguyên vẹn.
@@ -155,7 +158,7 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 ### 3.4. Lịch sử làm bài và điều kiện nộp
 - Màn danh sách đề có mục **Lịch sử làm bài** (đề, điểm, chờ chấm tự luận, thời lượng, thời điểm nộp) lấy từ `exam_results` theo tên thí sinh.
 - Mặc định mỗi đề 1 lượt (làm lại cần mật khẩu đề, xem 3.4b; đề bật "Cho làm lại nhiều lần" thì không cần): đề đã nộp hiện "Đã nộp · điểm" + nút "Làm lại", đề làm dở hiện "Tiếp tục làm bài", bản nháp quá hạn hiện "Nộp bài" và tự nộp khi mở.
-- Ô đáp án dạng số (trả lời ngắn, tự luận ngắn có đáp án số) có **bàn phím số riêng** ngay bên dưới: 0–9, `-`, `,`, `.`, `/`, dấu cách, Xoá, Xoá hết (`numberKeypadHtml` trong `question-types.js`, xử lý ở `pressKeypad` trong `exam.js`). Ô đặt `inputmode="none"` nên điện thoại không bật bàn phím của máy (bàn phím số của nhiều máy thiếu `-` / `/`); máy tính vẫn gõ phím bình thường. Ô tự luận dạng chữ vẫn dùng bàn phím của máy.
+- Ô đáp án dạng điền dùng bàn phím số (`keypad: "number"`, vd trả lời ngắn) có **bàn phím số riêng** ngay bên dưới: 0–9, `-`, `,`, `.`, `/`, dấu cách, Xoá, Xoá hết (`numberKeypadHtml` trong `question-types.js`, xử lý ở `pressKeypad` trong `exam.js`). Ô đặt `inputmode="none"` nên điện thoại không bật bàn phím của máy (bàn phím số của nhiều máy thiếu `-` / `/`); máy tính vẫn gõ phím bình thường. Dạng điền `keypad: "text"` (đáp án chữ) vẫn dùng bàn phím của máy.
 - Thanh tiêu đề trang thí sinh có nút **Tải lại** (chỉ hiện ở danh sách đề): tải lại danh sách, giữ trang và ô tìm kiếm đang dùng.
 - Sau mỗi lần đăng nhập, trang đề thi hiện 1 lời nhắn (modal có nút **Đóng**); trang đăng nhập đặt cờ `sessionStorage.welcomePending`, trang đề thi hiện 1 lần rồi xoá cờ (tải lại trang không hiện lại).
 - Nút **Nộp bài** chỉ bật khi đã trả lời đủ mọi câu (trừ câu tự luận làm trên giấy). Hết giờ thì tự nộp bất kể.
@@ -242,7 +245,7 @@ create table if not exists exam_results (
 ### 4.3. Bảng `app_settings` (Cấu hình hệ thống)
 ```sql
 create table app_settings (
-  key text primary key,          -- vd: 'exam_templates'
+  key text primary key,          -- vd: 'question_kinds', 'format_rules'
   value jsonb not null           -- vd: [{ "id", "name", "parts": [{ "type", "count", "points" }] }]
 );
 ```
