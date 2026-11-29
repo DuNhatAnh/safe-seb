@@ -1,12 +1,12 @@
-// Dieu phoi UI admin. Logic dang cau + cau truc de nam o question-types.js.
+// Dieu phoi UI admin. Logic dang cau + cac phan cua de nam o question-types.js.
 let parsedQuestions = [];   // Cau hoi phang (co part, points), chi giu trong bo nho
 let allResultsData = [];    // ket qua cua TRANG dang xem (phan trang phia server)
-let templates = clone(DEFAULT_TEMPLATES);
-let editingTplId = null;    // mau dang sua o trang cau truc
-let editing = null;         // { index | null, part } cau dang sua trong modal
+let customKinds = [];       // dang cau admin them (app_settings "question_kinds")
+let editingKindId = null;   // dang cau dang sua trong modal (null = them moi)
+let editing = null;         // { index | null, part, typeId, preset } cau dang sua trong modal
 let editingExamId = null;   // de da xuat ban dang duoc sua (null = tao de moi)
-let customRules = {};       // { [templateId]: quy tac dinh dang da chinh sua }
-let rulesTplId = null;      // mau dang mo trong modal quy tac
+let customRules = {};       // { all: quy tac dinh dang da chinh sua } (app_settings "format_rules")
+const RULES_KEY = "all";
 let detailIndex = null;    // ket qua dang xem
 let detailExam = null;      // de thi cua ket qua dang xem (de hien noi dung cau tu luan)
 let allEvents = [];         // su co phong thi cua trang dang xem
@@ -23,7 +23,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     window.location.href = "index.html";
     return;
   }
-  await loadTemplates();
+  await loadKinds();
   loadExistingExams();
   loadResults();
 
@@ -44,7 +44,7 @@ function showPage(pageId) {
   document.querySelectorAll(".page").forEach(p => { p.hidden = p.id !== pageId; });
   document.querySelectorAll(".sidebar-item").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
   if (pageId === "pageCreate") loadExistingExams();
-  if (pageId === "pageStructure") renderStructurePage();
+  if (pageId === "pageKinds") renderKindsPage();
   if (pageId === "pageResults") loadResults();
   if (pageId === "pageVersions") loadVersions();
 }
@@ -94,55 +94,40 @@ function showErrorList(boxId, title, errors) {
   box.style.display = errors.length ? "block" : "none";
 }
 
-// =================================================== MAU CAU TRUC DE
-async function loadTemplates() {
-  const saved = await SettingsService.get("exam_templates");
-  const valid = Array.isArray(saved)
-    ? saved.filter(t => t && t.id && Array.isArray(t.parts) && t.parts.length && t.parts.every(p => QUESTION_TYPES[p.type]))
-    : [];
-  if (valid.length) templates = valid;
+// =================================================== DANG CAU HOI
+// Khong con mau cau truc de: de nhan moi cau truc khi nhap JSON. Trang "Dang cau hoi" chi them dang
+// (1 dang goc + cai dat san + diem mac dinh moi cau), luu o app_settings key "question_kinds".
+async function loadKinds() {
+  const saved = await SettingsService.get("question_kinds");
+  customKinds = [];
+  (Array.isArray(saved) ? saved : []).forEach(k => {
+    const r = normalizeKind(k, customKinds);
+    if (!r.errors.length) customKinds.push(r.kind);
+  });
   const rules = await SettingsService.get("format_rules");
   customRules = rules && typeof rules === "object" && !Array.isArray(rules) ? rules : {};
-  renderTemplateSelect();
 }
 
-function currentTemplate() {
-  const id = document.getElementById("examTemplate").value;
-  return templates.find(t => t.id === id) || templates[0];
+function kindOptionsHtml(selectedId) {
+  return BUILTIN_KINDS.concat(customKinds).map(k =>
+    `<option value="${escapeHtml(k.id)}" ${k.id === selectedId ? "selected" : ""}>${escapeHtml(k.name)}</option>`).join("");
 }
 
-function templateChips(t) {
-  return t.parts.map((p, i) => `<span class="chip">${ROMAN[i]}. ${escapeHtml(QUESTION_TYPES[p.type].label)}: ${p.count || "tuỳ ý"} câu × ${fmtNum(p.points)}đ</span>`).join("");
-}
-
-function renderTemplateSelect() {
-  const select = document.getElementById("examTemplate");
-  const keep = select.value;
-  select.innerHTML = templates.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("");
-  if (templates.some(t => t.id === keep)) select.value = keep;
-  document.getElementById("templateSummary").innerHTML = templateChips(currentTemplate());
-}
-
-function onTemplateChange() {
-  document.getElementById("templateSummary").innerHTML = templateChips(currentTemplate());
-  if (parsedQuestions.length) {
-    parsedQuestions = normalizeExam(parsedQuestions.map(q => ({ ...q, part: undefined })), currentTemplate()).questions;
-    renderPreview();
-  }
-}
-
-// ---- Trang "Dinh dang cau truc de"
-function renderStructurePage() {
-  document.getElementById("structureLocalNote").style.display = SettingsService.isLocal ? "block" : "none";
-  if (!templates.some(t => t.id === editingTplId)) editingTplId = templates[0]?.id;
-
-  document.getElementById("templateTabs").innerHTML = templates.map(t => `
-    <button class="chip chip-btn ${t.id === editingTplId ? "active" : ""}" onclick="selectTemplate('${escapeHtml(t.id)}')">${escapeHtml(t.name)}</button>`).join("")
-    + '<button class="chip chip-btn" onclick="newTemplate()">+ Tạo mẫu mới</button>';
-
-  const t = templates.find(x => x.id === editingTplId);
-  document.getElementById("tplName").value = t.name;
-  renderTemplateParts(clone(t.parts));
+function renderKindsPage() {
+  document.getElementById("kindsLocalNote").style.display = SettingsService.isLocal ? "block" : "none";
+  const row = (k, custom) => `
+    <tr>
+      <td><code>${escapeHtml(k.id)}</code></td>
+      <td><strong>${escapeHtml(k.name)}</strong>${custom ? "" : ' <span class="badge badge-muted">Có sẵn</span>'}</td>
+      <td>${escapeHtml(QUESTION_TYPES[k.base].label)}</td>
+      <td>${escapeHtml(kindSettingsText(k) || "—")}</td>
+      <td>${fmtNum(k.points)}</td>
+      <td class="nowrap">${custom ? `
+        <button class="btn btn-outline btn-sm" onclick="openKindModal('${escapeHtml(k.id)}')">Sửa</button>
+        <button class="btn btn-outline btn-sm btn-danger-outline" onclick="deleteKind('${escapeHtml(k.id)}')">Xoá</button>` : ""}</td>
+    </tr>`;
+  document.getElementById("kindTableBody").innerHTML =
+    BUILTIN_KINDS.map(k => row(k, false)).join("") + customKinds.map(k => row(k, true)).join("");
 
   document.getElementById("typeCards").innerHTML = Object.entries(QUESTION_TYPES).map(([id, type]) => `
     <div class="type-card">
@@ -155,103 +140,66 @@ function renderStructurePage() {
     </div>`).join("");
 }
 
-function renderTemplateParts(parts) {
-  const opts = id => Object.entries(QUESTION_TYPES).map(([k, t]) => `<option value="${k}" ${k === id ? "selected" : ""}>${escapeHtml(t.label)}</option>`).join("");
-  document.getElementById("tplParts").innerHTML = parts.map((p, i) => `
-    <tr>
-      <td><strong>${ROMAN[i]}</strong></td>
-      <td><select class="form-control tp-type">${opts(p.type)}</select></td>
-      <td><input type="number" class="form-control tp-count" min="0" step="1" value="${p.count}" oninput="updateTemplateTotal()"></td>
-      <td><input type="number" class="form-control tp-points" min="0" step="0.05" value="${p.points}" oninput="updateTemplateTotal()"></td>
-      <td class="tp-sum"></td>
-      <td class="nowrap">
-        <button class="btn btn-outline btn-sm" title="Lên" onclick="moveTemplatePart(${i}, -1)" ${i === 0 ? "disabled" : ""}>↑</button>
-        <button class="btn btn-outline btn-sm" title="Xuống" onclick="moveTemplatePart(${i}, 1)" ${i === parts.length - 1 ? "disabled" : ""}>↓</button>
-        <button class="btn btn-outline btn-sm btn-danger-outline" title="Xoá phần" onclick="removeTemplatePart(${i})">✕</button>
-      </td>
-    </tr>`).join("");
-  updateTemplateTotal();
+function openKindModal(id = null) {
+  const k = id ? customKinds.find(x => x.id === id) : null;
+  editingKindId = k ? k.id : null;
+  document.getElementById("kindModalTitle").textContent = k ? `Sửa dạng "${k.name}"` : "Thêm dạng câu hỏi";
+  document.getElementById("kindName").value = k?.name || "";
+  document.getElementById("kindId").value = k?.id || "";
+  document.getElementById("kindBase").innerHTML = Object.entries(QUESTION_TYPES).map(([tid, t]) =>
+    `<option value="${tid}" ${tid === (k?.base || "fill") ? "selected" : ""}>${escapeHtml(t.label)}</option>`).join("");
+  document.getElementById("kindPoints").value = k ? k.points : 0.5;
+  document.getElementById("kindMaxLength").value = k?.settings?.max_length || 0;
+  document.getElementById("kindKeypad").value = k?.settings?.keypad || "";
+  document.getElementById("kindError").style.display = "none";
+  onKindBaseChange();
+  openModal("kindModal");
+  document.getElementById("kindName").focus();
 }
 
-function readTemplateParts() {
-  return [...document.querySelectorAll("#tplParts tr")].map(tr => ({
-    type: tr.querySelector(".tp-type").value,
-    count: Math.max(0, parseInt(tr.querySelector(".tp-count").value, 10) || 0),
-    points: Math.max(0, Number(tr.querySelector(".tp-points").value) || 0)
-  }));
+function onKindBaseChange() {
+  document.getElementById("kindFillSettings").style.display = document.getElementById("kindBase").value === "fill" ? "" : "none";
 }
 
-function updateTemplateTotal() {
-  const parts = readTemplateParts();
-  document.querySelectorAll("#tplParts .tp-sum").forEach((td, i) => {
-    td.textContent = parts[i].count ? fmtNum(parts[i].count * parts[i].points) + "đ" : "—";
-  });
-  const { fixed, total } = templateTotal({ parts });
-  document.getElementById("tplTotal").textContent = fixed
-    ? `Tổng: ${fmtNum(total)} điểm${Math.abs(total - 10) > 1e-9 ? " (sẽ quy về thang 10)" : ""}`
-    : "Có phần tuỳ ý số câu: điểm quy về thang 10";
-}
-
-function addTemplatePart() {
-  const parts = readTemplateParts();
-  parts.push({ type: "single", count: 0, points: 0.25 });
-  renderTemplateParts(parts);
-}
-
-function moveTemplatePart(i, d) {
-  const parts = readTemplateParts();
-  [parts[i], parts[i + d]] = [parts[i + d], parts[i]];
-  renderTemplateParts(parts);
-}
-
-function removeTemplatePart(i) {
-  const parts = readTemplateParts();
-  parts.splice(i, 1);
-  renderTemplateParts(parts);
-}
-
-function selectTemplate(id) {
-  editingTplId = id;
-  renderStructurePage();
-}
-
-function newTemplate() {
-  const t = { id: "tpl" + Date.now(), name: "Mẫu mới", parts: [{ type: "single", count: 0, points: 0.25 }] };
-  templates.push(t);
-  editingTplId = t.id;
-  renderStructurePage();
-  document.getElementById("tplName").select();
-}
-
-async function persistTemplates() {
-  await SettingsService.set("exam_templates", templates);
-  renderTemplateSelect();
-  renderStructurePage();
-  if (parsedQuestions.length) onTemplateChange();
-}
-
-async function saveTemplate() {
-  const name = document.getElementById("tplName").value.trim();
-  const parts = readTemplateParts();
-  if (!name) return alert("Vui lòng nhập tên mẫu.");
-  if (!parts.length) return alert("Mẫu cần ít nhất 1 phần.");
-  if (parts.length > ROMAN.length) return alert(`Tối đa ${ROMAN.length} phần.`);
-  Object.assign(templates.find(t => t.id === editingTplId), { name, parts });
-  await persistTemplates();
-  showToast("Đã lưu mẫu cấu trúc.");
-}
-
-async function deleteTemplate() {
-  if (templates.length === 1) return alert("Phải còn ít nhất 1 mẫu cấu trúc.");
-  const t = templates.find(x => x.id === editingTplId);
-  if (!confirm(`Xoá mẫu "${t.name}"?`)) return;
-  templates = templates.filter(x => x.id !== editingTplId);
-  if (customRules[editingTplId] !== undefined) {
-    delete customRules[editingTplId];
-    await SettingsService.set("format_rules", customRules);
+async function saveKind() {
+  const base = document.getElementById("kindBase").value;
+  const raw = {
+    id: document.getElementById("kindId").value,
+    name: document.getElementById("kindName").value,
+    base,
+    points: document.getElementById("kindPoints").value,
+    settings: base === "fill" ? {
+      max_length: Number(document.getElementById("kindMaxLength").value) || 0,
+      keypad: document.getElementById("kindKeypad").value
+    } : undefined
+  };
+  const others = customKinds.filter(k => k.id !== editingKindId);
+  const { kind, errors } = normalizeKind(raw, others);
+  if (errors.length) return showErrorList("kindError", "", errors);
+  const next = editingKindId ? customKinds.map(k => (k.id === editingKindId ? kind : k)) : customKinds.concat(kind);
+  try {
+    await SettingsService.set("question_kinds", next);
+  } catch (err) {
+    return showErrorList("kindError", "Không lưu được dạng:", [err.message]);
   }
-  editingTplId = templates[0].id;
-  await persistTemplates();
+  customKinds = next;
+  closeModal("kindModal");
+  renderKindsPage();
+  showToast("Đã lưu dạng câu hỏi.");
+}
+
+// Xoa dang chi anh huong lan nhap JSON sau: de da tao giu nguyen (cai dat da chep vao tung cau)
+async function deleteKind(id) {
+  const k = customKinds.find(x => x.id === id);
+  if (!k || !confirm(`Xoá dạng "${k.name}"? Đề đã tạo không bị ảnh hưởng.`)) return;
+  const next = customKinds.filter(x => x.id !== id);
+  try {
+    await SettingsService.set("question_kinds", next);
+  } catch (err) {
+    return alert("Không xoá được dạng: " + err.message);
+  }
+  customKinds = next;
+  renderKindsPage();
 }
 
 function showToast(msg) {
@@ -263,23 +211,24 @@ function showToast(msg) {
 }
 
 // =================================================== QUY TAC + NHAP JSON
-// Quy tac co the chinh sua & luu rieng cho tung mau (app_settings key "format_rules").
-// Day chi la van ban huong dan de sao chep; viec kiem tra JSON khi nhap van theo mau cau truc.
-function openRulesModal(tplId) {
-  const tpl = templates.find(t => t.id === tplId) || currentTemplate();
-  rulesTplId = tpl.id;
-  document.getElementById("rulesModalTitle").textContent = `Quy tắc định dạng — ${tpl.name}`;
-  document.getElementById("rulesText").value = customRules[tpl.id] ?? buildRulesText(tpl);
+// Quy tac la 1 khoi van ban chung (sinh tu cac dang cau), sua & luu duoc (app_settings "format_rules", key "all").
+// Day chi la huong dan de sao chep; viec kiem tra JSON khi nhap theo normalizeExam.
+function defaultRulesText() {
+  return buildRulesText(customKinds);
+}
+
+function openRulesModal() {
+  document.getElementById("rulesText").value = customRules[RULES_KEY] ?? defaultRulesText();
   renderRulesStatus();
   openModal("rulesModal");
 }
 
 function renderRulesStatus() {
-  const custom = customRules[rulesTplId] !== undefined;
-  const dirty = document.getElementById("rulesText").value !== (customRules[rulesTplId] ?? buildRulesText(templates.find(t => t.id === rulesTplId)));
+  const custom = customRules[RULES_KEY] !== undefined;
+  const dirty = document.getElementById("rulesText").value !== (customRules[RULES_KEY] ?? defaultRulesText());
   document.getElementById("rulesStatus").textContent = (custom
-    ? "Đang dùng quy tắc đã chỉnh sửa. Nếu đổi số phần / số câu của mẫu, hãy cập nhật lại quy tắc hoặc bấm Khôi phục mặc định."
-    : "Quy tắc mặc định, tự sinh từ mẫu cấu trúc. Có thể sửa trực tiếp rồi bấm Lưu quy tắc.")
+    ? "Đang dùng quy tắc đã chỉnh sửa. Nếu thêm / đổi dạng câu hỏi, hãy cập nhật lại quy tắc hoặc bấm Khôi phục mặc định."
+    : "Quy tắc mặc định, tự sinh từ các dạng câu hỏi. Có thể sửa trực tiếp rồi bấm Lưu quy tắc.")
     + (dirty ? " (Có thay đổi chưa lưu)" : "");
   document.getElementById("btnSaveRules").disabled = !dirty;
   document.getElementById("btnResetRules").disabled = !custom && !dirty;
@@ -289,20 +238,19 @@ function onRulesInput() { renderRulesStatus(); }
 
 async function saveRules() {
   const text = document.getElementById("rulesText").value;
-  const tpl = templates.find(t => t.id === rulesTplId);
-  if (!text.trim() || text === buildRulesText(tpl)) delete customRules[rulesTplId];
-  else customRules[rulesTplId] = text;
+  if (!text.trim() || text === defaultRulesText()) delete customRules[RULES_KEY];
+  else customRules[RULES_KEY] = text;
   await SettingsService.set("format_rules", customRules);
-  if (customRules[rulesTplId] === undefined) document.getElementById("rulesText").value = buildRulesText(tpl);
+  if (customRules[RULES_KEY] === undefined) document.getElementById("rulesText").value = defaultRulesText();
   renderRulesStatus();
   showToast("Đã lưu quy tắc định dạng.");
 }
 
 async function resetRules() {
-  if (!confirm("Khôi phục quy tắc mặc định (tự sinh từ mẫu cấu trúc)? Nội dung đã chỉnh sửa sẽ mất.")) return;
-  delete customRules[rulesTplId];
+  if (!confirm("Khôi phục quy tắc mặc định (tự sinh từ các dạng câu hỏi)? Nội dung đã chỉnh sửa sẽ mất.")) return;
+  delete customRules[RULES_KEY];
   await SettingsService.set("format_rules", customRules);
-  document.getElementById("rulesText").value = buildRulesText(templates.find(t => t.id === rulesTplId));
+  document.getElementById("rulesText").value = defaultRulesText();
   renderRulesStatus();
 }
 
@@ -314,58 +262,12 @@ function openJsonModal() {
   document.getElementById("jsonInputArea").focus();
 }
 
-// Thu tu dang cau cua cac phan trong JSON. Co "parts" -> lay theo phan;
-// mang cau phang -> theo thu tu xuat hien dau tien cua moi dang.
-function jsonPartTypes(data) {
-  if (Array.isArray(data?.parts)) {
-    return data.parts.map(p => typeIdOf({ type: p?.type || p?.questions?.[0]?.type }));
-  }
-  const list = Array.isArray(data) ? data : data?.questions;
-  return Array.isArray(list) ? [...new Set(list.map(typeIdOf))] : [];
+function partCountOf(questions) {
+  return new Set(questions.map(q => q.part)).size;
 }
 
-// Diem pho bien nhat cua cac cau trong 1 phan (mac dinh 1)
-function commonPoints(questions) {
-  const counts = {};
-  (questions || []).forEach(q => {
-    const p = Number(String(q?.points ?? "").replace(",", "."));
-    if (q?.points !== undefined && q?.points !== "" && p >= 0) counts[p] = (counts[p] || 0) + 1;
-  });
-  const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  return best ? Number(best[0]) : 1;
-}
-
-// Tu nhan dien mau cau truc cho JSON: uu tien mau dang chon, roi mau cung thu tu dang
-// va khong loi. Khong co mau nao khop -> de xuat mau moi tu chinh JSON (giao vien sua trong modal).
-function detectTemplate(data) {
-  const types = jsonPartTypes(data);
-  if (!types.length) return { tpl: currentTemplate(), created: false };
-  const unknown = types.find(t => !QUESTION_TYPES[t]);
-  if (unknown) return { error: `Dạng câu "${unknown}" không tồn tại.` };
-  if (types.length > ROMAN.length) return { error: `Tối đa ${ROMAN.length} phần.` };
-
-  // Uu tien: khop hoan toan > chi thieu/du so cau (van cho nhap, bo sung sau) > tao moi
-  const sameTypes = t => t.parts.length === types.length && t.parts.every((p, i) => p.type === types[i]);
-  const errorsOf = t => normalizeExam(data, t).errors;
-  const onlyCountErrors = t => errorsOf(t).every(e => /: cần \d+ câu, hiện có \d+\.$/.test(e));
-  const current = currentTemplate();
-  const candidates = [current, ...templates.filter(t => t !== current)].filter(sameTypes);
-  const match = candidates.find(t => !errorsOf(t).length) || candidates.find(onlyCountErrors);
-  if (match) return { tpl: match, created: false };
-
-  const lists = Array.isArray(data?.parts)
-    ? data.parts.map(p => p?.questions)
-    : types.map(t => (Array.isArray(data) ? data : data.questions).filter(q => typeIdOf(q) === t));
-  const tpl = {
-    id: "tpl" + Date.now(),
-    name: types.map(t => QUESTION_TYPES[t].label).join(" + "),
-    parts: types.map((type, i) => ({ type, count: 0, points: commonPoints(lists[i]) }))
-  };
-  const counts = lists.map(l => (Array.isArray(l) ? l.length : 0));
-  return { tpl, created: true, counts };
-}
-
-async function submitJsonModal() {
+// Nhan moi cau truc: so phan, dang tung phan, so cau lay tu JSON. Chi chan loi du lieu (theo tung cau / dang khong ton tai).
+function submitJsonModal() {
   const raw = document.getElementById("jsonInputArea").value.trim();
   if (!raw) return showErrorList("jsonModalError", "", ["Vui lòng dán nội dung JSON."]);
 
@@ -376,100 +278,22 @@ async function submitJsonModal() {
     return showErrorList("jsonModalError", "JSON không hợp lệ:", [e.message + " (kiểm tra dấu ngoặc, dấu phẩy, dấu nháy)"]);
   }
 
-  // Noi them: giu cau truc dang chon. Nhap moi: tu nhan dien cau truc tu JSON.
+  const result = normalizeExam(data, customKinds);
+  if (result.errors.length || !result.questions.length) {
+    return showErrorList("jsonModalError", "Lỗi định dạng:", result.errors);
+  }
+
+  // Noi them: cac phan cua JSON xep sau cac phan dang co
   const appendMode = document.querySelector('input[name="jsonImportMode"]:checked')?.value === "append" && parsedQuestions.length;
-  const detected = appendMode ? { tpl: currentTemplate(), created: false } : detectTemplate(data);
-  if (detected.error) return showErrorList("jsonModalError", "Lỗi định dạng:", [detected.error]);
-  const result = normalizeExam(data, detected.tpl);
-  // Chi chan nhung loi theo tung cau / sai cau truc phan; thieu so cau thi cho nhap roi bo sung bang nut +
-  const blocking = result.errors.filter(e => !/: cần \d+ câu, hiện có \d+\.$/.test(e));
-  if (blocking.length || !result.questions.length) {
-    return showErrorList("jsonModalError", "Lỗi định dạng:", blocking.length ? blocking : result.errors);
-  }
-
-  // Chua co mau khop -> mo modal de giao vien sua mau truoc khi luu
-  if (detected.created) return openDetectTplModal(data, detected.tpl, detected.counts);
-  finishJsonImport(data, detected.tpl, { appendMode });
-}
-
-// ---- Modal sua cau truc moi nhan dien tu JSON
-let pendingJsonImport = null; // { data, tpl }
-
-function openDetectTplModal(data, tpl, counts) {
-  pendingJsonImport = { data, tpl };
-  document.getElementById("detectTplName").value = tpl.name;
-  document.getElementById("detectTplError").style.display = "none";
-  document.getElementById("detectTplParts").innerHTML = tpl.parts.map((p, i) => `
-    <tr>
-      <td><strong>${ROMAN[i]}</strong></td>
-      <td>${escapeHtml(QUESTION_TYPES[p.type].label)} <code>${p.type}</code></td>
-      <td>
-        <input type="number" class="form-control dt-count" min="0" step="1" value="${counts[i]}" oninput="updateDetectTplTotal()">
-        <small class="field-hint">JSON có ${counts[i]} câu</small>
-      </td>
-      <td><input type="number" class="form-control dt-points" min="0" step="0.05" value="${p.points}" oninput="updateDetectTplTotal()"></td>
-      <td class="dt-sum"></td>
-    </tr>`).join("");
-  updateDetectTplTotal();
-  openModal("detectTplModal");
-  document.getElementById("detectTplName").select();
-}
-
-function readDetectTplParts() {
-  const rows = [...document.querySelectorAll("#detectTplParts tr")];
-  return pendingJsonImport.tpl.parts.map((p, i) => ({
-    type: p.type,
-    count: Math.max(0, parseInt(rows[i].querySelector(".dt-count").value, 10) || 0),
-    points: Math.max(0, Number(rows[i].querySelector(".dt-points").value) || 0)
-  }));
-}
-
-function updateDetectTplTotal() {
-  const parts = readDetectTplParts();
-  document.querySelectorAll("#detectTplParts .dt-sum").forEach((td, i) => {
-    td.textContent = parts[i].count ? fmtNum(parts[i].count * parts[i].points) + "đ" : "—";
-  });
-  const { fixed, total } = templateTotal({ parts });
-  document.getElementById("detectTplTotal").textContent = fixed
-    ? `Tổng: ${fmtNum(total)} điểm${Math.abs(total - 10) > 1e-9 ? " (sẽ quy về thang 10)" : ""}`
-    : "Có phần tuỳ ý số câu: điểm quy về thang 10";
-}
-
-async function confirmDetectedTemplate() {
-  if (!pendingJsonImport) return;
-  const name = document.getElementById("detectTplName").value.trim();
-  if (!name) return showErrorList("detectTplError", "", ["Vui lòng nhập tên mẫu."]);
-  if (templates.some(t => t.name === name)) return showErrorList("detectTplError", "", [`Đã có mẫu tên "${name}".`]);
-
-  const { data } = pendingJsonImport;
-  const tpl = { id: pendingJsonImport.tpl.id, name, parts: readDetectTplParts() };
-  templates.push(tpl);
-  try {
-    await SettingsService.set("exam_templates", templates);
-  } catch (err) {
-    templates = templates.filter(t => t !== tpl);
-    return showErrorList("detectTplError", "Không lưu được mẫu:", [err.message]);
-  }
-  renderTemplateSelect();
-  pendingJsonImport = null;
-  closeModal("detectTplModal");
-  finishJsonImport(data, tpl, { appendMode: false, created: true });
-}
-
-// Ap JSON da kiem tra vao khung soan voi mau cau truc da chon
-function finishJsonImport(data, tpl, { appendMode, created = false }) {
-  const result = normalizeExam(data, tpl);
-  document.getElementById("examTemplate").value = tpl.id;
-  document.getElementById("templateSummary").innerHTML = templateChips(tpl);
-
   if (result.title) document.getElementById("examTitle").value = result.title;
   if (result.duration_minutes >= 1) document.getElementById("examDuration").value = result.duration_minutes;
-
-  parsedQuestions = appendMode ? normalizeExam(parsedQuestions.concat(result.questions), tpl).questions : result.questions;
-  const tplNote = appendMode ? "" : created
-    ? ` Đã tạo cấu trúc mới "${tpl.name}".`
-    : ` Cấu trúc: "${tpl.name}".`;
-  showUploadStatus(`Đã nhập ${result.questions.length} câu hỏi.${tplNote}`);
+  if (appendMode) {
+    const offset = partCountOf(parsedQuestions);
+    parsedQuestions = normalizeExam(parsedQuestions.concat(result.questions.map(q => ({ ...q, part: q.part + offset }))), customKinds).questions;
+  } else {
+    parsedQuestions = result.questions;
+  }
+  showUploadStatus(`Đã nhập ${result.questions.length} câu hỏi, ${partCountOf(result.questions)} phần.`);
 
   closeModal("jsonModal");
   renderPreview();
@@ -482,23 +306,54 @@ function showUploadStatus(msg) {
 }
 
 // =================================================== THEM / SUA CAU
-function openQuestionModal(index, part) {
-  const tpl = currentTemplate();
+// index: cau dang sua (null = them moi). Them moi vao phan co san: lay dang + cai dat + diem cua cau dau phan.
+// Them phan moi: kindId = dang cau chon o "+ Them phan".
+function openQuestionModal(index, part, kindId) {
   const q = index !== null ? parsedQuestions[index] : null;
-  part = q ? q.part : part;
-  const typeId = q ? q.type : tpl.parts[part].type;
+  let typeId, preset = null, points;
+  if (q) {
+    part = q.part;
+    typeId = typeIdOf(q);
+    points = maxPoints(q);
+  } else if (kindId) {
+    const kind = findKind(kindId, customKinds);
+    if (!kind) return alert("Dạng câu hỏi không tồn tại.");
+    part = partCountOf(parsedQuestions);
+    typeId = kind.base;
+    preset = kind.settings ? { ...kind.settings } : null;
+    points = kind.points;
+  } else {
+    const first = groupByPart(parsedQuestions).find(g => g.part === part)?.items[0]?.q;
+    typeId = first ? typeIdOf(first) : "single";
+    if (first && typeId === "fill") preset = { max_length: fillMaxLength(first), keypad: fillKeypad(first) };
+    points = first ? maxPoints(first) : 1;
+  }
   editing = { index, part, typeId };
 
   const label = q ? questionLabel(parsedQuestions, index).text : `${partLabel(part)} · Câu mới`;
   document.getElementById("questionModalTitle").textContent = `${q ? "Sửa" : "Thêm"} ${label} — ${QUESTION_TYPES[typeId].label}`;
   document.getElementById("modalQText").value = q ? q.question : "";
-  document.getElementById("modalQPoints").value = q ? maxPoints(q) : tpl.parts[part]?.points ?? 1;
-  document.getElementById("modalTypeEditor").innerHTML = QUESTION_TYPES[typeId].renderEditor(q);
+  document.getElementById("modalQPoints").value = points;
+  document.getElementById("modalTypeEditor").innerHTML = QUESTION_TYPES[typeId].renderEditor(q || preset);
   document.getElementById("modalQError").style.display = "none";
   setModalImage(q?.image || "");
   updateModalMathPreview();
   openModal("questionModal");
   document.getElementById("modalQText").focus();
+}
+
+// "+ Them phan": chon dang roi soan cau dau tien cua phan
+function addPart() {
+  openQuestionModal(null, null, document.getElementById("newPartKind").value);
+}
+
+// Dat cung 1 diem cho moi cau cua 1 phan
+function applyPartPoints(part) {
+  const input = document.querySelector(`.part-points[data-part="${part}"]`);
+  const p = readPoints(input?.value);
+  if (!(p >= 0)) return alert("Điểm mỗi câu phải là số ≥ 0.");
+  parsedQuestions.forEach(q => { if (q.part === part) q.points = p; });
+  renderPreview();
 }
 
 function updateModalMathPreview() {
@@ -540,14 +395,14 @@ function saveQuestionModal() {
     image: document.getElementById("modalQImageB64").value,
     ...QUESTION_TYPES[typeId].readEditor(document.getElementById("modalTypeEditor"))
   };
-  const { q, errors } = normalizeOne(raw);
+  const { q, errors } = normalizeOne(raw, customKinds);
   if (errors.length) return showErrorList("modalQError", "", errors);
   q.part = part;
 
   const list = parsedQuestions.slice();
   if (index !== null) list[index] = q;
   else list.push(q);
-  parsedQuestions = normalizeExam(list, currentTemplate()).questions; // sap lai theo phan
+  parsedQuestions = normalizeExam(list, customKinds).questions; // sap lai theo phan
 
   closeModal("questionModal");
   renderPreview();
@@ -557,6 +412,7 @@ function deleteQuestion(index) {
   if (!confirm(`Xoá ${questionLabel(parsedQuestions, index).text}?`)) return;
   parsedQuestions.splice(index, 1);
   if (!parsedQuestions.length && editingExamId === null) return resetImport();
+  parsedQuestions = normalizeExam(parsedQuestions, customKinds).questions; // phan rong bi bo, danh so lai
   renderPreview();
 }
 
@@ -577,16 +433,7 @@ function resetImport() {
 }
 
 // =================================================== SUA DE DA TAO
-// Doan mau cau truc khop voi de: moi cau phai roi vao phan cung dang; uu tien mau khong loi.
-function guessTemplate(questions) {
-  const fits = t => questions.every(q => {
-    const id = typeIdOf(q);
-    return Number.isInteger(q.part) ? t.parts[q.part]?.type === id : t.parts.some(p => p.type === id);
-  });
-  const candidates = templates.filter(fits);
-  return candidates.find(t => !normalizeExam(questions, t).errors.length) || candidates[0] || currentTemplate();
-}
-
+// Cau truc lay tu chinh de (part cua tung cau). Cau dang cu (short_number / essay) duoc doc thanh dang dien.
 async function editExam(examId) {
   if (editingExamId === examId) return;
   if (parsedQuestions.length && !confirm("Đang có đề chưa lưu trong khung soạn. Bỏ đề đó để sửa đề #" + examId + "?")) return;
@@ -599,12 +446,9 @@ async function editExam(examId) {
   if (!exam) return alert("Không tìm thấy đề thi #" + examId);
 
   const questions = Array.isArray(exam.questions) ? exam.questions : [];
-  const tpl = guessTemplate(questions);
-  document.getElementById("examTemplate").value = tpl.id;
-  document.getElementById("templateSummary").innerHTML = templateChips(tpl);
   document.getElementById("examTitle").value = exam.title || "";
   document.getElementById("examDuration").value = exam.duration_minutes || 45;
-  parsedQuestions = normalizeExam(clone(questions), tpl).questions;
+  parsedQuestions = normalizeExam(clone(questions), customKinds).questions;
   editingExamId = exam.id;
   showUploadStatus("");
   updateEditModeUi();
@@ -635,10 +479,10 @@ function updateEditModeUi() {
 }
 
 // =================================================== XEM TRUOC THEO PHAN
-// Ve phan dap an cua 1 cau theo DANG CUA CAU (khong theo dang cua phan): cau co dang ngoai mau de
-// (da gan loi "khong co trong cau truc") van ve dung. Du lieu cau hong thi bao loi tai cau, khong lam hong ca khung.
+// Ve phan dap an cua 1 cau theo DANG CUA CAU (khong theo dang cua phan). Du lieu cau hong thi bao loi tai cau,
+// khong lam hong ca khung.
 function previewBody(q, partType) {
-  const type = QUESTION_TYPES[q.type] || partType;
+  const type = QUESTION_TYPES[typeIdOf(q)] || partType;
   try {
     return type.renderPreview(q);
   } catch (err) {
@@ -646,29 +490,35 @@ function previewBody(q, partType) {
   }
 }
 
+// Cac phan lay tu chinh cac cau (khong theo mau co dinh)
 function renderPreview() {
   const section = document.getElementById("previewSection");
   const show = parsedQuestions.length > 0 || editingExamId !== null;
   section.style.display = show ? "block" : "none";
   if (!show) return;
 
-  const tpl = currentTemplate();
-  const result = normalizeExam(parsedQuestions, tpl);
+  const result = normalizeExam(parsedQuestions, customKinds);
   document.getElementById("previewCount").textContent = parsedQuestions.length;
   document.getElementById("previewPoints").textContent = fmtNum(parsedQuestions.reduce((s, q) => s + maxPoints(q), 0));
 
-  // Loi cau truc (khong gan voi cau cu the) hien o dau
-  showErrorList("previewErrors", "Chưa đúng cấu trúc đề:", result.errors.filter(e => /^PHẦN [IVX]+ \(|^Mẫu|^Đề thi/.test(e)));
+  // Loi chung (khong gan voi cau cu the) hien o dau
+  showErrorList("previewErrors", "Chưa thể xuất bản:", result.errors.filter(e => !/ · Câu \d+: /.test(e)));
 
   const groups = groupByPart(parsedQuestions);
-  document.getElementById("previewList").innerHTML = tpl.parts.map((p, pi) => {
-    const t = QUESTION_TYPES[p.type];
-    const items = groups.find(g => g.part === pi)?.items || [];
+  document.getElementById("previewList").innerHTML = groups.map(g => {
+    const pi = g.part;
+    const t = QUESTION_TYPES[g.type] || QUESTION_TYPES.single;
+    const items = g.items;
+    const partTotal = items.reduce((s, it) => s + maxPoints(it.q), 0);
     return `
       <div class="part-block">
         <div class="part-head">
           <strong>${partLabel(pi)}.</strong> ${escapeHtml(t.intro(items.length))}
-          <span class="chip">${escapeHtml(t.label)} · ${items.length}${p.count ? "/" + p.count : ""} câu</span>
+          <span class="chip">${escapeHtml(t.label)} · ${items.length} câu · ${fmtNum(partTotal)}đ</span>
+          <span class="part-points-row">
+            <label>Điểm mỗi câu <input type="number" class="form-control part-points" data-part="${pi}" min="0" step="0.05" value="${maxPoints(items[0].q)}"></label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyPartPoints(${pi})">Áp dụng cả phần</button>
+          </span>
         </div>
         ${items.map(({ q, index, num }) => {
           const qErr = result.qErrors[index] || [];
@@ -689,7 +539,12 @@ function renderPreview() {
         }).join("")}
         <button type="button" class="btn-icon-add" title="Thêm câu vào ${partLabel(pi)}" onclick="openQuestionModal(null, ${pi})">+</button>
       </div>`;
-  }).join("");
+  }).join("") + `
+    <div class="add-part-row">
+      <label for="newPartKind">Thêm phần mới (${partLabel(groups.length)}):</label>
+      <select id="newPartKind" class="form-control">${kindOptionsHtml("single")}</select>
+      <button type="button" class="btn btn-outline" onclick="addPart()">+ Thêm phần</button>
+    </div>`;
 
   const mathErrors = document.querySelectorAll("#previewList .katex-error").length;
   const btn = document.getElementById("btnSaveExam");
@@ -707,7 +562,7 @@ async function saveExam() {
 
   if (!title) { alert("Vui lòng nhập tiêu đề đề thi!"); return document.getElementById("examTitle").focus(); }
   if (!(duration >= 1)) { alert("Thời gian làm bài phải từ 1 phút trở lên!"); return document.getElementById("examDuration").focus(); }
-  if (normalizeExam(parsedQuestions, currentTemplate()).errors.length) return alert("Đề chưa đúng cấu trúc, hãy sửa các lỗi trước khi xuất bản.");
+  if (normalizeExam(parsedQuestions, customKinds).errors.length) return alert("Đề còn lỗi, hãy sửa các lỗi trước khi xuất bản.");
 
   const btn = document.getElementById("btnSaveExam");
   btn.disabled = true;

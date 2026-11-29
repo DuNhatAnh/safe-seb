@@ -1,7 +1,8 @@
 // Kieu du lieu dung chung cua backend
 
 // ------------------------------------------------------------ Cau hoi (luu trong exams.questions)
-export type QuestionTypeId = "single" | "true_false" | "short_number" | "essay" | "essay_manual" | "short";
+// "fill" = dang dien. De cu con "short_number" / "essay" / "short" (deu doc nhu dang dien).
+export type QuestionTypeId = "single" | "true_false" | "fill" | "essay_manual" | "short_number" | "essay" | "short";
 
 export interface Question {
   type?: QuestionTypeId;
@@ -13,6 +14,9 @@ export interface Question {
   statements?: { text: string; is_true?: boolean }[];
   answer?: string;
   answers?: string[];
+  // Dang dien: so ky tu toi da (0/khong co = khong gioi han), ban phim cua thi sinh
+  max_length?: number;
+  keypad?: "number" | "text";
   solution?: string;
 }
 
@@ -25,7 +29,9 @@ export interface StudentQuestion {
   points?: number;
   options?: { text: string }[];
   statements?: { text: string }[];
-  numeric?: boolean; // tu luan: dap an la so (hien ban phim so), khong lo gia tri
+  // Dang dien: ban phim + so ky tu toi da (khong lo gia tri dap an)
+  keypad?: "number" | "text";
+  max_length?: number;
 }
 
 // Dap an thi sinh: so (trac nghiem), chuoi (go tay), mang dung/sai

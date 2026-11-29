@@ -76,8 +76,132 @@ test("đề gửi thí sinh không có đáp án", async () => {
   const { examService } = setup();
   const exam = await examService.getExamForStudent(1, "hs");
   assert.doesNotMatch(JSON.stringify(exam), new RegExp(`is_correct|is_true|"answer"|"answers"|solution|bí mật|proctor_code|${CODE}`));
-  assert.equal(exam.questions[3]?.numeric, false);
+  // De cu: "short_number" -> dang dien 4 ky tu, ban phim so; "essay" dap an chu -> ban phim cua may
+  assert.equal(exam.questions[2]?.keypad, "number");
+  assert.equal(exam.questions[2]?.max_length, 4);
+  assert.equal(exam.questions[3]?.keypad, "text");
+  assert.equal(exam.questions[3]?.max_length, undefined);
   assert.equal(exam.questions[0]?.options?.[1]?.text, "2");
+});
+
+// ---- Dang cau: nhan moi cau truc, gop dang dien, doc de cu
+const TF4 = [{ text: "a", is_true: true }, { text: "b", is_true: false }, { text: "c", is_true: true }, { text: "d", is_true: false }];
+const OPTS = [{ text: "x", is_correct: true }, { text: "y", is_correct: false }];
+
+test("nhập JSON nhận mọi cấu trúc: thứ tự phần, số phần, số câu tuỳ ý", () => {
+  const exam = grading.normalize({
+    title: "Đề tự do",
+    parts: [
+      { type: "essay_manual", questions: [{ question: "Chứng minh" }] },
+      { type: "fill", questions: [{ question: "Thủ đô?", answers: ["Hà Nội"] }, { question: "2+2?", answers: ["4"] }] },
+      { type: "single", questions: [{ question: "Chọn", options: OPTS }] },
+      { type: "short_number", questions: [{ question: "1/2?", answers: ["0,5"] }] },
+      { type: "true_false", questions: [{ question: "Đúng sai", statements: TF4 }] },
+      { type: "single", questions: [{ question: "Chọn lần 2", options: OPTS }] }
+    ]
+  });
+  assert.deepEqual(exam.errors, []);
+  assert.deepEqual(exam.questions.map(q => [q.type, q.part]), [
+    ["essay_manual", 0], ["fill", 1], ["fill", 1], ["single", 2], ["fill", 3], ["true_false", 4], ["single", 5]
+  ]);
+  // Dang dien: ban phim tu chon theo dap an; short_number = 4 ky tu + ban phim so
+  assert.deepEqual([exam.questions[1].keypad, exam.questions[1].max_length], ["text", undefined]);
+  assert.deepEqual([exam.questions[2].keypad, exam.questions[2].max_length], ["number", undefined]);
+  assert.deepEqual([exam.questions[4].keypad, exam.questions[4].max_length], ["number", 4]);
+});
+
+test("điểm mỗi câu: points của câu > points của phần > mặc định của dạng", () => {
+  const exam = grading.normalize({
+    parts: [
+      { type: "single", questions: [{ question: "a", options: OPTS }] },
+      { type: "single", points: 0.5, questions: [{ question: "b", options: OPTS }, { question: "c", options: OPTS, points: 2 }] },
+      { type: "true_false", questions: [{ question: "d", statements: TF4 }] },
+      { type: "short_number", questions: [{ question: "e", answers: ["1"] }] },
+      { type: "essay_manual", questions: [{ question: "f" }] }
+    ]
+  });
+  assert.deepEqual(exam.questions.map(q => q.points), [0.25, 0.5, 2, 1, 0.5, 1]);
+});
+
+test("dạng không tồn tại / dữ liệu dạng điền sai thì báo lỗi", () => {
+  const unknown = grading.normalize({ parts: [{ type: "khong-co", questions: [{ question: "?" }] }] });
+  assert.match(unknown.errors.join(" "), /dạng "khong-co" không tồn tại/);
+  const bad = grading.normalize({
+    parts: [{ type: "fill", questions: [
+      { question: "Số", answers: ["abc"], keypad: "number" },
+      { question: "Dài", answers: ["12345"], max_length: 4 },
+      { question: "Trống", answers: [] }
+    ] }]
+  });
+  assert.match(bad.errors.join(" "), /không phải số hợp lệ/);
+  assert.match(bad.errors.join(" "), /dài quá 4 ký tự/);
+  assert.match(bad.errors.join(" "), /cần ít nhất 1 đáp án/);
+});
+
+test("mảng câu phẳng không có part: các câu liền nhau cùng dạng gom thành 1 phần", () => {
+  const exam = grading.normalize([
+    { type: "single", question: "a", options: OPTS },
+    { type: "single", question: "b", options: OPTS },
+    { type: "essay", question: "c", answers: ["1"] },
+    { type: "single", question: "d", options: OPTS }
+  ]);
+  assert.deepEqual(exam.errors, []);
+  assert.deepEqual(exam.questions.map(q => q.part), [0, 0, 1, 2]);
+});
+
+test("đề cũ (short_number / essay, có part, thiếu points) đọc lại giữ nguyên điểm và cách chấm", () => {
+  const legacy = [
+    { part: 0, type: "single" as const, question: "a", options: OPTS },
+    { part: 2, type: "short_number" as const, question: "b", answer: "0,5" },
+    { part: 2, type: "essay" as const, question: "c", answers: ["Hà Nội", "Ha Noi"] }
+  ];
+  const answers = { 0: 0, 1: "1/2", 2: "ha noi" };
+  const before = grading.grade(legacy, answers);
+  const exam = grading.normalize(legacy);
+  assert.deepEqual(exam.errors, []);
+  // Phan danh so lai lien tuc, cau khong co points van tinh 1 diem nhu cu
+  assert.deepEqual(exam.questions.map(q => [q.type, q.part, q.points]), [["single", 0, undefined], ["fill", 1, undefined], ["fill", 1, undefined]]);
+  assert.deepEqual([exam.questions[1].max_length, exam.questions[1].keypad, exam.questions[1].answers], [4, "number", ["0,5"]]);
+  const after = grading.grade(exam.questions, answers);
+  assert.deepEqual(after.entries.map(e => e.points), before.entries.map(e => e.points));
+  assert.equal(after.score, before.score);
+});
+
+test("dạng admin thêm: chép cài đặt + điểm mặc định vào câu; dạng hỏng / trùng mã bị bỏ", () => {
+  const kinds = grading.validKinds([
+    { id: "dien-hoa", name: "Điền Hóa", base: "fill", points: 0.25, settings: { keypad: "text", max_length: 10 } },
+    { id: "dien-hoa", name: "Trùng mã", base: "fill", points: 1 },
+    { id: "single", name: "Trùng dạng có sẵn", base: "single", points: 1 },
+    { id: "Sai Ma", name: "Mã sai", base: "fill", points: 1 },
+    { id: "khong-goc", name: "Không có dạng gốc", base: "abc", points: 1 }
+  ]);
+  assert.deepEqual(kinds.map(k => k.id), ["dien-hoa"]);
+  const exam = grading.normalize({ parts: [{ type: "dien-hoa", questions: [{ question: "Công thức nước?", answers: ["H2O"] }] }] }, kinds);
+  assert.deepEqual(exam.errors, []);
+  assert.deepEqual(exam.questions[0], { type: "fill", question: "Công thức nước?", answers: ["H2O"], max_length: 10, keypad: "text", part: 0, points: 0.25 });
+  // Khong truyen danh sach dang -> dang la khong ton tai
+  assert.match(grading.normalize({ parts: [{ type: "dien-hoa", questions: [{ question: "?", answers: ["1"] }] }] }).errors.join(" "), /không tồn tại/);
+});
+
+test("các đề mẫu trong docs/de-mau nhập không lỗi, trả lời đúng hết được 10 điểm (trừ phần giáo viên chấm)", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const dir = path.join(import.meta.dirname, "..", "docs", "de-mau");
+  const files = fs.readdirSync(dir).filter(f => f.endsWith(".json"));
+  assert.ok(files.length > 0);
+  for (const f of files) {
+    const exam = grading.normalize(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+    assert.deepEqual(exam.errors, [], f);
+    const right: Record<number, number | string | boolean[]> = {};
+    exam.questions.forEach((q, i) => {
+      const t = grading.typeOf(q);
+      if (t === "single") right[i] = q.options!.findIndex(o => o.is_correct);
+      if (t === "true_false") right[i] = q.statements!.map(s => !!s.is_true);
+      if (t === "fill") right[i] = q.answers![0];
+    });
+    const g = grading.grade(exam.questions, right);
+    assert.equal(g.earned, g.autoMax, f);
+  }
 });
 
 test("server chấm, bỏ qua điểm client gửi", async () => {

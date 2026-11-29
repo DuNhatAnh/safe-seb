@@ -7,11 +7,13 @@ import vm from "node:vm";
 import { PUBLIC_JS_DIR } from "../paths.ts";
 import type { AnswerMap, AnswerValue, GradedEntry, GradeResult, Question, ScoreSummary, StudentQuestion } from "../types.ts";
 
-// Mau cau truc de (Phan I, II, III...): dang cau, so cau (0 = tuy y), diem moi cau
-export interface ExamTemplate {
+// Dang cau admin them (app_settings "question_kinds"): dang goc + cai dat san + diem mac dinh moi cau
+export interface QuestionKind {
   id: string;
   name: string;
-  parts: { type: string; count: number; points: number }[];
+  base: string;
+  points: number;
+  settings?: { max_length?: number; keypad?: string };
 }
 
 export interface NormalizedExam {
@@ -25,9 +27,10 @@ export interface NormalizedExam {
 interface BrowserGrading {
   gradeAll(questions: Question[], answers: AnswerMap): GradeResult;
   typeIdOf(q: Question): string;
-  normalizeExam(data: unknown, template: ExamTemplate): NormalizedExam;
-  DEFAULT_TEMPLATES: ExamTemplate[];
-  QUESTION_TYPES: { essay: { isNumeric(q: { answers: string[] }): boolean } };
+  normalizeExam(data: unknown, kinds: QuestionKind[]): NormalizedExam;
+  normalizeKind(raw: unknown, existing: QuestionKind[]): { kind: QuestionKind; errors: string[] };
+  fillKeypad(q: Question): string;
+  fillMaxLength(q: Question): number;
 }
 
 export class GradingService {
@@ -38,16 +41,22 @@ export class GradingService {
     for (const file of ["app.js", "question-types.js"]) {
       vm.runInContext(fs.readFileSync(path.join(jsDir, file), "utf8"), context, { filename: file });
     }
-    this.browser = vm.runInContext("({ gradeAll, typeIdOf, normalizeExam, DEFAULT_TEMPLATES, QUESTION_TYPES })", context) as BrowserGrading;
+    this.browser = vm.runInContext("({ gradeAll, typeIdOf, normalizeExam, normalizeKind, fillKeypad, fillMaxLength })", context) as BrowserGrading;
   }
 
-  // Kiem tra + chuan hoa JSON de thi y het trang admin khi nhap de (gan part, points theo mau)
-  normalize(data: unknown, template: ExamTemplate): NormalizedExam {
-    return JSON.parse(JSON.stringify(this.browser.normalizeExam(data, template))) as NormalizedExam;
+  // Kiem tra + chuan hoa JSON de thi y het trang admin khi nhap de (gan part, points; nhan moi cau truc)
+  normalize(data: unknown, kinds: QuestionKind[] = []): NormalizedExam {
+    return JSON.parse(JSON.stringify(this.browser.normalizeExam(data, kinds))) as NormalizedExam;
   }
 
-  get defaultTemplates(): ExamTemplate[] {
-    return JSON.parse(JSON.stringify(this.browser.DEFAULT_TEMPLATES)) as ExamTemplate[];
+  // Loc danh sach dang cau da luu: bo dang hong / trung ma
+  validKinds(raw: unknown): QuestionKind[] {
+    const out: QuestionKind[] = [];
+    for (const k of Array.isArray(raw) ? raw : []) {
+      const r = this.browser.normalizeKind(k, out);
+      if (!r.errors.length) out.push(JSON.parse(JSON.stringify(r.kind)) as QuestionKind);
+    }
+    return out;
   }
 
   typeOf(q: Question): string {
@@ -67,9 +76,11 @@ export class GradingService {
     if (typeof q.points === "number") out.points = q.points;
     if (Array.isArray(q.options)) out.options = q.options.map(o => ({ text: o.text }));
     if (Array.isArray(q.statements)) out.statements = q.statements.map(s => ({ text: s.text }));
-    if (this.browser.typeIdOf(q) === "essay") {
-      const answers = Array.isArray(q.answers) ? q.answers : (q.answer !== undefined ? [q.answer] : []);
-      out.numeric = this.browser.QUESTION_TYPES.essay.isNumeric({ answers }); // chi lo "dap an la so", khong lo gia tri
+    if (this.browser.typeIdOf(q) === "fill") {
+      // Chi lo ban phim + so ky tu (vd "dap an la so"), khong lo gia tri dap an
+      out.keypad = this.browser.fillKeypad(q) as StudentQuestion["keypad"];
+      const maxLength = this.browser.fillMaxLength(q);
+      if (maxLength) out.max_length = maxLength;
     }
     return out;
   }
