@@ -12,6 +12,23 @@ nhưng **đang làm bài mà bị gỡ ghim thì app tự hiện lại hộp "Gh
 và tính là rời bài. Chỉ hết ghim khi nộp bài xong hoặc giám thị nhập mật khẩu thoát khẩn cấp. Ngoài ra
 **rời khỏi app là bài thi bị khoá ngay**, chỉ giám thị nhập mật khẩu đề (mật khẩu chung hoặc mật khẩu riêng của đề) mới làm tiếp. Mọi lần khoá / mở khoá đều ghi nhật ký cho admin.
 
+### Nộp bài xong bị khoá máy, phải nhập mã điện thoại?
+
+Nộp bài xong app **tự bỏ ghim** màn hình và hiện lại nút Home. Nếu trong Cài đặt của máy đang bật
+**"Yêu cầu mã PIN / hình mở khoá trước khi bỏ ghim"**, Android sẽ **khoá máy ngay khi bỏ ghim**, kể cả khi chính app bỏ ghim.
+Đây là cơ chế bảo vệ của Android: app không đọc hay đổi được tuỳ chọn này. Học sinh chỉ cần nhập mã khoá máy của mình là dùng tiếp;
+trang tổng kết đã báo trước điều này. Muốn không bị hỏi thì tắt tuỳ chọn đó (lúc thi **vẫn bị ghim như cũ**):
+
+| Hãng | Đường dẫn (tên có thể khác chút theo đời máy) |
+|---|---|
+| Samsung | Cài đặt › Bảo mật và quyền riêng tư › Cài đặt bảo mật khác › Ghim ứng dụng › tắt **Yêu cầu mã PIN trước khi bỏ ghim** |
+| Xiaomi / Redmi / POCO | Cài đặt › Mật khẩu và bảo mật › Quyền riêng tư (hoặc Cài đặt bổ sung) › Ghim màn hình › tắt **Yêu cầu mật khẩu / mã khoá khi bỏ ghim** |
+| Oppo / Realme | Cài đặt › Mật khẩu và bảo mật › Bảo mật hệ thống › Ghim màn hình › tắt **Yêu cầu mật khẩu màn hình khoá để bỏ ghim** |
+| Android gốc (Pixel...) | Cài đặt › Bảo mật › Cài đặt khác › Ghim ứng dụng › tắt **Hỏi mã PIN trước khi bỏ ghim** |
+
+Thanh trạng thái / điều hướng chỉ bị ẩn **trong lúc làm bài**; ở màn đăng nhập, danh sách đề, trang tổng kết luôn có nút Home.
+Máy của trường muốn không bao giờ bị hỏi mã: đặt Device Owner (phần dưới), khi đó bỏ khoá không hỏi mã.
+
 File `.apk` do GitHub tự build mỗi khi code trong `android/` thay đổi (`.github/workflows/android-apk.yml`).
 Địa chỉ hệ thống thi trong app = biến `SAFE_EXAM_URL` (GitHub › Settings › Secrets and variables › Actions › Variables), không đặt thì lấy `safeExamUrl` trong `android/gradle.properties`.
 

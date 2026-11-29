@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { APP_URL, PROCTOR_PASSWORD } from "./support/env.ts";
 import { FULL_EXAM, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam } from "./support/helpers.ts";
 
 // SEB that chay toan man hinh: cua so = man hinh
 const SEB_SCREEN = { viewport: { width: 1280, height: 720 }, screen: { width: 1280, height: 720 } };
@@ -81,10 +81,10 @@ test("trong SEB: nộp bài xong có thêm nút \"Thoát Safe Exam Browser\" (kh
     await page.locator(".q-nav-btn").nth(i).click();
     await answerCurrent(page, a);
   }
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   const done = page.locator("#viewLockScreen");
   await expect(done).toBeVisible();
-  await expect(done.getByRole("button")).toHaveText(["Xem lịch sử làm bài", "Về trang đề thi", "Thoát Safe Exam Browser"]);
+  await expect(done.getByRole("button")).toHaveText(["🏠 Về trang chủ", "Xem lịch sử làm bài", "Thoát Safe Exam Browser"]);
   await done.getByRole("button", { name: "Thoát Safe Exam Browser" }).click();
   await expect(page).toHaveURL(new RegExp(`/seb-quit\\.html\\?exam=${examId}&k=`));
   await expect(page.locator(".lock-title")).toHaveText("ĐANG THOÁT");

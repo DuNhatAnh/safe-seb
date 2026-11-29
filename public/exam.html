@@ -88,22 +88,58 @@
     </div>
   </div>
 
-  <!-- Man hinh 3: Khoa sau khi nop bai (Lockout Overlay) -->
+  <!-- Man hinh 3: Trang tong ket sau khi nop bai (khong hien dap an tung cau) -->
   <div id="viewLockScreen" class="overlay" style="display: none;">
-    <div class="lock-screen">
+    <div class="lock-screen result-page">
       <div class="lock-title">ĐÃ NỘP BÀI THÀNH CÔNG</div>
-      <p style="margin-bottom: 8px;">Kết quả bài thi của bạn:</p>
+      <p id="resultExamTitle" class="result-exam-title"></p>
+      <p id="resultStudent" class="field-hint"></p>
       <div id="finalScore" class="score-display">--</div>
-      <p id="finalSummary" style="font-size: 0.95rem; margin-bottom: 16px;">Đúng: -- / -- câu</p>
-      
-      <div class="alert-box alert-info" style="text-align: left; margin-bottom: 24px;">
-        Bài đã được lưu. Bạn có thể xem lịch sử làm bài hoặc về trang đề thi.
+      <p id="finalSummary" style="font-size: 0.95rem; margin-bottom: 12px;">Đúng: -- / -- câu</p>
+
+      <table id="resultTable" class="result-table">
+        <tbody>
+          <tr><th>Điểm câu đạt</th><td id="resultPoints">--</td></tr>
+          <tr><th>Số câu đã trả lời</th><td id="resultAnswered">--</td></tr>
+          <tr id="resultPendingRow" style="display: none;"><th>Tự luận chờ chấm</th><td id="resultPending">--</td></tr>
+          <tr><th>Thời gian làm bài</th><td id="resultDuration">--</td></tr>
+          <tr><th>Giờ nộp</th><td id="resultSubmittedAt">--</td></tr>
+        </tbody>
+      </table>
+
+      <div class="alert-box alert-info" style="text-align: left; margin-bottom: 12px;">
+        Bài đã được lưu. Bạn có thể xem lịch sử làm bài hoặc về trang chủ.
+      </div>
+      <!-- Chi hien trong app Android: bo ghim man hinh co the bi Android hoi ma khoa may (tuy chon cua he thong) -->
+      <div id="resultUnpinNote" class="alert-box alert-warning" style="display: none; text-align: left; margin-bottom: 12px;">
+        Màn hình đã được bỏ ghim. Một số điện thoại sẽ yêu cầu nhập <b>mã khoá máy</b> của bạn: đây là cơ chế bảo vệ của Android, không phải lỗi.
       </div>
 
-      <button id="btnHistoryAfterSubmit" class="btn btn-primary btn-block" style="margin-bottom: 10px;" onclick="backToList(true)">Xem lịch sử làm bài</button>
-      <button id="btnBackAfterSubmit" class="btn btn-outline btn-block" onclick="backToList()">Về trang đề thi</button>
+      <button id="btnBackAfterSubmit" class="btn btn-primary btn-block" style="margin-bottom: 10px;" onclick="backToList()">🏠 Về trang chủ</button>
+      <button id="btnHistoryAfterSubmit" class="btn btn-outline btn-block" onclick="backToList(true)">Xem lịch sử làm bài</button>
       <!-- Chi hien khi dang chay trong Safe Exam Browser (server tra trang thoat SEB) -->
       <button id="btnSebQuit" class="btn btn-outline btn-block" style="display: none; margin-top: 10px;" onclick="quitSebAfterSubmit()">Thoát Safe Exam Browser</button>
+    </div>
+  </div>
+
+  <!-- Xac nhan nop bai: modal trong trang, KHONG dung confirm() (luat R2). Duoi man che roi bai (105) -->
+  <div id="submitConfirmModal" class="overlay" style="display: none; z-index: 104;" role="dialog" aria-modal="true" aria-labelledby="submitConfirmTitle">
+    <div class="lock-screen" style="max-width: 420px;">
+      <h3 id="submitConfirmTitle" style="margin-bottom: 12px;">Bạn có chắc chắn đã hoàn thành bài thi chưa?</h3>
+      <p id="submitConfirmText" style="margin-bottom: 20px;"></p>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" id="btnSubmitCancel" class="btn btn-outline" style="flex: 1;" onclick="closeSubmitConfirm()">Huỷ – làm tiếp</button>
+        <button type="button" id="btnSubmitConfirm" class="btn btn-primary" style="flex: 1;" onclick="acceptSubmitConfirm()">Nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thong bao khi lam bai (thay alert() - luat R2) -->
+  <div id="examNoticeModal" class="overlay" style="display: none; z-index: 104;" role="dialog" aria-modal="true" aria-labelledby="examNoticeTitle">
+    <div class="lock-screen" style="max-width: 420px;">
+      <h3 id="examNoticeTitle" style="margin-bottom: 12px;">Thông báo</h3>
+      <p id="examNoticeText" style="margin-bottom: 20px;"></p>
+      <button type="button" id="btnExamNoticeOk" class="btn btn-primary btn-block" onclick="closeModal('examNoticeModal')">Quay lại làm bài</button>
     </div>
   </div>
 

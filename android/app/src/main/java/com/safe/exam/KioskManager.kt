@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Build
 import android.os.UserManager
+import android.view.View
 
 /**
  * Khoa cung thiet bi khi app la Device Owner (dat 1 lan bang adb, xem docs/android-kiosk.md).
@@ -65,6 +66,7 @@ object KioskManager {
     /** Vao che do khoa. Device Owner: khoa that, khong hoi. Khong phai: Android hoi "Ghim ung dung?". */
     fun startLock(activity: Activity) {
         prefs(activity).edit().putBoolean(KEY_ACTIVE, true).apply()
+        applySystemBars(activity)
         setBlockOverlays(activity, true)
         try {
             activity.startLockTask()
@@ -77,10 +79,32 @@ object KioskManager {
     fun stopLock(activity: Activity) {
         prefs(activity).edit().putBoolean(KEY_ACTIVE, false).apply()
         setBlockOverlays(activity, false)
+        // Luu y: may cai thuong (ghim man hinh) ma bat "Yeu cau ma PIN truoc khi bo ghim" thi Android KHOA MAY
+        // ngay khi bo ghim (ke ca khi app tu goi stopLockTask) -> trang tong ket bao truoc cho hoc sinh.
+        // App khong doi duoc tuy chon nay (can quyen he thong), xem docs/android-kiosk.md.
         try {
             activity.stopLockTask()
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+        applySystemBars(activity) // hien lai thanh dieu huong: co nut Home ngay tren trang tong ket
+    }
+
+    /**
+     * Dang lam bai: an thanh trang thai + thanh dieu huong (toan man hinh).
+     * Khong lam bai (dang nhap, danh sach de, tong ket sau khi nop): hien lai -> hoc sinh thay nut Home.
+     */
+    @Suppress("DEPRECATION")
+    fun applySystemBars(activity: Activity) {
+        activity.window.decorView.systemUiVisibility = if (wasActive(activity)) {
+            (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
+        } else {
+            View.SYSTEM_UI_FLAG_VISIBLE
         }
     }
 

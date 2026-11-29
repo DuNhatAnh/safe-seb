@@ -2,7 +2,7 @@
 // Khong che giua luc dang lam bai.
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_EXAM, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { acceptDialogs, answerCurrent, loginAdmin, loginStudent, resetDb, seed } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, loginAdmin, loginStudent, resetDb, seed, submitExam } from "./support/helpers.ts";
 
 test.beforeEach(async () => {
   await resetDb();
@@ -88,7 +88,7 @@ test("tab mở từ bản cũ: có bản mới thì yêu cầu tải lại trang
     await page.locator(".q-nav-btn").nth(i).click();
     await answerCurrent(page, a);
   }
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   await expect(page.locator("#finalScore")).toHaveText("5 / 5");
   // Ra khoi bai thi -> hien thong bao tai lai trang
   const overlay = page.locator("#updateOverlay");

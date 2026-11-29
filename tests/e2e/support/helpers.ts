@@ -47,6 +47,16 @@ export function acceptDialogs(page: Page): string[] {
   return messages;
 }
 
+// ------------------------------------------------------------ Nop bai
+// Bam "Nop bai thi" -> modal trong trang "Ban co chac chan da hoan thanh bai thi chua?" -> bam "Nop bai"
+export async function submitExam(page: Page): Promise<void> {
+  await page.locator("#btnSubmit").click();
+  const modal = page.locator("#submitConfirmModal");
+  await expect(modal).toBeVisible();
+  await modal.locator("#btnSubmitConfirm").click();
+  await expect(modal).toBeHidden();
+}
+
 // ------------------------------------------------------------ Dang nhap
 export async function loginAdmin(page: Page, password = ADMIN_PASSWORD): Promise<void> {
   await page.goto("/index.html");

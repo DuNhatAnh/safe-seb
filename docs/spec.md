@@ -128,23 +128,23 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 - Kiểm tra định dạng trực tiếp (debounce 300ms): gõ sai định dạng số (vd `3//4`) thì viền đỏ, hiện cảnh báo và câu đó không tính là đã trả lời. Khi nộp bài, hộp xác nhận liệt kê các câu đang sai định dạng.
 - Lưới điều hướng câu chia theo phần (I: 1–12, II: 1–2...), tô xanh câu đã làm, đỏ câu sai định dạng, nét đứt câu tự luận giấy. Mỗi câu hiển thị tiêu đề phần và lời dẫn như đề giấy.
 - Trả lời ngắn dùng ô "Đáp án" 4 ký tự kiểu phiếu thi. Câu tự luận (giáo viên chấm): chỉ hiện đề, thí sinh làm trên giấy.
-- Nộp bài khi còn câu tự luận: màn hình khoá hiện điểm phần chấm tự động (vd `2,25 / 7`) và báo phần chờ giáo viên chấm.
+- Nộp bài khi còn câu tự luận: trang tổng kết hiện điểm phần chấm tự động (vd `2,25 / 7`) và báo phần chờ giáo viên chấm.
 - Nút **Đăng xuất** chỉ hiện ở màn danh sách đề, ẩn khi đang làm bài.
 - Lưu trữ nháp an toàn (Offline Draft): Mọi thao tác làm bài được lưu tự động vào `localStorage` kèm mốc thời hạn `deadline`. Nếu bị tắt nguồn hoặc tải lại trang, bài làm và thời gian còn lại sẽ được khôi phục nguyên vẹn.
 - Bộ đếm thời gian: Tính toán chính xác theo mốc deadline tuyệt đối (`deadline - Date.now()`), không bị ảnh hưởng khi tab trình duyệt bị throttle trong nền.
 
 ### 3.3. Cơ chế Nộp bài và Khóa an toàn ("Lưu trước - Khóa sau")
 1. Thí sinh bấm "Nộp bài" hoặc đồng hồ đếm ngược về 00:00.
-2. Kiểm tra xác nhận: Nhắc nhở số câu đã trả lời và cảnh báo nếu còn câu chưa làm hoặc sai định dạng.
+2. Kiểm tra xác nhận: modal trong trang **"Bạn có chắc chắn đã hoàn thành bài thi chưa?"** (số câu đã trả lời, số câu tự luận làm trên giấy) với 2 nút **Huỷ – làm tiếp** / **Nộp bài**; còn câu chưa làm thì modal báo và không nộp. Không dùng `confirm()`/`alert()` của trình duyệt (luật R2). Hết giờ thì nộp luôn, không hỏi.
 3. Chấm điểm tự động và gửi gói dữ liệu lên Supabase qua REST API.
 4. Kiểm tra phản hồi từ Supabase:
-   - Nếu gặp lỗi kết nối hoặc mất mạng: Giữ nguyên toàn bộ bài làm, thông báo lỗi mạng và cho phép thí sinh bấm "Thử nộp lại". Tuyệt đối không khóa máy để tránh làm mất bài của thí sinh.
+   - Nếu gặp lỗi kết nối hoặc mất mạng: Giữ nguyên toàn bộ bài làm, thông báo lỗi mạng (modal trong trang) và cho phép thí sinh bấm "Thử nộp lại". Tuyệt đối không khóa máy để tránh làm mất bài của thí sinh.
    - Nếu Supabase xác nhận lưu thành công (HTTP 201/200): Xóa bộ nhớ tạm và chuyển sang màn hình Khóa an toàn.
-5. Màn hình kết quả:
-   - Hiển thị điểm số và thông báo bài thi đã nộp thành công. Thiết bị vẫn ở chế độ Kiosk.
-   - Chỉ có 2 nút (không có nút thoát): **Xem lịch sử làm bài** và **Về trang đề thi**, đều không cần mật khẩu.
+5. Trang tổng kết (`#viewLockScreen`):
+   - Tên đề, tên thí sinh, điểm, bảng: điểm câu đạt / tổng, số câu đã trả lời, số câu tự luận chờ chấm (nếu có), thời gian làm bài, giờ nộp. **Không hiện đáp án đúng / sai từng câu** (tránh lộ đáp án cho lượt làm lại / bạn thi sau).
+   - Chỉ có 2 nút (không có nút thoát): **🏠 Về trang chủ** (danh sách đề của thí sinh) và **Xem lịch sử làm bài**, đều không cần mật khẩu.
    - Riêng khi chạy trong Safe Exam Browser: thêm nút **Thoát Safe Exam Browser** (server trả `seb_quit_url` khi nộp) → SEB tự đóng.
-   - App Android: nộp xong thì bỏ ghim màn hình. Đóng app: màn đăng nhập › **Thoát ứng dụng (Quản trị)** (mật khẩu quản trị).
+   - App Android: nộp xong **tự bỏ ghim** màn hình và hiện lại thanh điều hướng (nút Home); trang tổng kết báo trước: *"Một số điện thoại sẽ yêu cầu nhập mã khoá máy"* (tuỳ chọn "Yêu cầu mã PIN trước khi bỏ ghim" của Android, app không tắt được, xem `docs/android-kiosk.md`). Thanh trạng thái / điều hướng chỉ bị ẩn khi đang làm bài. Đóng app: màn đăng nhập › **Thoát ứng dụng (Quản trị)** (mật khẩu quản trị).
    - Chống nộp trùng: mỗi lượt làm bài có khoá ngẫu nhiên (`submission_key`, lưu ở trình duyệt, gửi kèm khi nộp). Mất phản hồi rồi bấm "Thử nộp lại" cùng khoá → server trả lại kết quả đã lưu (409 kèm `result`), không tạo bản ghi mới.
 
 ### 3.4. Lịch sử làm bài và điều kiện nộp

@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { PROCTOR_PASSWORD } from "./support/env.ts";
 import { FULL_EXAM, FULL_EXAM_CODE, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam } from "./support/helpers.ts";
 
 test.beforeEach(async () => {
   await resetDb();
@@ -67,7 +67,7 @@ test("học sinh: nhập mật khẩu chung hoặc mật khẩu riêng của đ�
     await page.locator(".q-nav-btn").nth(i).click();
     await answerCurrent(page, a);
   }
-  await page.locator("#btnSubmit").click();
+  await submitExam(page);
   await expect(page.locator("#finalScore")).toHaveText("5 / 5");
   const { exam_events, exam_results } = await dbState();
   expect(exam_results).toHaveLength(1);

@@ -1,7 +1,7 @@
 // Luong chinh tu dau den cuoi: admin nhap de -> hoc sinh lam -> admin xem ket qua + nhat ky
 import { expect, test } from "@playwright/test";
 import { IMPORT_JSON } from "./support/fixtures.ts";
-import { acceptDialogs, answerCurrent, importJson, loginAdmin, loginStudent, resetDb } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, importJson, loginAdmin, loginStudent, resetDb, submitExam } from "./support/helpers.ts";
 
 test.beforeEach(async () => {
   await resetDb();
@@ -28,7 +28,7 @@ test("admin nhập đề → học sinh làm và nộp → admin thấy kết qu
   await answerCurrent(studentPage, { kind: "option", index: 1 }); // sai
   await studentPage.locator("#btnNext").click();
   await answerCurrent(studentPage, { kind: "text", value: "2" }); // dung
-  await studentPage.locator("#btnSubmit").click();
+  await submitExam(studentPage);
   await expect(studentPage.locator("#finalScore")).toHaveText("6,67");
 
   // ---- Admin xem ket qua
