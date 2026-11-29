@@ -179,19 +179,22 @@ async function loadExamPage(page) {
   const container = document.getElementById("examListContainer");
   const pager = document.getElementById("examPager");
   try {
-    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGE_SIZE, student: currentStudent });
+    const resume = StorageHelper.draftExamIds(currentStudent).join(",");
+    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGE_SIZE, student: currentStudent, resume });
     // Trang vuot qua cuoi (vd: vua xoa de) -> ve trang cuoi
     if (!data.items.length && data.total && page > 1) return loadExamPage(Math.ceil(data.total / data.size));
-    data.items.forEach(e => { if (e.my_result) submittedByExam[e.id] = e.my_result; else delete submittedByExam[e.id]; });
+    // De giao vien da an nhung thi sinh dang lam do tren may: hien o dau trang 1 de con "Tiep tuc lam bai"
+    const resuming = page === 1 && !examQuery.q ? (data.resuming || []) : [];
+    [...data.items, ...resuming].forEach(e => { if (e.my_result) submittedByExam[e.id] = e.my_result; else delete submittedByExam[e.id]; });
     pager.innerHTML = pagerHtml(data, "loadExamPage");
-    if (!data.items.length) {
+    if (!data.items.length && !resuming.length) {
       container.innerHTML = `
         <div class="card" style="text-align: center; padding: 24px;">
           <p>${examQuery.q ? `Không có đề nào khớp "${escapeHtml(examQuery.q)}".` : "Hiện tại chưa có đề thi nào trên hệ thống."}</p>
         </div>`;
       return;
     }
-    container.innerHTML = data.items.map(examCardHtml).join("");
+    container.innerHTML = [...resuming.map(e => examCardHtml(e, true)), ...data.items.map(e => examCardHtml(e))].join("");
   } catch (err) {
     console.error("Lỗi khi tải danh sách đề thi:", err);
     // Co ma loi = server da tra loi (vd: chua cau hinh) -> hien dung loi; khong co = mat mang
@@ -203,7 +206,8 @@ async function loadExamPage(page) {
   }
 }
 
-function examCardHtml(exam) {
+// hidden: de giao vien da an (chi con hien vi thi sinh dang lam do)
+function examCardHtml(exam, hidden = false) {
   const done = exam.my_result;
   const draft = StorageHelper.getDraft(exam.id, currentStudent);
   // Ban nhap dang lam (ke ca luot lam lai sau khi da nop) uu tien hon "Da nop": hien "Tiep tuc lam bai"
@@ -232,6 +236,7 @@ function examCardHtml(exam) {
       </div>`;
   }
   if (exam.require_password && !done) status += ` <span class="badge badge-blue">Cần mật khẩu</span>`;
+  if (hidden) status += ` <span class="badge badge-muted">Đề đã đóng · chỉ làm tiếp bài đang dở</span>`;
   examTitles[exam.id] = exam.title;
   return `
     <div class="card exam-card">

@@ -577,6 +577,22 @@ body.exam-locked input, body.exam-locked textarea { user-select: text; -webkit-u
 
 /* Ma giam thi 6 so (admin) */
 .btn-icon { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; vertical-align: middle; }
+
+/* Menu thao tac cua de (nut ⋮ o bang de, trang admin) */
+.btn-kebab { font-size: 1.1rem; line-height: 1; min-width: 34px; min-height: 32px; font-weight: 700; }
+.action-menu {
+  display: none; position: fixed; z-index: 150; min-width: 220px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+.action-menu-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; min-height: 40px;
+  background: none; border: none; border-radius: 6px; text-align: left; font: inherit; font-size: 0.9rem;
+  color: var(--text-main); cursor: pointer;
+}
+.action-menu-item:hover, .action-menu-item:focus-visible { background: var(--primary-light); outline: none; }
+.action-menu-item.danger { color: var(--danger); border-top: 1px solid var(--border); border-radius: 0 0 6px 6px; margin-top: 4px; }
+.action-menu-item.danger:hover, .action-menu-item.danger:focus-visible { background: var(--danger-bg); }
 .proctor-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2.4rem; font-weight: 800; letter-spacing: 0.4em; color: var(--primary); margin: 14px 0 18px; padding-left: 0.4em; }
 
 /* Ten dai (de thi, thi sinh) hien day du, xuong dong thay vi bi cat */

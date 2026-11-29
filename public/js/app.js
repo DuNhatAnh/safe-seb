@@ -228,7 +228,8 @@ const pgValue = v => encodeURIComponent(v);
 // API cho thi sinh: de da bo dap an, nop bai de server cham, thoat can mat khau giam thi
 const StudentApi = {
   // Phan trang phia server: { items, total, page, size }
-  listExams: ({ q = "", page = 1, size = 3, student = "" } = {}) => apiRequest("exams", { query: { q, page, size, student } }),
+  // resume: ma cac de dang lam do tren may ("12,34") -> server tra kem de da bi an trong so do (resuming)
+  listExams: ({ q = "", page = 1, size = 3, student = "", resume = "" } = {}) => apiRequest("exams", { query: { q, page, size, student, resume } }),
   // entry: { password } (vua nhap) hoac { token } (ve vao de lan truoc) - gui qua header, khong de trong URL
   getExam: (id, student, entry = {}) => apiRequest("exam", {
     query: { id, student },
@@ -416,6 +417,21 @@ const StorageHelper = {
     try {
       localStorage.removeItem(this.key(examId, student));
     } catch (e) { }
+  },
+
+  // Ma cac de thi sinh dang lam do tren may nay (ban nhap con deadline)
+  draftExamIds(student) {
+    const ids = [];
+    try {
+      const suffix = `_${student}`;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        if (!k.startsWith("safe_exam_draft_") || !k.endsWith(suffix)) continue;
+        const id = k.slice("safe_exam_draft_".length, k.length - suffix.length);
+        if (/^\d+$/.test(id) && (this.getDraft(id, student) || {}).deadline) ids.push(id);
+      }
+    } catch (e) { }
+    return ids;
   }
 };
 

@@ -729,26 +729,87 @@ async function loadExistingExams(page = adminExamState.page) {
   try {
     const search = adminExamState.q ? `&title=ilike.${pgValue(`*${adminExamState.q.replace(/[*%,()"]/g, " ")}*`)}` : "";
     const { rows: exams, total } = await supabasePage(
-      `exams?select=id,title,duration_minutes,assigned_to,require_seb,require_password,lock_on_leave,allow_retake,created_at&order=created_at.desc${search}&limit=${ADMIN_EXAM_PAGE}&offset=${(page - 1) * ADMIN_EXAM_PAGE}`);
+      `exams?select=id,title,duration_minutes,assigned_to,require_seb,require_password,lock_on_leave,allow_retake,is_hidden,created_at&order=created_at.desc${search}&limit=${ADMIN_EXAM_PAGE}&offset=${(page - 1) * ADMIN_EXAM_PAGE}`);
     if (!exams.length && total && page > 1) return loadExistingExams(Math.ceil(total / ADMIN_EXAM_PAGE));
     pager.innerHTML = pagerHtml({ page, size: ADMIN_EXAM_PAGE, total }, "loadExistingExams");
     tbody.innerHTML = exams && exams.length
       ? exams.map(ex => `
         <tr class="${ex.id === editingExamId ? "editing-exam" : ""}">
           <td>#${ex.id}</td>
-          <td><strong>${escapeHtml(ex.title)}</strong>${ex.id === editingExamId ? ' <span class="badge badge-blue">Đang sửa</span>' : ""}${ex.require_seb ? ' <span class="badge badge-amber">Bắt buộc SEB</span>' : ""}${ex.require_password ? ' <span class="badge badge-blue">Có mật khẩu</span>' : ""}${ex.lock_on_leave ? ' <span class="badge badge-red">Khoá khi rời trang</span>' : ""}${ex.allow_retake ? ' <span class="badge badge-green">Làm lại tối đa 3 lần</span>' : ""}</td>
+          <td><strong>${escapeHtml(ex.title)}</strong>${ex.id === editingExamId ? ' <span class="badge badge-blue">Đang sửa</span>' : ""}${ex.require_seb ? ' <span class="badge badge-amber">Bắt buộc SEB</span>' : ""}${ex.require_password ? ' <span class="badge badge-blue">Có mật khẩu</span>' : ""}${ex.lock_on_leave ? ' <span class="badge badge-red">Khoá khi rời trang</span>' : ""}${ex.allow_retake ? ' <span class="badge badge-green">Làm lại tối đa 3 lần</span>' : ""}${ex.is_hidden ? ' <span class="badge badge-muted">Đang ẩn</span>' : ""}</td>
           <td>${ex.duration_minutes} phút</td>
           <td>${ex.created_at ? new Date(ex.created_at).toLocaleDateString("vi-VN") : "--"}</td>
           <td class="nowrap">
-            <button class="btn btn-outline btn-sm btn-icon" title="Mật khẩu &amp; cài đặt làm bài" aria-label="Mật khẩu đề #${ex.id}" onclick="showProctorCode(${ex.id})"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/><path d="m19 4 2 2"/></svg></button>
-            <button class="btn btn-outline btn-sm" title="Safe Exam Browser" onclick="showSebSettings(${ex.id})">SEB</button>
-            <button class="btn btn-outline btn-sm" onclick="editExam(${ex.id})">✎ Sửa</button>
-            <button class="btn btn-outline btn-sm btn-danger-outline" onclick="deleteExam(${ex.id})">Xoá</button>
+            <button class="btn btn-outline btn-sm btn-icon btn-kebab" title="Thao tác" aria-label="Thao tác đề #${ex.id}" aria-haspopup="menu" aria-expanded="false" onclick="openExamMenu(event, ${ex.id}, ${!!ex.is_hidden})">⋮</button>
           </td>
         </tr>`).join("")
       : `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">${adminExamState.q ? "Không có đề nào khớp." : "Chưa có đề thi nào."}</td></tr>`;
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--danger);">Lỗi tải danh sách đề thi.</td></tr>';
+  }
+}
+
+// =================================================== MENU THAO TAC CUA DE (nut ⋮)
+// 1 menu dung chung, noi tren trang (position: fixed) -> khong bi bang cat mat; bam ra ngoai / Esc / cuon la dong
+const KEY_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/><path d="m19 4 2 2"/></svg>';
+let examMenuButton = null;
+
+function openExamMenu(event, examId, hidden) {
+  event.stopPropagation();
+  const btn = event.currentTarget;
+  const wasOpen = examMenuButton === btn;
+  closeExamMenu();
+  if (wasOpen) return; // bam lai nut dang mo -> dong
+  let menu = document.getElementById("examActionMenu");
+  if (!menu) {
+    menu = document.createElement("div");
+    menu.id = "examActionMenu";
+    menu.className = "action-menu";
+    menu.setAttribute("role", "menu");
+    menu.addEventListener("click", e => e.stopPropagation());
+    document.body.appendChild(menu);
+  }
+  const item = (label, action, cls = "") => `<button type="button" role="menuitem" class="action-menu-item ${cls}" onclick="closeExamMenu(); ${action}">${label}</button>`;
+  menu.innerHTML = [
+    item(`${KEY_ICON} Mật khẩu &amp; cài đặt`, `showProctorCode(${examId})`),
+    item("SEB · Safe Exam Browser", `showSebSettings(${examId})`),
+    item("✎ Sửa", `editExam(${examId})`),
+    item(hidden ? "👁 Hiện đề" : "🚫 Ẩn đề", `setExamHidden(${examId}, ${!hidden})`),
+    item("Xoá", `deleteExam(${examId})`, "danger")
+  ].join("");
+  menu.style.display = "block";
+  // Dat duoi nut, can phai theo nut; khong du cho phia duoi thi mo len tren
+  const r = btn.getBoundingClientRect();
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = `${Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))}px`;
+  menu.style.top = `${r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4}px`;
+  btn.setAttribute("aria-expanded", "true");
+  examMenuButton = btn;
+  menu.querySelector(".action-menu-item").focus();
+}
+
+function closeExamMenu() {
+  const menu = document.getElementById("examActionMenu");
+  if (menu) menu.style.display = "none";
+  if (examMenuButton) examMenuButton.setAttribute("aria-expanded", "false");
+  examMenuButton = null;
+}
+
+document.addEventListener("click", closeExamMenu);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeExamMenu(); });
+window.addEventListener("resize", closeExamMenu);
+window.addEventListener("scroll", closeExamMenu, true);
+
+// An / hien de voi hoc sinh. An: hoc sinh khong thay, khong bat dau luot moi; ai dang lam do van lam tiep va nop duoc
+async function setExamHidden(examId, hidden) {
+  try {
+    await ExamService.updateExam(examId, { is_hidden: hidden });
+    showToast(hidden
+      ? `Đã ẩn đề #${examId}: học sinh không thấy đề, ai đang làm dở vẫn làm tiếp và nộp được.`
+      : `Đã hiện đề #${examId} cho học sinh.`);
+    loadExistingExams();
+  } catch (err) {
+    alert("Không lưu được: " + err.message);
   }
 }
 

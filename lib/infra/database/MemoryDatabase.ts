@@ -4,6 +4,9 @@ import type { Database, Filter, FilterValue, Scalar, Search, SelectOptions, Tabl
 
 type Row = Record<string, unknown>;
 
+// Gia tri mac dinh cua cot (giong "default" trong migration) cho dong them moi khong ghi cot do
+const COLUMN_DEFAULTS: Partial<Record<TableName, Row>> = { exams: { is_hidden: false } };
+
 export class MemoryDatabase implements Database {
   private readonly tables = new Map<TableName, Row[]>();
   private nextId = 1;
@@ -56,7 +59,7 @@ export class MemoryDatabase implements Database {
 
   private insertRow(table: TableName, row: Row): Row {
     const createdAt = new Date(Date.UTC(2026, 0, 1) + this.clock++ * 1000).toISOString();
-    const saved: Row = { id: this.nextId++, created_at: createdAt, ...structuredClone(row) };
+    const saved: Row = { id: this.nextId++, created_at: createdAt, ...COLUMN_DEFAULTS[table], ...structuredClone(row) };
     this.rows(table).push(saved);
     return saved;
   }

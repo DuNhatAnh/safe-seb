@@ -713,3 +713,33 @@ test("link tải app: đọc phiên bản từ tên file .apk mới nhất", asy
   const down = (async () => new Response("", { status: 500 })) as unknown as typeof fetch;
   assert.equal(await new AppDownloadService({ repo: "chu/repo", fetchImpl: down }).latestVersion(), null);
 });
+
+test("ẩn đề: không có trong danh sách học sinh, không bắt đầu lượt mới; ai đang làm dở vẫn vào lại và nộp được", async () => {
+  const { examService, submissions, db } = setup();
+  // Hoc sinh A da vao de (dang lam do, giu ve luot); sau do admin an de
+  const started = await examService.getExamForStudent(1, "hs-a");
+  assert.ok(started.attempt_ticket);
+  await db.update("exams", { id: 1 }, { is_hidden: true });
+
+  // Danh sach: chi con de dang hien, tong so cung khong tinh de an (phan trang o server)
+  const list = await examService.listExams({ page: 1, size: 10, student: "hs-a" });
+  assert.deepEqual(list.items.map(e => e.id), [2]);
+  assert.equal(list.total, 1);
+  assert.deepEqual(list.resuming, []);
+  // May dang co ban nhap de 1 (va gui ca ma rac / de dang hien) -> chi tra de AN trong so do
+  const resumed = await examService.listExams({ page: 1, size: 10, student: "hs-a", resume: "1,2,abc,999" });
+  assert.deepEqual(resumed.resuming.map(e => e.id), [1]);
+  assert.deepEqual(resumed.items.map(e => e.id), [2]);
+
+  // Hoc sinh moi / khong co ve luot: bi chan
+  await assert.rejects(examService.getExamForStudent(1, "hs-b"), (e: AppError) => e.status === 409 && e.extra.hidden === true);
+  await assert.rejects(examService.getExamForStudent(1, "hs-a", undefined, { ip: "1", attemptTicket: "ve-gia" }), (e: AppError) => e.extra.hidden === true);
+  // Hoc sinh A (ve luot hop le): vao lai duoc va nop duoc
+  const again = await examService.getExamForStudent(1, "hs-a", undefined, { ip: "1", attemptTicket: started.attempt_ticket });
+  assert.equal(again.id, 1);
+  await submissions.submit({ exam_id: 1, student_name: "hs-a", answers: RIGHT, attempt_ticket: started.attempt_ticket });
+  // Hien lai: hoc sinh moi vao duoc
+  await db.update("exams", { id: 1 }, { is_hidden: false });
+  assert.equal((await examService.getExamForStudent(1, "hs-b")).id, 1);
+  assert.deepEqual((await examService.listExams({ page: 1, size: 10 })).items.map(e => e.id).sort(), [1, 2]);
+});

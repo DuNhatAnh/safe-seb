@@ -31,7 +31,12 @@ export interface ListExamsQuery {
   page?: unknown;
   size?: unknown;
   student?: unknown;
+  // Ma cac de hoc sinh dang lam do tren may (ban nhap), vd "12,34": de AN trong so nay van tra ve (resuming)
+  resume?: unknown;
 }
+
+// Toi da bao nhieu de dang lam do duoc hoi kem (chong gui danh sach qua dai)
+const MAX_RESUME_IDS = 20;
 
 export interface ExamServiceDeps {
   exams: ExamStore;
@@ -57,22 +62,34 @@ export class ExamService {
   }
 
   // 1 trang danh sach de (mac dinh 3 de / trang, moi nhat truoc), tim theo ten; co student -> kem lan nop gan nhat
-  async listExams({ q, page, size, student }: ListExamsQuery = {}): Promise<Page<ExamListItem>> {
+  // De an khong co trong danh sach (phan trang chi tinh de dang hien). Rieng de an ma hoc sinh dang lam do
+  // tren may (resume) tra kem o "resuming" de con nut "Tiep tuc lam bai".
+  async listExams({ q, page, size, student, resume }: ListExamsQuery = {}): Promise<Page<ExamListItem> & { resuming: ExamListItem[] }> {
     const req = parsePage(page, size);
-    const { items, total } = await this.exams.page({ q: cleanString(q, 100), offset: req.offset, limit: req.size });
+    const [{ items, total }, resuming] = await Promise.all([
+      this.exams.page({ q: cleanString(q, 100), offset: req.offset, limit: req.size }),
+      this.exams.hiddenAmong(ExamService.resumeIds(resume))
+    ]);
     const name = cleanString(student);
-    const mine = name && this.results ? await this.results.listByStudentForExams(name, items.map(e => e.id)) : [];
+    const all = [...items, ...resuming];
+    const mine = name && this.results && all.length ? await this.results.listByStudentForExams(name, all.map(e => e.id)) : [];
     const latest = new Map<number, (typeof mine)[number]>();
     for (const r of mine) if (r.exam_id !== null && !latest.has(r.exam_id)) latest.set(r.exam_id, r); // da sap moi nhat truoc
+    const withResult = (e: ExamSummary): ExamListItem => {
+      const r = latest.get(e.id);
+      return r ? { ...e, my_result: { id: r.id, score: Number(r.score), pending: this.grading.summarize(r.answers).pending, submitted_at: r.submitted_at } } : e;
+    };
     return {
-      items: items.map(e => {
-        const r = latest.get(e.id);
-        return r ? { ...e, my_result: { id: r.id, score: Number(r.score), pending: this.grading.summarize(r.answers).pending, submitted_at: r.submitted_at } } : e;
-      }),
+      items: items.map(withResult),
+      resuming: resuming.map(withResult),
       total,
       page: req.page,
       size: req.size
     };
+  }
+
+  private static resumeIds(value: unknown): number[] {
+    return String(cleanString(value, 400) || "").split(",").filter(isId).map(Number).slice(0, MAX_RESUME_IDS);
   }
 
   titles(ids: number[]): Promise<Map<number, string>> {
@@ -103,6 +120,10 @@ export class ExamService {
     // Het luot -> can giam thi; tru khi dang lam do 1 luot da duoc vao (ve luot con hop le: tai lai trang)
     if (status && !status.canStart && !this.attempts.isValidTicket(exam.id, studentName, status.used, entry?.attemptTicket)) {
       throw new ConflictError("Bạn đã nộp bài thi này rồi. Muốn làm lại cần giám thị nhập mật khẩu đề.", { needsProctor: true });
+    }
+    // De dang an: khong cho bat dau luot moi; ai dang lam do (ve luot hop le) van vao lai / nop duoc
+    if (exam.is_hidden && !(status && this.attempts.isValidTicket(exam.id, studentName, status.used, entry?.attemptTicket))) {
+      throw new ConflictError("Đề thi này hiện không mở. Vui lòng hỏi giáo viên.", { hidden: true });
     }
     const token = this.entryPasswords ? await this.entryPasswords.admit(exam, studentName, entry) : null;
     const ticket = status ? this.attempts.ticketFor(exam.id, studentName, status.used) : null;
