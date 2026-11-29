@@ -19,6 +19,7 @@ export interface QuestionKind {
 export interface NormalizedExam {
   title: string;
   duration_minutes: number | null;
+  subject: string | null;
   questions: Question[];
   errors: string[];
 }
@@ -31,6 +32,7 @@ interface BrowserGrading {
   normalizeKind(raw: unknown, existing: QuestionKind[]): { kind: QuestionKind; errors: string[] };
   fillKeypad(q: Question): string;
   fillMaxLength(q: Question): number;
+  isSubject(id: string): boolean;
 }
 
 export class GradingService {
@@ -41,7 +43,7 @@ export class GradingService {
     for (const file of ["app.js", "question-types.js"]) {
       vm.runInContext(fs.readFileSync(path.join(jsDir, file), "utf8"), context, { filename: file });
     }
-    this.browser = vm.runInContext("({ gradeAll, typeIdOf, normalizeExam, normalizeKind, fillKeypad, fillMaxLength })", context) as BrowserGrading;
+    this.browser = vm.runInContext("({ gradeAll, typeIdOf, normalizeExam, normalizeKind, fillKeypad, fillMaxLength, isSubject })", context) as BrowserGrading;
   }
 
   // Kiem tra + chuan hoa JSON de thi y het trang admin khi nhap de (gan part, points; nhan moi cau truc)
@@ -57,6 +59,11 @@ export class GradingService {
       if (!r.errors.length) out.push(JSON.parse(JSON.stringify(r.kind)) as QuestionKind);
     }
     return out;
+  }
+
+  // Ma mon hoc hop le (danh sach EXAM_SUBJECTS trong question-types.js)
+  isSubject(id: string): boolean {
+    return this.browser.isSubject(id);
   }
 
   typeOf(q: Question): string {

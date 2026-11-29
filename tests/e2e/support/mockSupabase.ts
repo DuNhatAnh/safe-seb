@@ -30,8 +30,8 @@ export function createMockSupabase(): http.Server {
   };
 
   const insert = (table: string, row: Row): Row => {
-    // Cot co "default" trong migration (exams.is_hidden) -> dong moi khong ghi thi lay mac dinh
-    const defaults: Row = table === "exams" ? { is_hidden: false } : {};
+    // Cot co "default" trong migration (exams.is_hidden, exams.subject) -> dong moi khong ghi thi lay mac dinh
+    const defaults: Row = table === "exams" ? { is_hidden: false, subject: "toan" } : {};
     const saved: Row = { id: nextId++, created_at: new Date(Date.now() + clock++).toISOString(), ...defaults, ...row };
     if (table === "app_settings") delete saved.id;
     tables[table].push(saved);

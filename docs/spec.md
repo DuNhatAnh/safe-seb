@@ -76,7 +76,9 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 - **Mã đề** = số ngẫu nhiên 5 chữ số (10000–99999, không trùng), database tự cấp (`random_exam_id()`, ràng buộc `exams_id_five_digits`). Đề cũ đã được đổi mã, kết quả / sự cố trỏ theo.
 - Nhập đề không qua giao diện: `npm run exam:import -- file.json [--dry-run]`.
 - Xuất bản đề thi lên Supabase: Lưu thông tin đề thi và toàn bộ mảng câu hỏi có cấu trúc vào bảng `exams`.
-- Danh sách đề thi đã tạo: Hiển thị mã đề, tên đề thi, thời gian làm bài, ngày tạo.
+- Danh sách đề thi đã tạo: Hiển thị mã đề, tên đề thi, **môn**, thời gian làm bài, ngày tạo. Lọc theo môn (Mọi môn / Toán / Vật lí / Hóa học) và tìm theo tên, cả hai ở server (`subject=eq.`, phân trang).
+- **Môn của đề** (`exams.subject`, migration `0013`): `toan` (mặc định, mọi đề cũ thành đề Toán) | `vat_li` | `hoa_hoc`; database chặn giá trị khác (`exams_subject_valid`). Danh sách môn khai báo 1 chỗ: `EXAM_SUBJECTS` trong `public/js/question-types.js` (server nạp qua `GradingService`); thêm môn mới phải sửa cả ràng buộc bằng migration mới.
+  - Khung soạn đề có ô **Môn**. Nhập JSON: lấy `"subject"` (sai mã → lỗi); không có thì đoán theo tiêu đề ("Vật lí/Vật lý/Lý 10–12" → Vật lí, "Hóa học/Hoá học/Hóa 10–12" → Hóa học, "Toán" → Toán); không đoán được thì giữ môn đang chọn. Sửa đề đổi được môn. `npm run exam:import` cũng ghi môn (không có → Toán).
 - Cột thao tác chỉ có **nút ⋮**: bấm mở menu (nổi trên trang, bấm ra ngoài / Esc / cuộn là đóng; bấm được bằng chuột và cảm ứng) gồm **Mật khẩu & cài đặt**, **SEB · Safe Exam Browser**, **✎ Sửa**, **Ẩn đề / Hiện đề**, **Xoá** (chữ đỏ, cuối menu).
 - **Ẩn / hiện đề** (`exams.is_hidden`, mặc định `false` = hiện; migration `0012`): đề ẩn có nhãn "Đang ẩn" ở trang admin.
   - Học sinh **không thấy** đề ẩn trong danh sách (lọc ở server, phân trang / tổng số không tính đề ẩn) và **không bắt đầu lượt mới** được (`GET /api/exam` trả 409 `hidden`: "Đề thi này hiện không mở").
@@ -102,7 +104,7 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 
 | Route | Quyền | Việc |
 |---|---|---|
-| `GET /api/exams` | công khai | danh sách đề đang hiện (không có câu hỏi); `resume` → kèm `resuming` (đề ẩn đang làm dở) |
+| `GET /api/exams` | công khai | danh sách đề đang hiện (không có câu hỏi); `subject` → chỉ đề của môn đó (không gửi = mọi môn, môn sai → 400); `resume` → kèm `resuming` (đề ẩn đang làm dở, trả ở mọi tab) |
 | `GET /api/exam?id=&student=` | công khai | đề đã lọc đáp án; đã nộp → 409 |
 | `GET /api/history?student=` | công khai | lịch sử điểm của thí sinh |
 | `POST /api/submit` | công khai | server chấm và lưu bài |
@@ -123,7 +125,8 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt động trơn tru trên trình duyệt web và bên trong ứng dụng Android Kiosk Mode.
 
 ### 3.1. Cơ chế Tải chậm (Lazy Load)
-- Khi thí sinh đăng nhập: Nạp danh sách các đề thi hiện có (chỉ lấy mã, tiêu đề, thời lượng).
+- Khi thí sinh đăng nhập: Nạp danh sách các đề thi hiện có (chỉ lấy mã, tiêu đề, thời lượng, môn).
+- **Tab môn học** trên danh sách đề: **Toán | Vật lí | Hóa học** (mặc định Toán). Mỗi tab chỉ hiện đề của môn đó, lọc + phân trang ở server (`GET /api/exams?subject=...`, 3 đề / trang); đổi tab về trang 1, giữ ô tìm kiếm; tab đang chọn nhớ trong `sessionStorage` (`examSubject`), tải lại trang không mất. Đề ẩn mà thí sinh đang làm dở hiện ở mọi tab (kèm nhãn môn nếu khác tab) để không mất bài. Tab bấm được bằng chuột và chạm.
 - Khi thí sinh bấm "Vào làm bài": Mới tải chi tiết nội dung câu hỏi của đề thi đã chọn về bộ nhớ máy, tiết kiệm tối đa băng thông và đảm bảo tính bảo mật.
 
 ### 3.2. Quá trình làm bài thi
@@ -224,6 +227,7 @@ create table if not exists exams (
 );
 -- Cac cot them sau (migration): proctor_code, require_seb, seb_quit_password, require_password,
 -- lock_on_leave, allow_retake, is_hidden boolean not null default false (0012: an de voi hoc sinh)
+-- subject text not null default 'toan' check (subject in ('toan','vat_li','hoa_hoc')) (0013: mon / tab hoc sinh)
 ```
 
 ### 4.2. Bảng `exam_results` (Kết quả thi và Nhật ký thao tác)

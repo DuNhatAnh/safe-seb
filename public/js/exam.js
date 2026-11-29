@@ -52,6 +52,7 @@ window.addEventListener("DOMContentLoaded", () => {
     handleAnswer(e.target, true);
   });
 
+  renderSubjectTabs();
   loadAssignedExams();
 });
 
@@ -144,7 +145,33 @@ function goToQuestion(index) {
 // 1. Danh sach de + lich su lam bai: phan trang PHIA SERVER (3 muc / trang, moi nhat truoc),
 //    chi tai trang dang xem; tim de theo ten (gui len server sau khi ngung go 350ms)
 const PAGE_SIZE = 3;
-let examQuery = { q: "", page: 1 };
+// Tab mon hoc (Toan / Vat li / Hoa hoc): loc o server; tab dang chon nho trong phien (sessionStorage)
+const SUBJECT_KEY = "examSubject";
+let examQuery = { q: "", page: 1, subject: savedSubject() };
+
+function savedSubject() {
+  try {
+    const s = sessionStorage.getItem(SUBJECT_KEY);
+    return isSubject(s) ? s : DEFAULT_SUBJECT;
+  } catch (_) {
+    return DEFAULT_SUBJECT;
+  }
+}
+
+function renderSubjectTabs() {
+  document.getElementById("subjectTabs").innerHTML = EXAM_SUBJECTS.map(s => `
+    <button type="button" role="tab" class="subject-tab ${s.id === examQuery.subject ? "active" : ""}"
+      aria-selected="${s.id === examQuery.subject}" data-subject="${s.id}" onclick="selectSubject('${s.id}')">${escapeHtml(s.label)}</button>`).join("");
+}
+
+// Doi tab: ve trang 1, giu o tim kiem
+function selectSubject(id) {
+  if (!isSubject(id) || id === examQuery.subject) return;
+  examQuery = { q: examQuery.q, page: 1, subject: id };
+  try { sessionStorage.setItem(SUBJECT_KEY, id); } catch (_) { }
+  renderSubjectTabs();
+  loadExamPage(1);
+}
 let historyPage = 1;
 let historyExam = null;    // { id, title } de dang xem lich su (modal)
 let examSearchTimer = null;
@@ -169,7 +196,7 @@ async function reloadExamList() {
 function onExamSearch(value) {
   clearTimeout(examSearchTimer);
   examSearchTimer = setTimeout(() => {
-    examQuery = { q: value.trim(), page: 1 };
+    examQuery = { ...examQuery, q: value.trim(), page: 1 };
     loadExamPage(1);
   }, 350);
 }
@@ -180,7 +207,9 @@ async function loadExamPage(page) {
   const pager = document.getElementById("examPager");
   try {
     const resume = StorageHelper.draftExamIds(currentStudent).join(",");
-    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGE_SIZE, student: currentStudent, resume });
+    const subject = examQuery.subject;
+    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGE_SIZE, student: currentStudent, resume, subject });
+    if (subject !== examQuery.subject) return; // da doi tab trong luc tai: bo ket qua cu
     // Trang vuot qua cuoi (vd: vua xoa de) -> ve trang cuoi
     if (!data.items.length && data.total && page > 1) return loadExamPage(Math.ceil(data.total / data.size));
     // De giao vien da an nhung thi sinh dang lam do tren may: hien o dau trang 1 de con "Tiep tuc lam bai"
@@ -190,7 +219,7 @@ async function loadExamPage(page) {
     if (!data.items.length && !resuming.length) {
       container.innerHTML = `
         <div class="card" style="text-align: center; padding: 24px;">
-          <p>${examQuery.q ? `Không có đề nào khớp "${escapeHtml(examQuery.q)}".` : "Hiện tại chưa có đề thi nào trên hệ thống."}</p>
+          <p>${examQuery.q ? `Không có đề ${escapeHtml(subjectLabel(examQuery.subject))} nào khớp "${escapeHtml(examQuery.q)}".` : `Hiện chưa có đề ${escapeHtml(subjectLabel(examQuery.subject))} nào.`}</p>
         </div>`;
       return;
     }
@@ -237,6 +266,8 @@ function examCardHtml(exam, hidden = false) {
   }
   if (exam.require_password && !done) status += ` <span class="badge badge-blue">Cần mật khẩu</span>`;
   if (hidden) status += ` <span class="badge badge-muted">Đề đã đóng · chỉ làm tiếp bài đang dở</span>`;
+  // De dang lam do (resuming) hien o moi tab: ghi mon neu khac tab dang xem
+  if (exam.subject && exam.subject !== examQuery.subject) status += ` <span class="badge badge-blue">${escapeHtml(subjectLabel(exam.subject))}</span>`;
   examTitles[exam.id] = exam.title;
   return `
     <div class="card exam-card">

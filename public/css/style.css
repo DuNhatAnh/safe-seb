@@ -513,6 +513,12 @@ textarea.form-control {
 /* ===== Cau truc de theo Phan ===== */
 .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 14px; }
 .badge-amber { background: #fef3c7; color: #b45309; }
+.subject-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.subject-tab {
+  flex: 1; min-height: 44px; padding: 8px 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+  background: #fff; color: var(--primary); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.subject-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .chip-btn { cursor: pointer; font-weight: 600; }
 .chip-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .nowrap { white-space: nowrap; }

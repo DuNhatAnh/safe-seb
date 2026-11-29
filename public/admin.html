@@ -36,7 +36,7 @@
           </div>
           <div id="editExamNote" class="alert-box alert-info" style="display: none;"></div>
 
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="form-group">
               <label class="form-label" for="examTitle">Tiêu đề đề thi</label>
               <input type="text" id="examTitle" class="form-control" placeholder="Ví dụ: Kiểm tra giữa kì I - Toán 11">
@@ -44,6 +44,10 @@
             <div class="form-group">
               <label class="form-label" for="examDuration">Thời gian (phút)</label>
               <input type="number" id="examDuration" class="form-control" value="45" min="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="examSubject">Môn (tab của học sinh)</label>
+              <select id="examSubject" class="form-control"></select>
             </div>
           </div>
           <p class="field-hint" style="margin: -4px 0 14px;">Đề nhận mọi cấu trúc: JSON có bao nhiêu phần, phần nào dạng gì,
@@ -73,7 +77,10 @@
         <div class="card" style="margin-top: 24px;">
           <div class="preview-head">
             <h3>Các đề thi đã tạo</h3>
-            <input type="search" id="adminExamSearch" class="form-control" style="max-width: 280px;" placeholder="Tìm đề theo tên..." oninput="onAdminExamSearch(this.value)">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select id="adminExamSubject" class="form-control" style="width: auto;" onchange="onAdminExamSubject(this.value)" aria-label="Lọc theo môn"></select>
+              <input type="search" id="adminExamSearch" class="form-control" style="width: 240px;" placeholder="Tìm đề theo tên..." oninput="onAdminExamSearch(this.value)">
+            </div>
           </div>
           <div class="table-responsive">
             <table class="wrap-table">
@@ -81,6 +88,7 @@
                 <tr>
                   <th>ID</th>
                   <th>Tiêu đề</th>
+                  <th>Môn</th>
                   <th>Thời gian</th>
                   <th>Ngày tạo</th>
                   <th>Thao tác</th>
@@ -88,7 +96,7 @@
               </thead>
               <tbody id="examTableBody">
                 <tr>
-                  <td colspan="5" style="text-align: center;">Đang tải danh sách...</td>
+                  <td colspan="6" style="text-align: center;">Đang tải danh sách...</td>
                 </tr>
               </tbody>
             </table>

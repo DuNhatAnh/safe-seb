@@ -33,6 +33,8 @@ export interface ListExamsQuery {
   student?: unknown;
   // Ma cac de hoc sinh dang lam do tren may (ban nhap), vd "12,34": de AN trong so nay van tra ve (resuming)
   resume?: unknown;
+  // Mon (tab): "toan" | "vat_li" | "hoa_hoc". Khong gui = moi mon (app / trang cu)
+  subject?: unknown;
 }
 
 // Toi da bao nhieu de dang lam do duoc hoi kem (chong gui danh sach qua dai)
@@ -63,11 +65,14 @@ export class ExamService {
 
   // 1 trang danh sach de (mac dinh 3 de / trang, moi nhat truoc), tim theo ten; co student -> kem lan nop gan nhat
   // De an khong co trong danh sach (phan trang chi tinh de dang hien). Rieng de an ma hoc sinh dang lam do
-  // tren may (resume) tra kem o "resuming" de con nut "Tiep tuc lam bai".
-  async listExams({ q, page, size, student, resume }: ListExamsQuery = {}): Promise<Page<ExamListItem> & { resuming: ExamListItem[] }> {
+  // tren may (resume) tra kem o "resuming" de con nut "Tiep tuc lam bai" (moi tab deu tra, de khong mat bai dang lam).
+  // subject: chi de cua mon do (loc + phan trang o server); mon khong hop le -> 400.
+  async listExams({ q, page, size, student, resume, subject }: ListExamsQuery = {}): Promise<Page<ExamListItem> & { resuming: ExamListItem[] }> {
     const req = parsePage(page, size);
+    const subjectId = cleanString(subject, 20) || undefined;
+    if (subjectId && !this.grading.isSubject(subjectId)) throw new ValidationError("Môn học không hợp lệ.");
     const [{ items, total }, resuming] = await Promise.all([
-      this.exams.page({ q: cleanString(q, 100), offset: req.offset, limit: req.size }),
+      this.exams.page({ q: cleanString(q, 100), subject: subjectId, offset: req.offset, limit: req.size }),
       this.exams.hiddenAmong(ExamService.resumeIds(resume))
     ]);
     const name = cleanString(student);

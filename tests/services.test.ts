@@ -645,6 +645,46 @@ test("danh sách đề: 3 đề / trang, mới nhất trước, tìm theo tên, 
   assert.equal((await examService.listExams({ size: 999 })).size, 50); // gioi han kich thuoc trang
 });
 
+test("danh sách đề theo môn (tab): lọc + phân trang ở server; không gửi môn = mọi môn; môn sai → 400; đề ẩn đang làm dở hiện ở mọi tab", async () => {
+  const rows = [
+    ["Toán 10", "toan"], ["Lý 10", "vat_li"], ["Hóa 10", "hoa_hoc"], ["Toán 11", "toan"],
+    ["Lý 11", "vat_li"], ["Lý 12", "vat_li"], ["Lý 12 ẩn", "vat_li", true], ["Lý 9", "vat_li"]
+  ].map(([title, subject, hidden], i) => ({ id: 20001 + i, title, subject, is_hidden: !!hidden, questions: [] }));
+  const db = new MemoryDatabase({ exams: rows });
+  const results = new ResultRepository(db);
+  const examService = new ExamService({ exams: new ExamRepository(db), attempts: new AttemptService({ results, events: new EventRepository(db) }), grading, results });
+
+  const ly1 = await examService.listExams({ subject: "vat_li" });
+  assert.deepEqual([ly1.total, ly1.items.map(e => e.title)], [4, ["Lý 9", "Lý 12", "Lý 11"]]); // de an khong tinh
+  assert.ok(ly1.items.every(e => e.subject === "vat_li"));
+  const ly2 = await examService.listExams({ subject: "vat_li", page: 2 });
+  assert.deepEqual(ly2.items.map(e => e.title), ["Lý 10"]);
+  assert.deepEqual((await examService.listExams({ subject: "toan", q: "11" })).items.map(e => e.title), ["Toán 11"]);
+  assert.equal((await examService.listExams({ subject: "hoa_hoc" })).total, 1);
+  assert.equal((await examService.listExams({})).total, 7); // khong gui mon = moi mon (app / trang cu)
+  await assert.rejects(examService.listExams({ subject: "sinh_hoc" }), (e: AppError) => e.status === 400);
+  // De Ly da an ma hoc sinh dang lam do: van tra ve o tab Toan (khong mat bai)
+  const toan = await examService.listExams({ subject: "toan", resume: "20007" });
+  assert.deepEqual(toan.resuming.map(e => [e.title, e.subject]), [["Lý 12 ẩn", "vat_li"]]);
+});
+
+test("nhập JSON: môn lấy từ \"subject\", không có thì đoán theo tiêu đề; môn sai báo lỗi", () => {
+  const one = [{ question: "?", options: [{ text: "a", is_correct: true }, { text: "b", is_correct: false }] }];
+  const subjectOf = (data: Record<string, unknown>) => grading.normalize({ ...data, parts: [{ type: "single", questions: one }] });
+  assert.equal(subjectOf({ title: "Đề Toán", subject: "hoa_hoc" }).subject, "hoa_hoc");
+  assert.equal(subjectOf({ title: "Kiểm tra giữa kì I - Vật lí 11" }).subject, "vat_li");
+  assert.equal(subjectOf({ title: "Đề thi thử Vật Lý 12" }).subject, "vat_li");
+  assert.equal(subjectOf({ title: "Kiểm tra 15 phút Hoá học 10" }).subject, "hoa_hoc");
+  assert.equal(subjectOf({ title: "Đề HÓA HỌC giữa kì" }).subject, "hoa_hoc");
+  assert.equal(subjectOf({ title: "Kiểm tra giữa kì I - Toán 11" }).subject, "toan");
+  assert.equal(subjectOf({ title: "Đề kiểm tra 15 phút" }).subject, null);
+  assert.equal(subjectOf({ title: "Đề thi lại" }).subject, null); // "lại" khong phai mon Ly
+  const bad = subjectOf({ title: "Đề", subject: "sinh_hoc" });
+  assert.match(bad.errors.join(" "), /"subject" phải là/);
+  assert.equal(grading.isSubject("vat_li"), true);
+  assert.equal(grading.isSubject("Toán"), false);
+});
+
 test("lịch sử làm bài: 3 bài / trang, mới nhất trước, chỉ của thí sinh đó", async () => {
   const { submissions, db } = setup();
   for (let i = 0; i < 5; i++) await db.insert("exam_results", { exam_id: 1, student_name: "an", score: i, answers: [], submitted_at: null });

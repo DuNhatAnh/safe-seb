@@ -50,7 +50,7 @@ export class StudentController {
         this.appDownloadService ? await this.appDownloadService.latestUrl() : "https://github.com/DuNhatAnh/safe-seb/releases/download/apk-latest/safe-exam.apk"
       ))
       .get("exams", ({ query }) => this.examService.listExams({
-        q: query.get("q"), page: query.get("page"), size: query.get("size"), student: query.get("student"), resume: query.get("resume")
+        q: query.get("q"), page: query.get("page"), size: query.get("size"), student: query.get("student"), resume: query.get("resume"), subject: query.get("subject")
       }))
       // Mat khau vao de / ve vao de gui qua header (khong de trong URL de khong luu vao log)
       .get("exam", ({ req, query, client, ip }) => this.examService.getExamForStudent(query.get("id"), cleanString(query.get("student")), client, {
