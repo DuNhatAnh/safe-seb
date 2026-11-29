@@ -229,7 +229,7 @@ const pgValue = v => encodeURIComponent(v);
 const StudentApi = {
   // Phan trang phia server: { items, total, page, size }
   // resume: ma cac de dang lam do tren may ("12,34") -> server tra kem de da bi an trong so do (resuming)
-  listExams: ({ q = "", page = 1, size = 3, student = "", resume = "" } = {}) => apiRequest("exams", { query: { q, page, size, student, resume } }),
+  listExams: ({ q = "", page = 1, size = 3, student = "", resume = "", subject = "" } = {}) => apiRequest("exams", { query: { q, page, size, student, resume, subject } }),
   // entry: { password } (vua nhap) hoac { token } (ve vao de lan truoc) - gui qua header, khong de trong URL
   getExam: (id, student, entry = {}) => apiRequest("exam", {
     query: { id, student },
@@ -265,11 +265,13 @@ const ExamService = {
     return data && data.length > 0 ? data[0] : null;
   },
 
-  async createExam(title, durationMinutes, questions, assignedTo = "all") {
+  // subject: mon cua de (tab o trang hoc sinh), xem EXAM_SUBJECTS
+  async createExam(title, durationMinutes, questions, subject = "toan") {
     const payload = {
       title,
       duration_minutes: parseInt(durationMinutes, 10),
-      assigned_to: assignedTo || "all",
+      assigned_to: "all",
+      subject,
       questions
     };
     return await supabaseRequest("exams", "POST", payload);

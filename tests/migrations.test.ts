@@ -44,7 +44,7 @@ test("database trống: áp đủ migration, chạy lại không áp trùng", as
 
   const first = await runner.migrate();
   assert.equal(first.length, MIGRATIONS.length);
-  assert.deepEqual(await columns(sql, "exams"), ["allow_retake", "assigned_to", "created_at", "duration_minutes", "entry_password", "id", "is_hidden", "lock_on_leave", "proctor_code", "questions", "require_password", "require_seb", "seb_quit_password", "title"]);
+  assert.deepEqual(await columns(sql, "exams"), ["allow_retake", "assigned_to", "created_at", "duration_minutes", "entry_password", "id", "is_hidden", "lock_on_leave", "proctor_code", "questions", "require_password", "require_seb", "seb_quit_password", "subject", "title"]);
   assert.ok((await columns(sql, "exam_results")).includes("action_logs"));
   assert.ok((await columns(sql, "exam_events")).includes("type"));
   assert.deepEqual(await columns(sql, "app_settings"), ["key", "value"]);
@@ -53,6 +53,19 @@ test("database trống: áp đủ migration, chạy lại không áp trùng", as
   const status = await runner.status();
   assert.equal(status.applied.length, MIGRATIONS.length);
   assert.equal(status.pending.length, 0);
+  await sql.close();
+});
+
+test("môn của đề: mặc định 'toan' (đề cũ thành đề Toán), chỉ nhận toan / vat_li / hoa_hoc", async () => {
+  const { sql } = await supabaseLike();
+  // De tao truoc migration 0013 (chua co cot subject) -> sau khi nang cap la de Toan
+  await new MigrationRunner(sql, MIGRATIONS.filter(m => Number(m.version) < 13)).migrate();
+  await sql.exec("insert into exams (title) values ('Đề cũ')");
+  await new MigrationRunner(sql, MIGRATIONS).migrate();
+  await sql.exec("insert into exams (title, subject) values ('Đề Lý', 'vat_li'), ('Đề Hóa', 'hoa_hoc')");
+  const rows = await sql.query<{ title: string; subject: string }>("select title, subject from exams");
+  assert.deepEqual(Object.fromEntries(rows.map(r => [r.title, r.subject])), { "Đề cũ": "toan", "Đề Lý": "vat_li", "Đề Hóa": "hoa_hoc" });
+  await assert.rejects(sql.exec("insert into exams (title, subject) values ('Sai', 'sinh_hoc')"));
   await sql.close();
 });
 

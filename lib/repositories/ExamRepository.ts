@@ -1,14 +1,14 @@
 // Truy van bang exams (qua interface Database, khong biet Supabase)
-import type { Database } from "../infra/database/Database.ts";
+import type { Database, Filter } from "../infra/database/Database.ts";
 import type { ExamRow, ExamSummary } from "../types.ts";
 
 // Cot gui cho danh sach de: KHONG co questions (chua dap an) va proctor_code
-const SUMMARY_COLUMNS = ["id", "title", "duration_minutes", "assigned_to", "require_seb", "require_password", "created_at"] as const;
+const SUMMARY_COLUMNS = ["id", "title", "duration_minutes", "assigned_to", "require_seb", "require_password", "subject", "created_at"] as const;
 
 export interface ExamStore {
   // 1 trang danh sach de, moi tao truoc; q: tim theo ten de
-  // 1 trang de DANG HIEN voi hoc sinh (bo de an)
-  page(options: { q?: string; offset: number; limit: number }): Promise<{ items: ExamSummary[]; total: number }>;
+  // 1 trang de DANG HIEN voi hoc sinh (bo de an); subject: chi de cua mon do (khong co = moi mon)
+  page(options: { q?: string; subject?: string; offset: number; limit: number }): Promise<{ items: ExamSummary[]; total: number }>;
   // De AN trong so cac ma de cho truoc (hoc sinh dang lam do tren may) - khong phan trang, toi da vai de
   hiddenAmong(ids: number[]): Promise<ExamSummary[]>;
   findById(id: number | string): Promise<ExamRow | null>;
@@ -25,9 +25,9 @@ export class ExamRepository implements ExamStore {
     this.db = db;
   }
 
-  async page({ q, offset, limit }: { q?: string; offset: number; limit: number }): Promise<{ items: ExamSummary[]; total: number }> {
+  async page({ q, subject, offset, limit }: { q?: string; subject?: string; offset: number; limit: number }): Promise<{ items: ExamSummary[]; total: number }> {
     const search = q ? { column: "title", term: q } : undefined;
-    const filter = { is_hidden: false };
+    const filter: Filter = subject ? { is_hidden: false, subject } : { is_hidden: false };
     const [items, total] = await Promise.all([
       this.db.select<ExamSummary>("exams", { columns: SUMMARY_COLUMNS, filter, search, orderBy: { column: "created_at", ascending: false }, offset, limit }),
       this.db.count("exams", { filter, search })

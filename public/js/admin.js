@@ -11,7 +11,7 @@ let detailIndex = null;    // ket qua dang xem
 let detailExam = null;      // de thi cua ket qua dang xem (de hien noi dung cau tu luan)
 let allEvents = [];         // su co phong thi cua trang dang xem
 const ADMIN_EXAM_PAGE = 10, RESULT_PAGE = 20, EVENT_PAGE = 10;
-let adminExamState = { q: "", page: 1 };
+let adminExamState = { q: "", page: 1, subject: "" }; // subject "" = moi mon
 let resultPage = 1, eventPage = 1;
 let adminSearchTimer = null, resultFilterTimer = null;
 
@@ -24,6 +24,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     return;
   }
   await loadKinds();
+  renderSubjectSelects();
   loadExistingExams();
   loadResults();
 
@@ -202,6 +203,18 @@ async function deleteKind(id) {
   renderKindsPage();
 }
 
+// =================================================== MON HOC
+function renderSubjectSelects() {
+  document.getElementById("examSubject").innerHTML = EXAM_SUBJECTS.map(s => `<option value="${s.id}">${escapeHtml(s.label)}</option>`).join("");
+  document.getElementById("adminExamSubject").innerHTML = '<option value="">Mọi môn</option>'
+    + EXAM_SUBJECTS.map(s => `<option value="${s.id}">${escapeHtml(s.label)}</option>`).join("");
+}
+
+function onAdminExamSubject(value) {
+  adminExamState = { ...adminExamState, subject: isSubject(value) ? value : "", page: 1 };
+  loadExistingExams(1);
+}
+
 function showToast(msg) {
   const el = document.createElement("div");
   el.className = "toast";
@@ -287,13 +300,15 @@ function submitJsonModal() {
   const appendMode = document.querySelector('input[name="jsonImportMode"]:checked')?.value === "append" && parsedQuestions.length;
   if (result.title) document.getElementById("examTitle").value = result.title;
   if (result.duration_minutes >= 1) document.getElementById("examDuration").value = result.duration_minutes;
+  // Mon: "subject" trong JSON, khong co thi doan theo tieu de; khong doan duoc thi giu mon dang chon
+  if (result.subject && !appendMode) document.getElementById("examSubject").value = result.subject;
   if (appendMode) {
     const offset = partCountOf(parsedQuestions);
     parsedQuestions = normalizeExam(parsedQuestions.concat(result.questions.map(q => ({ ...q, part: q.part + offset }))), customKinds).questions;
   } else {
     parsedQuestions = result.questions;
   }
-  showUploadStatus(`Đã nhập ${result.questions.length} câu hỏi, ${partCountOf(result.questions)} phần.`);
+  showUploadStatus(`Đã nhập ${result.questions.length} câu hỏi, ${partCountOf(result.questions)} phần. Môn: ${subjectLabel(document.getElementById("examSubject").value)}.`);
 
   closeModal("jsonModal");
   renderPreview();
@@ -426,6 +441,7 @@ function resetImport() {
   editingExamId = null;
   document.getElementById("examTitle").value = "";
   document.getElementById("examDuration").value = "45";
+  document.getElementById("examSubject").value = DEFAULT_SUBJECT;
   showUploadStatus("");
   updateEditModeUi();
   renderPreview();
@@ -448,6 +464,7 @@ async function editExam(examId) {
   const questions = Array.isArray(exam.questions) ? exam.questions : [];
   document.getElementById("examTitle").value = exam.title || "";
   document.getElementById("examDuration").value = exam.duration_minutes || 45;
+  document.getElementById("examSubject").value = isSubject(exam.subject) ? exam.subject : DEFAULT_SUBJECT;
   parsedQuestions = normalizeExam(clone(questions), customKinds).questions;
   editingExamId = exam.id;
   showUploadStatus("");
@@ -559,6 +576,7 @@ function renderPreview() {
 async function saveExam() {
   const title = document.getElementById("examTitle").value.trim();
   const duration = parseInt(document.getElementById("examDuration").value, 10);
+  const subject = document.getElementById("examSubject").value;
 
   if (!title) { alert("Vui lòng nhập tiêu đề đề thi!"); return document.getElementById("examTitle").focus(); }
   if (!(duration >= 1)) { alert("Thời gian làm bài phải từ 1 phút trở lên!"); return document.getElementById("examDuration").focus(); }
@@ -569,10 +587,10 @@ async function saveExam() {
   btn.textContent = "Đang lưu đề thi...";
   try {
     if (editingExamId !== null) {
-      await ExamService.updateExam(editingExamId, { title, duration_minutes: duration, questions: parsedQuestions });
+      await ExamService.updateExam(editingExamId, { title, duration_minutes: duration, subject, questions: parsedQuestions });
       alert(`Đã lưu thay đổi đề thi #${editingExamId}.`);
     } else {
-      await ExamService.createExam(title, duration, parsedQuestions);
+      await ExamService.createExam(title, duration, parsedQuestions, subject);
       alert("Đã xuất bản đề thi! Tất cả thí sinh có thể vào làm.");
     }
     resetImport();
@@ -584,7 +602,7 @@ async function saveExam() {
 
 function onAdminExamSearch(value) {
   clearTimeout(adminSearchTimer);
-  adminSearchTimer = setTimeout(() => { adminExamState = { q: value.trim(), page: 1 }; loadExistingExams(1); }, 350);
+  adminSearchTimer = setTimeout(() => { adminExamState = { ...adminExamState, q: value.trim(), page: 1 }; loadExistingExams(1); }, 350);
 }
 
 // Danh sach de da tao: phan trang phia server (moi tao truoc), tim theo ten
@@ -594,8 +612,9 @@ async function loadExistingExams(page = adminExamState.page) {
   const pager = document.getElementById("adminExamPager");
   try {
     const search = adminExamState.q ? `&title=ilike.${pgValue(`*${adminExamState.q.replace(/[*%,()"]/g, " ")}*`)}` : "";
+    const subjectFilter = isSubject(adminExamState.subject) ? `&subject=eq.${adminExamState.subject}` : "";
     const { rows: exams, total } = await supabasePage(
-      `exams?select=id,title,duration_minutes,assigned_to,require_seb,require_password,lock_on_leave,allow_retake,is_hidden,created_at&order=created_at.desc${search}&limit=${ADMIN_EXAM_PAGE}&offset=${(page - 1) * ADMIN_EXAM_PAGE}`);
+      `exams?select=id,title,duration_minutes,assigned_to,require_seb,require_password,lock_on_leave,allow_retake,is_hidden,subject,created_at&order=created_at.desc${search}${subjectFilter}&limit=${ADMIN_EXAM_PAGE}&offset=${(page - 1) * ADMIN_EXAM_PAGE}`);
     if (!exams.length && total && page > 1) return loadExistingExams(Math.ceil(total / ADMIN_EXAM_PAGE));
     pager.innerHTML = pagerHtml({ page, size: ADMIN_EXAM_PAGE, total }, "loadExistingExams");
     tbody.innerHTML = exams && exams.length
@@ -603,15 +622,16 @@ async function loadExistingExams(page = adminExamState.page) {
         <tr class="${ex.id === editingExamId ? "editing-exam" : ""}">
           <td>#${ex.id}</td>
           <td><strong>${escapeHtml(ex.title)}</strong>${ex.id === editingExamId ? ' <span class="badge badge-blue">Đang sửa</span>' : ""}${ex.require_seb ? ' <span class="badge badge-amber">Bắt buộc SEB</span>' : ""}${ex.require_password ? ' <span class="badge badge-blue">Có mật khẩu</span>' : ""}${ex.lock_on_leave ? ' <span class="badge badge-red">Khoá khi rời trang</span>' : ""}${ex.allow_retake ? ' <span class="badge badge-green">Làm lại tối đa 3 lần</span>' : ""}${ex.is_hidden ? ' <span class="badge badge-muted">Đang ẩn</span>' : ""}</td>
+          <td class="nowrap">${escapeHtml(subjectLabel(ex.subject))}</td>
           <td>${ex.duration_minutes} phút</td>
           <td>${ex.created_at ? new Date(ex.created_at).toLocaleDateString("vi-VN") : "--"}</td>
           <td class="nowrap">
             <button class="btn btn-outline btn-sm btn-icon btn-kebab" title="Thao tác" aria-label="Thao tác đề #${ex.id}" aria-haspopup="menu" aria-expanded="false" onclick="openExamMenu(event, ${ex.id}, ${!!ex.is_hidden})">⋮</button>
           </td>
         </tr>`).join("")
-      : `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">${adminExamState.q ? "Không có đề nào khớp." : "Chưa có đề thi nào."}</td></tr>`;
+      : `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">${adminExamState.q || adminExamState.subject ? "Không có đề nào khớp." : "Chưa có đề thi nào."}</td></tr>`;
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--danger);">Lỗi tải danh sách đề thi.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--danger);">Lỗi tải danh sách đề thi.</td></tr>';
   }
 }
 

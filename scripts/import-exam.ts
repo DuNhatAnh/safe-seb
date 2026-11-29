@@ -51,6 +51,7 @@ exam.questions.forEach((q: Question, i) => {
 const check = grading.grade(exam.questions, right);
 
 console.log(`Đề:        ${exam.title}`);
+console.log(`Môn:       ${exam.subject || "toan (mặc định, JSON không ghi subject và tiêu đề không có tên môn)"}`);
 console.log(`Thời gian: ${exam.duration_minutes} phút · ${exam.questions.length} câu · tổng ${check.total} điểm`);
 const partCount = new Set(exam.questions.map(q => q.part)).size;
 console.log(`Cấu trúc:  ${partCount} phần (${data.parts.map(p => p.type ?? "single").join(" · ")})`);
@@ -67,6 +68,7 @@ async function save(): Promise<void> {
 const created = await db.insert<ExamRow>("exams", {
   title: exam.title,
   duration_minutes: exam.duration_minutes || 45,
+  subject: exam.subject || "toan",
   questions: exam.questions,
   proctor_code: generateProctorCode()
 });

@@ -60,6 +60,8 @@ export interface ExamRow {
   allow_retake?: boolean;
   // An voi hoc sinh (mac dinh hien): khong co trong danh sach, khong bat dau luot moi; ai dang lam do van lam tiep / nop duoc
   is_hidden?: boolean;
+  // Mon cua de (tab o trang hoc sinh): "toan" (mac dinh) | "vat_li" | "hoa_hoc" - danh sach o question-types.js EXAM_SUBJECTS
+  subject?: string;
   created_at?: string;
 }
 

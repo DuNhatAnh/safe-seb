@@ -411,6 +411,34 @@ const BUILTIN_KINDS = [
 const KIND_ALIASES = { essay: "fill", short: "fill" };
 const KIND_ID_PATTERN = /^[a-z0-9_-]{2,40}$/;
 
+// =====================================================================
+// MON HOC CUA DE (exams.subject): hoc sinh xem de theo tab. Nguon duy nhat cho trinh duyet + server
+// (server nap file nay qua GradingService). Them mon moi: them o day + sua rang buoc trong migration.
+// =====================================================================
+const EXAM_SUBJECTS = [
+  { id: "toan", label: "Toán" },
+  { id: "vat_li", label: "Vật lí" },
+  { id: "hoa_hoc", label: "Hóa học" }
+];
+const DEFAULT_SUBJECT = "toan";
+
+function isSubject(id) {
+  return EXAM_SUBJECTS.some(s => s.id === id);
+}
+
+function subjectLabel(id) {
+  return (EXAM_SUBJECTS.find(s => s.id === id) || EXAM_SUBJECTS[0]).label;
+}
+
+// Doan mon tu tieu de de (khi JSON khong ghi "subject"). Khong doan duoc -> null
+function detectSubject(title) {
+  const t = String(title ?? "").toLowerCase().normalize("NFC");
+  if (/vật l[ýí]|\bl[ýí] ?1[012]\b/.test(t)) return "vat_li";
+  if (/h(?:óa|oá|oa) h[ọo]c|\bh(?:óa|oá|oa) ?1[012]\b/.test(t)) return "hoa_hoc";
+  if (/\btoán\b/.test(t)) return "toan";
+  return null;
+}
+
 const fmtNum = n => String(Math.round(n * 100) / 100).replace(".", ",");
 
 // Dang goc cua 1 cau luu trong de (de cu: khong co type -> single; "short" / "essay" / "short_number" -> fill)
@@ -559,15 +587,21 @@ function normalizeOne(raw, kinds = []) {
 // Diem moi cau: "points" cua cau > "points" cua phan > diem mac dinh cua dang
 //   (cau co "part" ma khong co "points" = de cu, giu nguyen: tinh 1 diem).
 // Phan duoc danh so lai lien tuc tu 0 (phan rong bi bo).
-// Tra ve { title, duration_minutes, questions (phang, da gan part + points), errors, qErrors }
+// Mon ("subject"): ghi trong JSON thi phai la ma mon hop le; khong ghi thi doan theo tieu de (khong doan duoc -> null).
+// Tra ve { title, duration_minutes, subject, questions (phang, da gan part + points), errors, qErrors }
 function normalizeExam(data, kinds = []) {
-  let title = "", duration_minutes = null;
+  let title = "", duration_minutes = null, subject = null;
   const errors = [], qErrors = {};
   const raws = []; // [{ raw, part, partPoints, keepPoints }]
 
   if (data && typeof data === "object" && !Array.isArray(data)) {
     title = str(data.title);
     if (data.duration_minutes !== undefined) duration_minutes = parseInt(data.duration_minutes, 10);
+    const rawSubject = str(data.subject);
+    if (rawSubject && !isSubject(rawSubject)) {
+      errors.push(`"subject" phải là ${EXAM_SUBJECTS.map(s => `"${s.id}" (${s.label})`).join(", ")}.`);
+    }
+    subject = isSubject(rawSubject) ? rawSubject : detectSubject(title);
   }
 
   if (Array.isArray(data?.parts)) {
@@ -581,7 +615,7 @@ function normalizeExam(data, kinds = []) {
   } else {
     const list = Array.isArray(data) ? data : data?.questions;
     if (!Array.isArray(list)) {
-      return { title, duration_minutes, questions: [], errors: ['Cần trường "parts" (hoặc mảng câu hỏi).'], qErrors };
+      return { title, duration_minutes, subject, questions: [], errors: ['Cần trường "parts" (hoặc mảng câu hỏi).'], qErrors };
     }
     let maxPart = -1, lastAutoType = null;
     list.forEach(q => { if (Number.isInteger(q?.part)) maxPart = Math.max(maxPart, q.part); });
@@ -616,7 +650,7 @@ function normalizeExam(data, kinds = []) {
   });
   if (!flat.length) errors.push("Đề thi cần ít nhất 1 câu hỏi.");
 
-  return { title, duration_minutes, questions: flat, errors, qErrors };
+  return { title, duration_minutes, subject, questions: flat, errors, qErrors };
 }
 
 // Cham ca de. Cau giao vien cham -> points null, pending.
@@ -663,6 +697,7 @@ function buildRulesText(kinds = []) {
   const allKinds = BUILTIN_KINDS.concat(kinds || []);
   const sample = {
     title: "Kiểm tra giữa học kì I - Toán 11",
+    subject: "toan",
     duration_minutes: 90,
     parts: [
       { type: "single", points: 0.25, questions: [{ ...QUESTION_TYPES.single.example, type: undefined, image: "iVBORw0KGgoAAAANSUhEUgAA...(mã base64 của hình)" }] },
@@ -685,7 +720,8 @@ function buildRulesText(kinds = []) {
     '   Câu trả lời ngắn kiểu phiếu THPT (đáp án là số, tối đa 4 ký tự): dùng "short_number".',
     "",
     "3. KHUNG JSON",
-    '   { "title": "...", "duration_minutes": 90, "parts": [ { "type": "...", "points": 0.25, "questions": [ ... ] }, ... ] }',
+    '   { "title": "...", "subject": "toan", "duration_minutes": 90, "parts": [ { "type": "...", "points": 0.25, "questions": [ ... ] }, ... ] }',
+    `   "subject" (môn, học sinh xem đề theo tab): ${EXAM_SUBJECTS.map(s => `"${s.id}" = ${s.label}`).join(", ")}. Không ghi thì đoán theo tiêu đề.`,
     '   Mỗi câu bắt buộc có "question". "points" của phần là tuỳ chọn.',
     '   Tuỳ chọn cho mọi câu: "points" (điểm riêng của câu), "image" (hình vẽ của câu).',
     '   Xuống dòng trong nội dung: \\n. Dòng bắt đầu bằng "- " là gạch đầu dòng.',
