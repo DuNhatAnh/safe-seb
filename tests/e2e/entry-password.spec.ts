@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { PROCTOR_PASSWORD } from "./support/env.ts";
 import { FULL_EXAM, FULL_EXAM_CODE, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam, examMenu } from "./support/helpers.ts";
 
 test.beforeEach(async () => {
   await resetDb();
@@ -13,7 +13,7 @@ test("admin: mật khẩu vào đề mặc định tắt; bật / tắt được
   const [exam] = await seed("exams", [{ ...FULL_EXAM }]);
   await loginAdmin(page);
   const row = page.locator("#examTableBody tr", { hasText: FULL_EXAM.title });
-  await row.getByRole("button", { name: `Mật khẩu đề #${exam.id}` }).click();
+  await examMenu(page, exam.id, "Mật khẩu & cài đặt");
   await expect(page.locator("#proctorCodeValue")).toHaveText(FULL_EXAM_CODE);
   await expect(page.locator("#commonPasswordValue")).toHaveText(PROCTOR_PASSWORD);
 

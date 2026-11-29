@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { PROCTOR_PASSWORD } from "./support/env.ts";
 import { IMPORT_JSON, IMPORT_JSON_NEW_STRUCTURE } from "./support/fixtures.ts";
-import { acceptDialogs, dbState, importJson, loginAdmin, resetDb, seed } from "./support/helpers.ts";
+import { acceptDialogs, dbState, importJson, loginAdmin, resetDb, seed, examMenu } from "./support/helpers.ts";
 
 test.beforeEach(async () => {
   await resetDb();
@@ -95,7 +95,7 @@ test("icon chìa khoá: xem mật khẩu riêng của đề + mật khẩu chung
   await loginAdmin(page);
 
   const row = page.locator("#examTableBody tr", { hasText: "Đề có mã" });
-  await row.getByRole("button", { name: `Mật khẩu đề #${exam.id}` }).click();
+  await examMenu(page, exam.id, "Mật khẩu & cài đặt");
   const code = page.locator("#proctorCodeValue");
   await expect(code).toHaveText("111222");
   await expect(page.locator("#commonPasswordValue")).toHaveText(PROCTOR_PASSWORD);

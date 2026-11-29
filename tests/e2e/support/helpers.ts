@@ -47,6 +47,15 @@ export function acceptDialogs(page: Page): string[] {
   return messages;
 }
 
+// ------------------------------------------------------------ Admin: menu thao tac cua de (nut ⋮)
+export async function examMenu(page: Page, examId: unknown, item: string | RegExp): Promise<void> {
+  await page.getByRole("button", { name: `Thao tác đề #${examId}` }).click();
+  const menu = page.locator("#examActionMenu");
+  await expect(menu).toBeVisible();
+  await menu.getByRole("menuitem", { name: item }).click();
+  await expect(menu).toBeHidden();
+}
+
 // ------------------------------------------------------------ Nop bai
 // Bam "Nop bai thi" -> modal trong trang "Ban co chac chan da hoan thanh bai thi chua?" -> bam "Nop bai"
 export async function submitExam(page: Page): Promise<void> {

@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { APP_URL, PROCTOR_PASSWORD } from "./support/env.ts";
 import { FULL_EXAM, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam, examMenu } from "./support/helpers.ts";
 
 // SEB that chay toan man hinh: cua so = man hinh
 const SEB_SCREEN = { viewport: { width: 1280, height: 720 }, screen: { width: 1280, height: 720 } };
@@ -23,7 +23,7 @@ test("admin: bật bắt buộc SEB, lấy link seb:// và file .seb", async ({ 
   await loginAdmin(page);
 
   const row = page.locator("#examTableBody tr", { hasText: "Đề thường" });
-  await row.getByRole("button", { name: "SEB" }).click();
+  await examMenu(page, exam.id, /^SEB/);
   const modal = page.locator("#sebModal");
   await expect(modal.locator("#sebLink")).toHaveValue(`seb://localhost:3100/api/seb-config?exam_id=${exam.id}`);
   await expect(modal.locator("#sebQuitPassword")).toHaveText(/^\S{16,}$/);
