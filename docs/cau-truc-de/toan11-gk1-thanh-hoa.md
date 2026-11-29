@@ -47,13 +47,14 @@ Theo Chương trình GDPT 2018 & Công văn 7991, đề đánh giá theo **3 m�
 
 ## 4. Khung JSON nhập vào `safe-seb`
 
-File template JSON đi kèm: [toan11-gk1-thanh-hoa.json](toan11-gk1-thanh-hoa.json).
+File template JSON đi kèm: [toan11-gk1-thanh-hoa.json](toan11-gk1-thanh-hoa.json). Quy chuẩn chi tiết mọi dạng câu xem tại [quy-tac-tao-de-json.md](../quy-tac/quy-tac-tao-de-json.md).
 
 Khi soạn đề để nhập bằng trang Admin (**Nhập JSON**) hoặc CLI (`npm run exam:import -- docs/de-mau/<ten-de>.json`), file đề phải tuân thủ đúng cấu trúc:
 
 ```json
 {
   "title": "Tên đề thi",
+  "subject": "toan",
   "duration_minutes": 90,
   "parts": [
     { "type": "single", "questions": [ /* 12 câu, mỗi câu points: 0.25 */ ] },
@@ -65,7 +66,9 @@ Khi soạn đề để nhập bằng trang Admin (**Nhập JSON**) hoặc CLI (`
 ```
 
 ### Lưu ý kỹ thuật khi soạn đề JSON
-1. **Escape LaTeX trong JSON:** mọi dấu `\` trong LaTeX phải viết thành `\\` (ví dụ `\\frac{1}{2}`, `\\tan x`, `\\begin{cases}`).
-2. **Phần III (`short_number`):** `answer` tối đa **4 ký tự** (ví dụ `"0,5"`, `"-1,5"`, `"2025"`, `"1/2"`). Không dùng đơn vị hay ký hiệu thừa.
-3. **Phần IV (`essay_manual`):** nếu câu có nhiều ý `a)`, `b)` thì viết chung trong `"question"`, dùng `\n` để xuống dòng; kèm `"solution"` để giáo viên đối chiếu khi chấm tay.
-4. **Kiểm tra trước khi dùng:** chạy `npm run exam:import -- docs/de-mau/<ten-de>.json --dry-run` (nếu đã cấu hình Supabase) hoặc qua hàm `GradingService.normalize()`.
+1. **Ghi rõ `"subject": "toan"`** để đề hiển thị đúng ở tab **Toán** của học sinh (từ `v1.10`).
+2. **Escape LaTeX trong JSON:** mọi dấu `\` trong LaTeX phải viết thành `\\` (ví dụ `\\frac{1}{2}`, `\\tan x`, `\\begin{cases}`).
+3. **Phần III (`short_number`):** `answer` tối đa **4 ký tự** (ví dụ `"0,5"`, `"-1,5"`, `"2025"`, `"1/2"`). Không dùng đơn vị hay ký hiệu thừa.
+4. **Phần IV (`essay_manual`):** nếu câu có nhiều ý `a)`, `b)` thì viết chung trong `"question"`, dùng `\n` để xuống dòng; kèm `"solution"` để giáo viên đối chiếu khi chấm tay.
+5. **Hình vẽ (`image`):** câu nào nhắc tới *"hình vẽ / hình bên / đồ thị"* bắt buộc phải đính kèm ảnh base64 hoặc URL trong `"image"`.
+6. **Kiểm tra trước khi dùng:** chạy `npm run exam:import -- docs/de-mau/<ten-de>.json --dry-run`.

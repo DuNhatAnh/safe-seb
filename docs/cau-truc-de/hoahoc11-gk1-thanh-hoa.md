@@ -44,17 +44,20 @@ Tài liệu quy định **bộ khung cấu trúc, ma trận nội dung và quy c
 
 ## 4. Khung JSON nhập vào `safe-seb`
 
-File template JSON đi kèm: [hoahoc11-gk1-thanh-hoa.json](hoahoc11-gk1-thanh-hoa.json).
+File template JSON đi kèm: [hoahoc11-gk1-thanh-hoa.json](hoahoc11-gk1-thanh-hoa.json). Quy chuẩn chi tiết mọi dạng câu xem tại [quy-tac-tao-de-json.md](../quy-tac/quy-tac-tao-de-json.md).
 
 ```json
 {
   "title": "Tên đề thi",
+  "subject": "hoa_hoc",
   "duration_minutes": 45,
   "parts": [
     { "type": "single", "questions": [ /* 12 câu, points: 0.25 */ ] },
     { "type": "true_false", "questions": [ /* 2 câu, points: 1 */ ] },
-    { "type": "short_number", "questions": [ /* 4 câu, points: 0.5, answer <= 4 ký tự */ ] },
+    { "type": "short_number", "questions": [ /* 4 câu, points: 0.5, answer <= 4 ký tự (hoặc "fill_chem" để điền công thức/PTHH) */ ] },
     { "type": "essay_manual", "questions": [ /* 2 câu, points: 1.5 */ ] }
   ]
 }
 ```
+
+> **Lưu ý:** Ghi rõ `"subject": "hoa_hoc"` để đề hiện đúng tab **Hóa học** của học sinh; công thức/phương trình hóa học trong đề nên viết bằng `$\\ce{...}$`, còn đáp án dạng `"fill_chem"` viết thường không cần `\ce` (từ `v1.11`).

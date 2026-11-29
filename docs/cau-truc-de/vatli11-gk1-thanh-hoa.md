@@ -45,17 +45,20 @@ Tài liệu quy định **bộ khung cấu trúc, ma trận nội dung và quy c
 
 ## 4. Khung JSON nhập vào `safe-seb`
 
-File template JSON đi kèm: [vatli11-gk1-thanh-hoa.json](vatli11-gk1-thanh-hoa.json).
+File template JSON đi kèm: [vatli11-gk1-thanh-hoa.json](vatli11-gk1-thanh-hoa.json). Quy chuẩn chi tiết mọi dạng câu xem tại [quy-tac-tao-de-json.md](../quy-tac/quy-tac-tao-de-json.md).
 
 ```json
 {
   "title": "Tên đề thi",
+  "subject": "vat_li",
   "duration_minutes": 45,
   "parts": [
     { "type": "single", "questions": [ /* 12 câu, points: 0.25 */ ] },
     { "type": "true_false", "questions": [ /* 2 câu, points: 1 */ ] },
-    { "type": "short_number", "questions": [ /* 4 câu, points: 0.5, answer <= 4 ký tự */ ] },
+    { "type": "short_number", "questions": [ /* 4 câu, points: 0.5, answer <= 4 ký tự (hoặc "fill_sci" cho số khoa học ×10^n) */ ] },
     { "type": "essay_manual", "questions": [ /* 2 câu, points: 1.5 */ ] }
   ]
 }
 ```
+
+> **Lưu ý:** Ghi rõ `"subject": "vat_li"` để đề hiện đúng tab **Vật lí** của học sinh; câu có đáp án dạng `a×10^n` có thể dùng dạng `"fill_sci"` (từ `v1.12`); câu có nhắc đồ thị / hình vẽ phải kiểm tra trường `"image"`.
