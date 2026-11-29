@@ -16,7 +16,7 @@ export interface Question {
   answers?: string[];
   // Dang dien: so ky tu toi da (0/khong co = khong gioi han), ban phim cua thi sinh
   max_length?: number;
-  keypad?: "number" | "text";
+  keypad?: "number" | "chem" | "text";
   solution?: string;
 }
 
@@ -30,7 +30,7 @@ export interface StudentQuestion {
   options?: { text: string }[];
   statements?: { text: string }[];
   // Dang dien: ban phim + so ky tu toi da (khong lo gia tri dap an)
-  keypad?: "number" | "text";
+  keypad?: "number" | "chem" | "text";
   max_length?: number;
 }
 

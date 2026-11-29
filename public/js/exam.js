@@ -365,6 +365,9 @@ async function startExam(examId) {
       return;
     }
 
+    // De co cong thuc Hoa ($\ce{...}$): nap them mhchem cho KaTeX truoc khi ve cau hoi (khong duoc thi van vao bai)
+    if (needsMhchem(examDetail.questions)) await loadMhchem();
+
     currentExam = examDetail;
     currentQuestions = examDetail.questions;
     currentQuestionIndex = 0;
@@ -501,6 +504,9 @@ function handleAnswer(el, commit) {
 
   if (isInput) {
     showInputError(el, result.invalid);
+    // Dong xem truoc (ban phim Hoa: chi so duoi)
+    const preview = el.parentElement.querySelector("[data-live-preview]");
+    if (preview && getType(q).livePreview) preview.innerHTML = getType(q).livePreview(q, el.value);
     updateAnsweredStatus();
   } else {
     renderQuestion();
@@ -518,7 +524,9 @@ function showInputError(input, message) {
 // Luu o nhap dang go do (truoc khi chuyen cau / nop bai)
 // Ban phim so rieng (question-types.js numberKeypadHtml): chen / xoa ky tu tai con tro cua o dap an
 let keypadCommitTimer = null;
+// Ban phim rieng (so / Hoa hoc): phim co the la nhieu ky tu (vd "Cl"); "page:..." doi trang ban phim Hoa
 function pressKeypad(k) {
+  if (k.startsWith("page:")) return switchKeypadPage(k);
   const input = document.querySelector("#optionsContainer [data-ans=input]");
   if (!input || input.disabled || isSubmitting || Lockdown.locked) return;
   const v = input.value;
@@ -534,9 +542,9 @@ function pressKeypad(k) {
     next = v.slice(0, start) + v.slice(end);
   } else {
     const ch = k === "space" ? " " : k;
-    if (input.maxLength > 0 && v.length - (end - start) + 1 > input.maxLength) return; // het cho
+    if (input.maxLength > 0 && v.length - (end - start) + ch.length > input.maxLength) return; // het cho
     next = v.slice(0, start) + ch + v.slice(end);
-    start += 1;
+    start += ch.length;
   }
   input.value = next;
   if (focused) try { input.setSelectionRange(start, start); } catch (e) { }
@@ -548,6 +556,13 @@ function pressKeypad(k) {
   keypadCommitTimer = setTimeout(() => {
     if (currentQuestionIndex === idx && document.contains(input)) handleAnswer(input, true);
   }, 1200);
+}
+
+function switchKeypadPage(key) {
+  const pad = document.querySelector("#optionsContainer .chem-keypad");
+  if (!pad) return;
+  pad.dataset.page = key.slice("page:".length);
+  pad.querySelectorAll(".kp-tab").forEach(b => b.classList.toggle("active", b.dataset.key === key));
 }
 
 function flushPendingInput() {
