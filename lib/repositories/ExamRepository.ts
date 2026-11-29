@@ -7,7 +7,10 @@ const SUMMARY_COLUMNS = ["id", "title", "duration_minutes", "assigned_to", "requ
 
 export interface ExamStore {
   // 1 trang danh sach de, moi tao truoc; q: tim theo ten de
+  // 1 trang de DANG HIEN voi hoc sinh (bo de an)
   page(options: { q?: string; offset: number; limit: number }): Promise<{ items: ExamSummary[]; total: number }>;
+  // De AN trong so cac ma de cho truoc (hoc sinh dang lam do tren may) - khong phan trang, toi da vai de
+  hiddenAmong(ids: number[]): Promise<ExamSummary[]>;
   findById(id: number | string): Promise<ExamRow | null>;
   // Ten de theo ma (lich su lam bai)
   titles(ids: number[]): Promise<Map<number, string>>;
@@ -24,11 +27,19 @@ export class ExamRepository implements ExamStore {
 
   async page({ q, offset, limit }: { q?: string; offset: number; limit: number }): Promise<{ items: ExamSummary[]; total: number }> {
     const search = q ? { column: "title", term: q } : undefined;
+    const filter = { is_hidden: false };
     const [items, total] = await Promise.all([
-      this.db.select<ExamSummary>("exams", { columns: SUMMARY_COLUMNS, search, orderBy: { column: "created_at", ascending: false }, offset, limit }),
-      this.db.count("exams", { search })
+      this.db.select<ExamSummary>("exams", { columns: SUMMARY_COLUMNS, filter, search, orderBy: { column: "created_at", ascending: false }, offset, limit }),
+      this.db.count("exams", { filter, search })
     ]);
     return { items, total };
+  }
+
+  async hiddenAmong(ids: number[]): Promise<ExamSummary[]> {
+    if (!ids.length) return [];
+    return this.db.select<ExamSummary>("exams", {
+      columns: SUMMARY_COLUMNS, filter: { id: [...new Set(ids)], is_hidden: true }, orderBy: { column: "created_at", ascending: false }
+    });
   }
 
   async titles(ids: number[]): Promise<Map<number, string>> {

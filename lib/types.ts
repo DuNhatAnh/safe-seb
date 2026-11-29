@@ -52,6 +52,8 @@ export interface ExamRow {
   lock_on_leave?: boolean;
   // Cho lam lai nhieu lan khong can mat khau (mac dinh tat: 1 luot, lam lai phai nhap mat khau de)
   allow_retake?: boolean;
+  // An voi hoc sinh (mac dinh hien): khong co trong danh sach, khong bat dau luot moi; ai dang lam do van lam tiep / nop duoc
+  is_hidden?: boolean;
   created_at?: string;
 }
 
