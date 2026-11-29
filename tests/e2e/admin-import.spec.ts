@@ -1,7 +1,7 @@
 // Chuc nang quan trong 1: admin dang nhap, nhap de bang JSON, xuat ban
 import { expect, test } from "@playwright/test";
 import { PROCTOR_PASSWORD } from "./support/env.ts";
-import { IMPORT_JSON, IMPORT_JSON_NEW_STRUCTURE } from "./support/fixtures.ts";
+import { FULL_EXAM, IMPORT_JSON, IMPORT_JSON_NEW_STRUCTURE } from "./support/fixtures.ts";
 import { acceptDialogs, dbState, importJson, loginAdmin, resetDb, seed, examMenu } from "./support/helpers.ts";
 
 test.beforeEach(async () => {
@@ -112,4 +112,23 @@ test("icon chìa khoá: xem mật khẩu riêng của đề + mật khẩu chung
   await retake.uncheck();
   await expect(row).not.toContainText("Làm lại tối đa 3 lần");
   expect((await dbState()).exams[0].allow_retake).toBe(false);
+});
+
+// Loi cu: de co dang cau khong nam trong mau de (vd: tu luan ngan) -> xem truoc ve theo dang cua PHAN
+// (trac nghiem) -> doc q.options -> loi JS, khung xem truoc + bang de khong cap nhat ("Dang sua" khong hien)
+test("sửa đề có dạng câu ngoài mẫu: xem trước vẽ đúng dạng từng câu, báo lỗi cấu trúc, không lỗi JS", async ({ page }) => {
+  acceptDialogs(page);
+  const pageErrors: string[] = [];
+  page.on("pageerror", e => pageErrors.push(e.message));
+  const [exam] = await seed("exams", [{ ...FULL_EXAM }]);
+  await loginAdmin(page);
+  await examMenu(page, exam.id, "✎ Sửa");
+  await expect(page.locator("#examEditorHeading")).toHaveText(`Sửa đề thi #${exam.id}`);
+  // Du 6 cau (ke ca cau ngoai mau), cau tu luan ngan ve dung dang (khong bi ve thanh trac nghiem)
+  await expect(page.locator("#previewList .pv-card")).toHaveCount(FULL_EXAM.questions.length);
+  const essay = page.locator("#previewList .pv-card", { hasText: "Thủ đô của Việt Nam?" });
+  await expect(essay).toContainText("Hà Nội");
+  await expect(essay).toContainText("không có trong cấu trúc");
+  await expect(page.locator("#examTableBody tr", { hasText: FULL_EXAM.title })).toContainText("Đang sửa");
+  expect(pageErrors).toEqual([]);
 });

@@ -635,6 +635,17 @@ function updateEditModeUi() {
 }
 
 // =================================================== XEM TRUOC THEO PHAN
+// Ve phan dap an cua 1 cau theo DANG CUA CAU (khong theo dang cua phan): cau co dang ngoai mau de
+// (da gan loi "khong co trong cau truc") van ve dung. Du lieu cau hong thi bao loi tai cau, khong lam hong ca khung.
+function previewBody(q, partType) {
+  const type = QUESTION_TYPES[q.type] || partType;
+  try {
+    return type.renderPreview(q);
+  } catch (err) {
+    return `<div class="field-error">Không hiển thị được đáp án của câu này (dữ liệu câu không hợp lệ).</div>`;
+  }
+}
+
 function renderPreview() {
   const section = document.getElementById("previewSection");
   const show = parsedQuestions.length > 0 || editingExamId !== null;
@@ -672,7 +683,7 @@ function renderPreview() {
             </div>
             <div class="pv-question">${renderMath(q.question)}</div>
             ${q.image ? `<img class="q-image" src="${escapeHtml(q.image)}" alt="Hình vẽ">` : ""}
-            ${t.renderPreview(q)}
+            ${previewBody(q, t)}
             ${qErr.map(e => `<div class="field-error">${escapeHtml(e)}</div>`).join("")}
           </div>`;
         }).join("")}
