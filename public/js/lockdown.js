@@ -19,7 +19,6 @@ const Lockdown = {
   strict: false,       // admin bat "Khoa bai khi roi trang": roi trang -> khoa, can ma giam thi
   tracker: null,
   violations: 0,
-  suspendedUntil: 0,   // tam bo qua blur khi chinh trang mo hop thoai confirm/alert
   lastLogAt: {},
   keyboardLocked: false,
 
@@ -129,14 +128,6 @@ const Lockdown = {
     if (fn) try { fn.call(document); } catch (e) { }
   },
 
-  // Bao boc hop thoai cua chinh trang (confirm/alert gay blur gia)
-  dialog(fn) {
-    this.suspendedUntil = Date.now() + 60000;
-    try { return fn(); } finally { this.suspendedUntil = Date.now() + 600; }
-  },
-
-  suspended() { return Date.now() < this.suspendedUntil; },
-
   // Ghi log; violation=true -> dem vi pham. Gioi han 1 log / 2s moi loai de khong spam.
   log(type, detail, violation = true) {
     if (!this.tracker) return;
@@ -174,7 +165,7 @@ const Lockdown = {
       return;
     }
     const fsOk = !this.needFullscreen() || this.isFullscreen();
-    const focusOk = !document.hidden && (document.hasFocus() || this.suspended()) && !this.nativeBlur && !this.nativeOverlay
+    const focusOk = !document.hidden && document.hasFocus() && !this.nativeBlur && !this.nativeOverlay
       && !this.nativeSplit && !this.shrunk && !this.nativeUnpinned;
     if (fsOk && focusOk) {
       this.wasOk = true;
@@ -326,9 +317,9 @@ const Lockdown = {
       // App Android / SEB: he dieu hanh da khoa; blur o day thuong do hop thoai he thong (vd: "Ghim ung dung?")
       // -> chi tinh khi trang bi an (visibilitychange), khong tinh blur
       if (this.env() !== "WEB") return;
-      // Doi 1 nhip: hop thoai cua chinh trang / chuyen focus vao iframe khong tinh
+      // Doi 1 nhip: chuyen focus vao iframe khong tinh
       setTimeout(() => {
-        if (!this.active || this.suspended() || document.hasFocus()) return;
+        if (!this.active || document.hasFocus()) return;
         this.log("MAT_TIEU_DIEM", "Cửa sổ bài thi mất tiêu điểm (Alt+Tab, bấm ra ngoài, mở ứng dụng khác)");
         this.check();
       }, 150);
@@ -354,7 +345,6 @@ const Lockdown = {
         this.nativeOverlay = true;
         this.log("CUA_SO_NOI", "Có bong bóng chat / cửa sổ nổi của ứng dụng khác trên màn hình bài thi");
       } else if (type === "blur") {
-        if (this.suspended()) return; // hop thoai cua chinh trang (vd: xac nhan nop bai)
         this.nativeBlur = true;
         this.log("MAT_TIEU_DIEM", "Màn hình bài thi mất tiêu điểm: bấm vào bong bóng chat / thanh thông báo / cửa sổ ứng dụng khác");
       } else if (type === "focus") {
