@@ -1,0 +1,370 @@
+{
+  "title": "Kiểm tra giữa kì I - Toán 11 - THPT Nguyễn Văn Cừ, Hải Phòng (2025-2026) - Mã đề 1001",
+  "duration_minutes": 90,
+  "parts": [
+    {
+      "type": "single",
+      "questions": [
+        {
+          "question": "Cho hàm số $y = \\cos x$ có đồ thị như hình vẽ dưới đây. Phát biểu nào sau đây là đúng?",
+          "points": 0.25,
+          "image": "data:image/png;base64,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",
+          "options": [
+            {
+              "text": "Giá trị lớn nhất của hàm số trên tập xác định là $2$.",
+              "is_correct": false
+            },
+            {
+              "text": "Hàm số đồng biến trên khoảng $(\\pi; 2\\pi)$.",
+              "is_correct": true
+            },
+            {
+              "text": "Đồ thị hàm số cắt trục hoành tại một điểm duy nhất.",
+              "is_correct": false
+            },
+            {
+              "text": "Đồ thị hàm số nhận trục hoành làm trục đối xứng.",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Số đo theo đơn vị radian của góc $315^\\circ$ là:",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$\\frac{2\\pi}{7}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{4\\pi}{7}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{7\\pi}{2}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{7\\pi}{4}$",
+              "is_correct": true
+            }
+          ]
+        },
+        {
+          "question": "Tập xác định của hàm số $y = \\cos\\sqrt{x}$ là:",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$[0; +\\infty)$",
+              "is_correct": true
+            },
+            {
+              "text": "$D = \\mathbb{R} \\setminus \\{0\\}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\mathbb{R}$",
+              "is_correct": false
+            },
+            {
+              "text": "$[0; 2\\pi]$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Trong các công thức sau, công thức nào sai?",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$\\sin a\\cos b = \\frac{1}{2}\\left[\\sin(a - b) - \\cos(a + b)\\right]$",
+              "is_correct": true
+            },
+            {
+              "text": "$\\cos a\\cos b = \\frac{1}{2}\\left[\\cos(a - b) + \\cos(a + b)\\right]$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\sin a\\cos b = \\frac{1}{2}\\left[\\sin(a - b) + \\sin(a + b)\\right]$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\sin a\\sin b = \\frac{1}{2}\\left[\\cos(a - b) - \\cos(a + b)\\right]$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy là hình thang $ABCD$ $(AD \\parallel BC)$. Gọi $M$ là trung điểm của $CD$. Giao tuyến của hai mặt phẳng $(SMB)$ và $(SAC)$ là đường thẳng:",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$SP$ ($P$ là giao điểm của đường thẳng $AB$ và đường thẳng $CD$).",
+              "is_correct": false
+            },
+            {
+              "text": "$SJ$ ($J$ là giao điểm của đường thẳng $AM$ và đường thẳng $BD$).",
+              "is_correct": false
+            },
+            {
+              "text": "$SI$ ($I$ là giao điểm của đường thẳng $AC$ và đường thẳng $BM$).",
+              "is_correct": true
+            },
+            {
+              "text": "$SO$ ($O$ là giao điểm của đường thẳng $AC$ và đường thẳng $BD$).",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Cho $\\tan\\alpha = \\sqrt{5}$ với $\\pi < \\alpha < \\frac{3\\pi}{2}$. Khi đó $\\cos\\alpha$ bằng:",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$\\sqrt{6}$",
+              "is_correct": false
+            },
+            {
+              "text": "$-\\frac{\\sqrt{6}}{6}$",
+              "is_correct": true
+            },
+            {
+              "text": "$\\frac{1}{6}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{\\sqrt{6}}{6}$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành tâm $O$. Lấy điểm $M$ nằm trên cạnh $SB$ sao cho $SB = 4SM$. Giao điểm của đường thẳng $SD$ và mặt phẳng $(ACM)$ nằm trên đường thẳng nào sau đây?",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$OM$",
+              "is_correct": true
+            },
+            {
+              "text": "$CM$",
+              "is_correct": false
+            },
+            {
+              "text": "$AM$",
+              "is_correct": false
+            },
+            {
+              "text": "$AC$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Cho góc lượng giác $\\alpha$ với $\\frac{\\pi}{2} < \\alpha < \\pi$. Xét dấu $\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right)$ và $\\tan(-\\alpha)$. Phát biểu nào sau đây là đúng?",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) < 0$ và $\\tan(-\\alpha) > 0$",
+              "is_correct": true
+            },
+            {
+              "text": "$\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) > 0$ và $\\tan(-\\alpha) > 0$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) < 0$ và $\\tan(-\\alpha) < 0$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\sin\\left(\\alpha + \\frac{\\pi}{2}\\right) > 0$ và $\\tan(-\\alpha) < 0$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Kết quả thu gọn của biểu thức $A = \\dfrac{\\sin x + \\sin 2x + \\sin 3x}{\\cos x + \\cos 2x + \\cos 3x}$ là:",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$\\tan 3x$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\tan 2x$",
+              "is_correct": true
+            },
+            {
+              "text": "$\\tan 6x$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\tan x + \\tan 2x + \\tan 3x$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Cho tứ diện $ABCD$. Gọi $M, N, P, Q$ lần lượt là trung điểm của các cạnh $AB, AD, CD, BC$. Phát biểu nào sau đây sai?",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$MP$ và $NQ$ là hai đường thẳng chéo nhau.",
+              "is_correct": true
+            },
+            {
+              "text": "Tứ giác $MNPQ$ là hình bình hành.",
+              "is_correct": false
+            },
+            {
+              "text": "$MN \\parallel BD$ và $MN = \\frac{1}{2}BD$.",
+              "is_correct": false
+            },
+            {
+              "text": "$MN \\parallel PQ$ và $MN = PQ$.",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Phương trình $\\sin\\left(\\frac{2x}{3} - \\frac{\\pi}{3}\\right) = 0$ có các nghiệm là:",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "$x = k\\pi\\ (k \\in \\mathbb{Z})$",
+              "is_correct": false
+            },
+            {
+              "text": "$x = \\frac{2\\pi}{3} + \\frac{k3\\pi}{2}\\ (k \\in \\mathbb{Z})$",
+              "is_correct": false
+            },
+            {
+              "text": "$x = \\frac{\\pi}{2} + \\frac{k3\\pi}{2}\\ (k \\in \\mathbb{Z})$",
+              "is_correct": true
+            },
+            {
+              "text": "$x = \\frac{\\pi}{3} + k\\pi\\ (k \\in \\mathbb{Z})$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Cho tứ diện $ABCD$. Gọi $E$ và $F$ lần lượt là trung điểm của đoạn thẳng $AB$ và $CD$. Gọi $G$ là trọng tâm của tam giác $BCD$. Giao điểm của đường thẳng $EG$ và mặt phẳng $(ACD)$ là:",
+          "points": 0.25,
+          "options": [
+            {
+              "text": "Giao điểm của đường thẳng $EG$ và đường thẳng $CD$.",
+              "is_correct": false
+            },
+            {
+              "text": "Điểm $F$.",
+              "is_correct": false
+            },
+            {
+              "text": "Giao điểm của đường thẳng $EG$ và đường thẳng $AC$.",
+              "is_correct": false
+            },
+            {
+              "text": "Giao điểm của đường thẳng $EG$ và đường thẳng $AF$.",
+              "is_correct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "questions": [
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành tâm $O$. Gọi $I, K$ lần lượt là trung điểm của cạnh $SB$ và $SD$. Khi đó:",
+          "points": 1,
+          "statements": [
+            {
+              "text": "Giao tuyến của hai mặt phẳng $(OIA)$ và $(SCD)$ là đường thẳng đi qua $C$ và song song với đường thẳng $SD$.",
+              "is_true": true
+            },
+            {
+              "text": "Đường thẳng $CD$ song song với đường thẳng $IJ$, trong đó $J$ là giao điểm của đường thẳng $SA$ và mặt phẳng $(CKB)$.",
+              "is_true": true
+            },
+            {
+              "text": "Giao điểm $J$ của đường thẳng $SA$ và mặt phẳng $(CKB)$ thuộc đường thẳng đi qua $K$ và song song với đường thẳng $DC$.",
+              "is_true": false
+            },
+            {
+              "text": "Đường thẳng $SO$ là giao tuyến của hai mặt phẳng $(SAC)$ và $(SBD)$.",
+              "is_true": true
+            }
+          ]
+        },
+        {
+          "question": "Cho biết $\\cos\\alpha = -\\frac{1}{\\sqrt{6}}$ và $\\frac{\\pi}{2} < \\alpha < \\pi$. Khi đó:",
+          "points": 1,
+          "statements": [
+            {
+              "text": "Giá trị của biểu thức $A = \\sin(7\\pi - \\alpha) + \\cos\\left(\\frac{17\\pi}{2} + \\alpha\\right) - 2\\tan(2025\\pi + \\alpha)$ bằng $2\\sqrt{5}$.",
+              "is_true": true
+            },
+            {
+              "text": "$\\sin\\alpha > 0$ và $\\sin\\alpha = \\frac{2}{\\sqrt{6}}$.",
+              "is_true": false
+            },
+            {
+              "text": "$\\sin(2\\pi + \\alpha) = \\sin\\alpha$.",
+              "is_true": true
+            },
+            {
+              "text": "$\\sin 2\\alpha = \\frac{1}{3}$.",
+              "is_true": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "short_number",
+      "questions": [
+        {
+          "question": "Chiều cao so với mực nước biển trung bình tại thời điểm $t$ (giây) (với $t \\ge 0$) của một con sóng được cho bởi hàm số $h(t) = 75\\sin\\left(\\frac{\\pi t}{8}\\right)$, trong đó $h(t)$ được tính bằng centimét. Trong $30$ giây đầu tiên (kể từ mốc $t = 0$ giây), có bao nhiêu thời điểm để con sóng đạt chiều cao lớn nhất?",
+          "points": 0.5,
+          "answer": "2"
+        },
+        {
+          "question": "Có bao nhiêu giá trị nguyên của tham số $m$ để phương trình $\\sin(x - 3) + 3 = m$ có nghiệm?",
+          "points": 0.5,
+          "answer": "3"
+        },
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $G$ là trọng tâm tam giác $ABC$ và $M$ là trung điểm của cạnh $SC$. Gọi $K$ là giao điểm của đường thẳng $SD$ với mặt phẳng $(AGM)$. Tỉ số $\\dfrac{KS}{KD}$ bằng bao nhiêu?",
+          "points": 0.5,
+          "answer": "0,5"
+        },
+        {
+          "question": "Cho hai góc lượng giác $a, b$ biết $\\cos a = \\frac{1}{3}$, $\\cos b = \\frac{1}{4}$. Khi đó giá trị của biểu thức $P = \\cos(a + b) \\cdot \\cos(a - b)$ bằng bao nhiêu? (Làm tròn kết quả đến hàng phần mười).",
+          "points": 0.5,
+          "answer": "-0,8"
+        }
+      ]
+    },
+    {
+      "type": "essay_manual",
+      "questions": [
+        {
+          "question": "Cho $\\tan\\alpha = \\frac{4}{5}$ với $0 < \\alpha < \\frac{\\pi}{2}$.\na) Tính $\\sin\\alpha$.\nb) Tính $\\tan\\left(\\frac{\\pi}{4} - \\alpha\\right)$.",
+          "points": 1,
+          "solution": "a) $\\cot\\alpha = \\frac{5}{4}$, $1 + \\cot^2\\alpha = \\frac{1}{\\sin^2\\alpha} \\Rightarrow \\sin^2\\alpha = \\frac{16}{41}$; vì $0 < \\alpha < \\frac{\\pi}{2}$ nên $\\sin\\alpha = \\frac{4\\sqrt{41}}{41}$. b) $\\tan\\left(\\frac{\\pi}{4} - \\alpha\\right) = \\dfrac{1 - \\tan\\alpha}{1 + \\tan\\alpha} = \\dfrac{1 - \\frac{4}{5}}{1 + \\frac{4}{5}} = \\frac{1}{9}$."
+        },
+        {
+          "question": "a) Giải phương trình $2\\sin 2x + 1 = 0$.\nb) Tìm các nghiệm của phương trình $\\tan\\left(x + \\frac{\\pi}{6}\\right) = 1$ trên đoạn $[3\\pi; 5\\pi]$.",
+          "points": 1,
+          "solution": "a) $\\sin 2x = -\\frac{1}{2} = \\sin\\left(-\\frac{\\pi}{6}\\right) \\Leftrightarrow x = -\\frac{\\pi}{12} + k\\pi$ hoặc $x = \\frac{7\\pi}{12} + k\\pi\\ (k \\in \\mathbb{Z})$. b) $x + \\frac{\\pi}{6} = \\frac{\\pi}{4} + k\\pi \\Leftrightarrow x = \\frac{\\pi}{12} + k\\pi$; trên $[3\\pi; 5\\pi]$: $x = \\frac{37\\pi}{12}$, $x = \\frac{49\\pi}{12}$."
+        },
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $M$ là trung điểm của cạnh $SA$. Trên cạnh $SD$ lấy điểm $N$ sao cho $SN = 2ND$. Gọi $G$ là trọng tâm của tam giác $SCD$.\na) Tìm giao tuyến của hai mặt phẳng $(BMN)$ và $(ABD)$.\nb) Chứng minh đường thẳng $GN$ song song với mặt phẳng $(SAB)$.",
+          "points": 1,
+          "solution": "a) Trong $(SAD)$, gọi $P = MN \\cap AD$. Khi đó $B, P$ là hai điểm chung nên $(BMN) \\cap (ABD) = BP$. b) Gọi $F$ là trung điểm $CD$: $\\frac{SG}{SF} = \\frac{SN}{SD} = \\frac{2}{3}$ nên $GN \\parallel FD$, tức $GN \\parallel CD \\parallel AB$. Mà $AB \\subset (SAB)$, $GN \\not\\subset (SAB)$ nên $GN \\parallel (SAB)$."
+        }
+      ]
+    }
+  ]
+}

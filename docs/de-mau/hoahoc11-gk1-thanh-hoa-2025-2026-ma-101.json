@@ -1,0 +1,196 @@
+{
+  "title": "Kiểm tra giữa kì I - Hóa học 11 - Theo khung Thanh Hóa (2025-2026) - Mã đề 101",
+  "duration_minutes": 45,
+  "parts": [
+    {
+      "type": "single",
+      "questions": [
+        {
+          "question": "Biểu thức hằng số cân bằng $K_C$ của phản ứng thuận nghịch $\\text{N}_2(g) + 3\\text{H}_2(g) \\rightleftharpoons 2\\text{NH}_3(g)$ là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$K_C = \\frac{[\\text{NH}_3]^2}{[\\text{N}_2][\\text{H}_2]^3}$", "is_correct": true },
+            { "text": "$K_C = \\frac{[\\text{N}_2][\\text{H}_2]^3}{[\\text{NH}_3]^2}$", "is_correct": false },
+            { "text": "$K_C = \\frac{2[\\text{NH}_3]}{[\\text{N}_2] + 3[\\text{H}_2]}$", "is_correct": false },
+            { "text": "$K_C = \\frac{[\\text{NH}_3]}{[\\text{N}_2][\\text{H}_2]}$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Chất nào sau đây là chất điện li mạnh trong dung dịch nước?",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\text{CH}_3\\text{COOH}$", "is_correct": false },
+            { "text": "$\\text{C}_2\\text{H}_5\\text{OH}$", "is_correct": false },
+            { "text": "$\\text{NaCl}$", "is_correct": true },
+            { "text": "$\\text{C}_6\\text{H}_{12}\\text{O}_6$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Theo thuyết Brønsted – Lowry, xét chiều thuận của phản ứng $\\text{NH}_3 + \\text{H}_2\\text{O} \\rightleftharpoons \\text{NH}_4^+ + \\text{OH}^-$, chất đóng vai trò là base là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\text{H}_2\\text{O}$", "is_correct": false },
+            { "text": "$\\text{NH}_3$", "is_correct": true },
+            { "text": "$\\text{NH}_4^+$", "is_correct": false },
+            { "text": "$\\text{OH}^-$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Dung dịch $\\text{HCl}$ có nồng độ $0{,}001\\text{ M}$ ở $25^\\circ\\text{C}$ có giá trị pH bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$1$", "is_correct": false },
+            { "text": "$2$", "is_correct": false },
+            { "text": "$3$", "is_correct": true },
+            { "text": "$11$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Cho cân bằng hóa học: $2\\text{SO}_2(g) + \\text{O}_2(g) \\rightleftharpoons 2\\text{SO}_3(g)\\quad (\\Delta_r H_{298}^\\circ < 0)$. Biện pháp nào sau đây làm cân bằng chuyển dịch theo chiều thuận?",
+          "points": 0.25,
+          "options": [
+            { "text": "Tăng áp suất chung của hệ.", "is_correct": true },
+            { "text": "Tăng nhiệt độ của hệ.", "is_correct": false },
+            { "text": "Giảm nồng độ $\\text{O}_2$.", "is_correct": false },
+            { "text": "Thêm chất xúc tác $\\text{V}_2\\text{O}_5$.", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Nhỏ vài giọt dung dịch phenolphthalein vào dung dịch nào sau đây sẽ xuất hiện màu hồng?",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\text{NaOH}$", "is_correct": true },
+            { "text": "$\\text{H}_2\\text{SO}_4$", "is_correct": false },
+            { "text": "$\\text{NaCl}$", "is_correct": false },
+            { "text": "$\\text{NH}_4\\text{Cl}$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Ở điều kiện thường, phân tử $\\text{N}_2$ rất bền và khá trơ về mặt hóa học là do:",
+          "points": 0.25,
+          "options": [
+            { "text": "nitrogen có độ âm điện nhỏ nhất trong nhóm VA.", "is_correct": false },
+            { "text": "trong phân tử $\\text{N}_2$ có liên kết ba bền vững ($\\text{N} \\equiv \\text{N}$).", "is_correct": true },
+            { "text": "phân tử khối của $\\text{N}_2$ nhỏ.", "is_correct": false },
+            { "text": "nitrogen là chất khí không màu, không mùi.", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Số oxi hóa của nguyên tử nitrogen trong hợp chất $\\text{HNO}_3$ là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$-3$", "is_correct": false },
+            { "text": "$+3$", "is_correct": false },
+            { "text": "$+4$", "is_correct": false },
+            { "text": "$+5$", "is_correct": true }
+          ]
+        },
+        {
+          "question": "Để nhận biết ion ammonium ($\\text{NH}_4^+$) trong phân đạm, người ta đun nóng nhẹ mẫu phân đạm với dung dịch kiềm ($\\text{NaOH}$). Hiện tượng quan sát được là:",
+          "points": 0.25,
+          "options": [
+            { "text": "có kết tủa trắng xuất hiện.", "is_correct": false },
+            { "text": "có khí không màu, mùi khai thoát ra làm xanh giấy quỳ tím ẩm.", "is_correct": true },
+            { "text": "có khí màu nâu đỏ thoát ra.", "is_correct": false },
+            { "text": "dung dịch chuyển sang màu xanh lam.", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Hiện tượng phú dưỡng trong ao, hồ gây suy giảm oxygen hòa tan và ảnh hưởng xấu đến thủy sinh chủ yếu do sự dư thừa các ion nào sau đây trong nước?",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\text{Na}^+$ và $\\text{Cl}^-$", "is_correct": false },
+            { "text": "$\\text{NO}_3^-$ và $\\text{PO}_4^{3-}$", "is_correct": true },
+            { "text": "$\\text{Ca}^{2+}$ và $\\text{Mg}^{2+}$", "is_correct": false },
+            { "text": "$\\text{SO}_4^{2-}$ và $\\text{K}^+$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Kim loại nào sau đây bị thụ động hóa trong dung dịch $\\text{HNO}_3$ đặc, nguội?",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\text{Cu}$", "is_correct": false },
+            { "text": "$\\text{Zn}$", "is_correct": false },
+            { "text": "$\\text{Al}$", "is_correct": true },
+            { "text": "$\\text{Mg}$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Để chuẩn độ $20\\text{ mL}$ dung dịch $\\text{HCl}$ chưa biết nồng độ, người ta dùng hết $25\\text{ mL}$ dung dịch $\\text{NaOH}$ $0{,}1\\text{ M}$. Nồng độ mol của dung dịch $\\text{HCl}$ là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$0{,}08\\text{ M}$", "is_correct": false },
+            { "text": "$0{,}125\\text{ M}$", "is_correct": true },
+            { "text": "$0{,}25\\text{ M}$", "is_correct": false },
+            { "text": "$0{,}10\\text{ M}$", "is_correct": false }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "questions": [
+        {
+          "question": "Xét phản ứng tổng hợp ammonia trong công nghiệp: $\\text{N}_2(g) + 3\\text{H}_2(g) \\rightleftharpoons 2\\text{NH}_3(g)\\quad \\Delta_r H_{298}^\\circ = -91{,}8\\text{ kJ}$. Xét tính đúng sai của các phát biểu sau:",
+          "points": 1,
+          "statements": [
+            { "text": "Phản ứng thuận là phản ứng tỏa nhiệt.", "is_true": true },
+            { "text": "Khi tăng áp suất của hệ, cân bằng chuyển dịch theo chiều thuận.", "is_true": true },
+            { "text": "Khi tăng nhiệt độ, cân bằng chuyển dịch theo chiều thuận.", "is_true": false },
+            { "text": "Khi thêm chất xúc tác Fe, hằng số cân bằng $K_C$ của phản ứng tăng lên.", "is_true": false }
+          ]
+        },
+        {
+          "question": "Cho các nhận định về tính chất hóa học và ảnh hưởng môi trường của nitrogen cùng các hợp chất của nó. Xét tính đúng sai của các phát biểu sau:",
+          "points": 1,
+          "statements": [
+            { "text": "Trong phân tử $\\text{NH}_3$, nguyên tử nitrogen còn một cặp electron hóa trị riêng nên $\\text{NH}_3$ có tính base.", "is_true": true },
+            { "text": "Trong phản ứng giữa $\\text{NH}_3$ và $\\text{O}_2$ ở $850^\\circ\\text{C}$ có xúc tác $\\text{Pt}$ tạo thành $\\text{NO}$ và $\\text{H}_2\\text{O}$, $\\text{NH}_3$ đóng vai trò chất khử.", "is_true": true },
+            { "text": "Dung dịch $\\text{HNO}_3$ chỉ thể hiện tính acid mạnh, không có tính oxi hóa.", "is_true": false },
+            { "text": "Khí $\\text{NO}_2$ là một trong các khí thải góp phần gây ra hiện tượng mưa acid.", "is_true": true }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "short_number",
+      "questions": [
+        {
+          "question": "Xét cân bằng $\\text{H}_2(g) + \\text{I}_2(g) \\rightleftharpoons 2\\text{HI}(g)$ ở nhiệt độ $T$. Tại trạng thái cân bằng, nồng độ các chất lần lượt là $[\\text{H}_2] = 0{,}2\\text{ M}$, $[\\text{I}_2] = 0{,}2\\text{ M}$ và $[\\text{HI}] = 1{,}4\\text{ M}$. Giá trị hằng số cân bằng $K_C$ của phản ứng bằng bao nhiêu?",
+          "points": 0.5,
+          "answer": "49"
+        },
+        {
+          "question": "Hòa tan hoàn toàn $0{,}04\\text{ g}$ $\\text{NaOH}$ ($M = 40$) vào nước thu được $100\\text{ mL}$ dung dịch. Giá trị pH của dung dịch thu được ở $25^\\circ\\text{C}$ bằng bao nhiêu?",
+          "points": 0.5,
+          "answer": "12"
+        },
+        {
+          "question": "Trộn $1\\text{ mol}$ $\\text{N}_2$ và $3\\text{ mol}$ $\\text{H}_2$ vào bình kín có xúc tác thích hợp rồi nung nóng. Sau phản ứng thu được $0{,}6\\text{ mol}$ $\\text{NH}_3$. Hiệu suất của phản ứng tổng hợp $\\text{NH}_3$ bằng bao nhiêu phần trăm (%)?",
+          "points": 0.5,
+          "answer": "30"
+        },
+        {
+          "question": "Cho $6{,}4\\text{ g}$ kim loại $\\text{Cu}$ ($M = 64$) tác dụng hoàn toàn với lượng dư dung dịch $\\text{HNO}_3$ đặc, nóng (biết $M_{\\text{N}} = 14$, $M_{\\text{O}} = 16$). Sau phản ứng thu được dung dịch chứa bao nhiêu gam muối $\\text{Cu(NO}_3)_2$?",
+          "points": 0.5,
+          "answer": "18,8"
+        }
+      ]
+    },
+    {
+      "type": "essay_manual",
+      "questions": [
+        {
+          "question": "a) Trộn $100\\text{ mL}$ dung dịch $\\text{H}_2\\text{SO}_4$ $0{,}02\\text{ M}$ với $100\\text{ mL}$ dung dịch $\\text{NaOH}$ $0{,}06\\text{ M}$. Tính giá trị pH của dung dịch thu được ở $25^\\circ\\text{C}$.\nb) Trong một bình kín dung tích $2\\text{ lít}$ ở nhiệt độ không đổi, ban đầu nạp vào $0{,}8\\text{ mol}$ $\\text{CO}$ và $0{,}8\\text{ mol}$ $\\text{H}_2\\text{O}(g)$ để thực hiện phản ứng: $\\text{CO}(g) + \\text{H}_2\\text{O}(g) \\rightleftharpoons \\text{CO}_2(g) + \\text{H}_2(g)$. Khi đạt trạng thái cân bằng, lượng $\\text{CO}_2$ tạo thành là $0{,}6\\text{ mol}$. Tính hằng số cân bằng $K_C$ của phản ứng ở nhiệt độ đó.",
+          "points": 1.5,
+          "solution": "a) $n_{\\text{H}^+} = 2 \\cdot 0{,}1 \\cdot 0{,}02 = 0{,}004$ mol; $n_{\\text{OH}^-} = 0{,}1 \\cdot 0{,}06 = 0{,}006$ mol $\\Rightarrow n_{\\text{OH}^-\\text{ dư}} = 0{,}002$ mol. $[\\text{OH}^-] = \\frac{0{,}002}{0{,}2} = 10^{-2}$ M $\\Rightarrow \\text{pOH} = 2 \\Rightarrow \\text{pH} = 12$.\nb) Nồng độ ban đầu: $[\\text{CO}]_0 = [\\text{H}_2\\text{O}]_0 = 0{,}4$ M. Tại cân bằng: $[\\text{CO}_2] = [\\text{H}_2] = 0{,}3$ M; $[\\text{CO}] = [\\text{H}_2\\text{O}] = 0{,}1$ M $\\Rightarrow K_C = \\frac{0{,}3 \\cdot 0{,}3}{0{,}1 \\cdot 0{,}1} = 9$."
+        },
+        {
+          "question": "a) Viết phương trình hóa học hoàn thành dãy chuyển hóa sau (ghi rõ điều kiện phản ứng nếu có):\n$$\\text{N}_2 \\xrightarrow{(1)} \\text{NH}_3 \\xrightarrow{(2)} \\text{NO} \\xrightarrow{(3)} \\text{NO}_2 \\xrightarrow{(4)} \\text{HNO}_3$$\nb) Hòa tan hoàn toàn $1{,}92\\text{ g}$ kim loại $\\text{Cu}$ ($M = 64$) vào lượng dư dung dịch $\\text{HNO}_3$ loãng, thu được khí $\\text{NO}$ (sản phẩm khử duy nhất). Tính thể tích khí $\\text{NO}$ thu được ở điều kiện chuẩn ($25^\\circ\\text{C}$, $1\\text{ bar}$, $V_m = 24{,}79\\text{ L/mol}$).",
+          "points": 1.5,
+          "solution": "a) (1) $\\text{N}_2 + 3\\text{H}_2 \\rightleftharpoons 2\\text{NH}_3$ ($t^\\circ, p$, xt Fe); (2) $4\\text{NH}_3 + 5\\text{O}_2 \\xrightarrow{850^\\circ\\text{C}, \\text{Pt}} 4\\text{NO} + 6\\text{H}_2\\text{O}$; (3) $2\\text{NO} + \\text{O}_2 \\to 2\\text{NO}_2$; (4) $4\\text{NO}_2 + \\text{O}_2 + 2\\text{H}_2\\text{O} \\to 4\\text{HNO}_3$.\nb) $n_{\\text{Cu}} = \\frac{1{,}92}{64} = 0{,}03$ mol. Từ $3\\text{Cu} + 8\\text{HNO}_3 \\to 3\\text{Cu(NO}_3)_2 + 2\\text{NO}\\uparrow + 4\\text{H}_2\\text{O} \\Rightarrow n_{\\text{NO}} = 0{,}02$ mol $\\Rightarrow V_{\\text{NO}} = 0{,}02 \\cdot 24{,}79 = 0{,}4958$ L."
+        }
+      ]
+    }
+  ]
+}

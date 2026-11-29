@@ -1,0 +1,201 @@
+{
+  "title": "Kiểm tra giữa kì I - Toán 11 - Theo khung Thanh Hóa (2025-2026) - Mã đề 101",
+  "duration_minutes": 90,
+  "parts": [
+    {
+      "type": "single",
+      "questions": [
+        {
+          "question": "Góc có số đo $210^\\circ$ khi đổi sang đơn vị radian bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\frac{5\\pi}{6}$", "is_correct": false },
+            { "text": "$\\frac{7\\pi}{6}$", "is_correct": true },
+            { "text": "$\\frac{4\\pi}{3}$", "is_correct": false },
+            { "text": "$\\frac{7\\pi}{3}$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Với mọi góc lượng giác $\\alpha, \\beta$, khẳng định nào sau đây đúng?",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\sin(\\alpha - \\beta) = \\sin\\alpha\\cos\\beta - \\cos\\alpha\\sin\\beta$", "is_correct": true },
+            { "text": "$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta + \\sin\\alpha\\sin\\beta$", "is_correct": false },
+            { "text": "$\\sin 2\\alpha = 2\\sin\\alpha$", "is_correct": false },
+            { "text": "$\\cos 2\\alpha = 1 - 2\\cos^2\\alpha$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Tập xác định của hàm số $y = \\cot\\left(2x - \\frac{\\pi}{3}\\right)$ là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$D = \\mathbb{R} \\setminus \\left\\{\\frac{\\pi}{6} + k\\pi \\mid k \\in \\mathbb{Z}\\right\\}$", "is_correct": false },
+            { "text": "$D = \\mathbb{R} \\setminus \\left\\{\\frac{\\pi}{3} + k\\frac{\\pi}{2} \\mid k \\in \\mathbb{Z}\\right\\}$", "is_correct": false },
+            { "text": "$D = \\mathbb{R} \\setminus \\left\\{\\frac{\\pi}{6} + k\\frac{\\pi}{2} \\mid k \\in \\mathbb{Z}\\right\\}$", "is_correct": true },
+            { "text": "$D = \\mathbb{R} \\setminus \\left\\{\\frac{5\\pi}{12} + k\\frac{\\pi}{2} \\mid k \\in \\mathbb{Z}\\right\\}$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Nghiệm của phương trình $\\cos x = \\frac{\\sqrt{3}}{2}$ là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$x = \\pm\\frac{\\pi}{3} + k2\\pi\\ (k \\in \\mathbb{Z})$", "is_correct": false },
+            { "text": "$x = \\pm\\frac{\\pi}{6} + k2\\pi\\ (k \\in \\mathbb{Z})$", "is_correct": true },
+            { "text": "$x = \\frac{\\pi}{6} + k\\pi\\ (k \\in \\mathbb{Z})$", "is_correct": false },
+            { "text": "$x = \\pm\\frac{\\pi}{6} + k\\pi\\ (k \\in \\mathbb{Z})$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Trong các hàm số sau, hàm số nào là hàm số chẵn trên $\\mathbb{R}$?",
+          "points": 0.25,
+          "options": [
+            { "text": "$y = \\sin 2x$", "is_correct": false },
+            { "text": "$y = x\\cos x$", "is_correct": false },
+            { "text": "$y = \\cos 2x + 1$", "is_correct": true },
+            { "text": "$y = \\sin x + \\cos x$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Cho dãy số $(u_n)$ với $u_n = \\frac{2n + 1}{n + 2}$. Số hạng thứ $5$ của dãy số đã cho là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\frac{9}{7}$", "is_correct": false },
+            { "text": "$\\frac{11}{7}$", "is_correct": true },
+            { "text": "$\\frac{11}{8}$", "is_correct": false },
+            { "text": "$\\frac{13}{7}$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Cho cấp số cộng $(u_n)$ có $u_1 = -3$ và công sai $d = 4$. Số hạng $u_{10}$ bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$33$", "is_correct": true },
+            { "text": "$37$", "is_correct": false },
+            { "text": "$29$", "is_correct": false },
+            { "text": "$-39$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Cho cấp số nhân $(u_n)$ có $u_1 = 2$ và $u_4 = 54$. Công bội $q$ của cấp số nhân đó bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$2$", "is_correct": false },
+            { "text": "$-3$", "is_correct": false },
+            { "text": "$3$", "is_correct": true },
+            { "text": "$9$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Cho cấp số cộng $(u_n)$ có $u_1 = 5$ và $u_{12} = 38$. Tổng $12$ số hạng đầu tiên $S_{12}$ của cấp số cộng bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$258$", "is_correct": true },
+            { "text": "$215$", "is_correct": false },
+            { "text": "$264$", "is_correct": false },
+            { "text": "$516$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Khảo sát điểm kiểm tra Toán của $40$ học sinh lớp $11A$, ta thu được bảng tần số ghép nhóm sau:\n$$\\begin{array}{|c|c|c|c|c|}\\hline \\text{Điểm} & [4;6) & [6;8) & [8;9) & [9;10] \\\\ \\hline \\text{Số học sinh} & 5 & 15 & 14 & 6 \\\\ \\hline \\end{array}$$\nNhóm chứa mốt của mẫu số liệu ghép nhóm trên là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$[4;6)$", "is_correct": false },
+            { "text": "$[6;8)$", "is_correct": true },
+            { "text": "$[8;9)$", "is_correct": false },
+            { "text": "$[9;10]$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Thời gian hoàn thành một bài tập (phút) của $20$ học sinh được cho trong bảng sau:\n$$\\begin{array}{|c|c|c|c|}\\hline \\text{Thời gian (phút)} & [2;4) & [4;6) & [6;8) \\\\ \\hline \\text{Số học sinh} & 4 & 10 & 6 \\\\ \\hline \\end{array}$$\nSố trung bình của mẫu số liệu ghép nhóm trên bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$5{,}0$", "is_correct": false },
+            { "text": "$5{,}2$", "is_correct": true },
+            { "text": "$5{,}4$", "is_correct": false },
+            { "text": "$4{,}8$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $M, N$ lần lượt là trung điểm của $SA$ và $SD$. Khẳng định nào sau đây đúng?",
+          "points": 0.25,
+          "options": [
+            { "text": "$MN \\parallel (SBC)$.", "is_correct": true },
+            { "text": "$MN \\parallel (SAD)$.", "is_correct": false },
+            { "text": "$MN$ cắt đường thẳng $SC$.", "is_correct": false },
+            { "text": "$MN$ và $AD$ là hai đường thẳng chéo nhau.", "is_correct": false }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "questions": [
+        {
+          "question": "Cho $\\sin\\alpha = \\frac{3}{5}$ với $\\frac{\\pi}{2} < \\alpha < \\pi$. Xét tính đúng sai của các mệnh đề sau:",
+          "points": 1,
+          "statements": [
+            { "text": "$\\cos\\alpha = -\\frac{4}{5}$.", "is_true": true },
+            { "text": "$\\tan\\alpha = \\frac{3}{4}$.", "is_true": false },
+            { "text": "$\\sin 2\\alpha = -\\frac{24}{25}$.", "is_true": true },
+            { "text": "$\\cos\\left(\\alpha + \\frac{\\pi}{4}\\right) = \\frac{\\sqrt{2}}{10}$.", "is_true": false }
+          ]
+        },
+        {
+          "question": "Cho cấp số cộng $(u_n)$ thỏa mãn $\\begin{cases} u_2 + u_4 = 14 \\\\ u_3 + u_5 = 20 \\end{cases}$. Xét tính đúng sai của các mệnh đề sau:",
+          "points": 1,
+          "statements": [
+            { "text": "Công sai của cấp số cộng là $d = 3$.", "is_true": true },
+            { "text": "Số hạng đầu của cấp số cộng là $u_1 = 2$.", "is_true": false },
+            { "text": "Tổng $10$ số hạng đầu tiên của cấp số cộng bằng $145$.", "is_true": true },
+            { "text": "Số $2026$ là số hạng thứ $676$ của cấp số cộng đã cho.", "is_true": true }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "short_number",
+      "questions": [
+        {
+          "question": "Có bao nhiêu nghiệm thuộc đoạn $[0; 2\\pi]$ của phương trình $2\\cos 2x - 1 = 0$?",
+          "points": 0.5,
+          "answer": "4"
+        },
+        {
+          "question": "Độ sâu $h$ (mét) của mực nước ở một cảng biển tại thời điểm $t$ (giờ), với $0 \\le t \\le 24$, được tính bởi công thức $h(t) = 12 + 3\\cos\\left(\\frac{\\pi}{6}t\\right)$. Trong một ngày ($0 \\le t \\le 24$), có bao nhiêu thời điểm mực nước đạt độ sâu $15$ mét?",
+          "points": 0.5,
+          "answer": "3"
+        },
+        {
+          "question": "Một quả bóng cao su được thả từ độ cao $16$ m xuống sàn nhà. Sau mỗi lần chạm sàn, quả bóng nảy lên độ cao bằng $\\frac{1}{2}$ độ cao vừa rơi xuống. Tính tổng quãng đường quả bóng đi được (tính bằng mét) từ lúc bắt đầu thả đến khi chạm sàn lần thứ $4$.",
+          "points": 0.5,
+          "answer": "44"
+        },
+        {
+          "question": "Cho mẫu số liệu ghép nhóm về chiều cao (đơn vị: cm) của $40$ cây giống trong vườn ươm:\n$$\\begin{array}{|c|c|c|c|c|}\\hline \\text{Chiều cao (cm)} & [10;20) & [20;30) & [30;40) & [40;50) \\\\ \\hline \\text{Số cây} & 6 & 10 & 16 & 8 \\\\ \\hline \\end{array}$$\nTính trung vị của mẫu số liệu ghép nhóm trên.",
+          "points": 0.5,
+          "answer": "32,5"
+        }
+      ]
+    },
+    {
+      "type": "essay_manual",
+      "questions": [
+        {
+          "question": "a) Cho $\\cos\\alpha = -\\frac{2}{3}$ với $\\pi < \\alpha < \\frac{3\\pi}{2}$. Tính $\\sin\\alpha$ và $\\cos 2\\alpha$.\nb) Giải phương trình lượng giác $\\sin\\left(2x - \\frac{\\pi}{4}\\right) = \\frac{\\sqrt{2}}{2}$.",
+          "points": 1,
+          "solution": "a) Vì $\\pi < \\alpha < \\frac{3\\pi}{2}$ nên $\\sin\\alpha < 0 \\Rightarrow \\sin\\alpha = -\\sqrt{1 - \\cos^2\\alpha} = -\\frac{\\sqrt{5}}{3}$. Ta có $\\cos 2\\alpha = 2\\cos^2\\alpha - 1 = -\\frac{1}{9}$.\nb) $\\sin\\left(2x - \\frac{\\pi}{4}\\right) = \\sin\\frac{\\pi}{4} \\Leftrightarrow x = \\frac{\\pi}{4} + k\\pi$ hoặc $x = \\frac{\\pi}{2} + k\\pi\\ (k \\in \\mathbb{Z})$."
+        },
+        {
+          "question": "Một rạp hát có $20$ hàng ghế. Hàng thứ nhất có $18$ ghế, hàng thứ hai có $21$ ghế, hàng thứ ba có $24$ ghế, và cứ tiếp tục như vậy (mỗi hàng sau nhiều hơn hàng liền trước $3$ ghế).\na) Hỏi hàng ghế cuối cùng (hàng thứ $20$) có bao nhiêu ghế?\nb) Tính tổng số ghế của rạp hát đó.",
+          "points": 1,
+          "solution": "Số ghế ở mỗi hàng lập thành cấp số cộng với $u_1 = 18$, $d = 3$, $n = 20$.\na) $u_{20} = 18 + 19 \\cdot 3 = 75$ (ghế).\nb) $S_{20} = \\frac{20(18 + 75)}{2} = 930$ (ghế)."
+        },
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang với $AD \\parallel BC$ và $AD = 2BC$. Gọi $M$ là trung điểm của cạnh $SA$, $N$ là trung điểm của cạnh $SD$.\na) Tìm giao tuyến của hai mặt phẳng $(SAB)$ và $(SCD)$.\nb) Chứng minh đường thẳng $MN$ song song với mặt phẳng $(ABCD)$ và tứ giác $MBCN$ là hình bình hành.",
+          "points": 1,
+          "solution": "a) Trong $(ABCD)$, gọi $I = AB \\cap CD$. Khi đó $(SAB) \\cap (SCD) = SI$.\nb) $MN$ là đường trung bình của $\\triangle SAD$ nên $MN \\parallel AD$ và $MN = \\frac{1}{2}AD$. Suy ra $MN \\parallel (ABCD)$. Mặt khác $BC \\parallel AD$ và $BC = \\frac{1}{2}AD$ nên $MN \\parallel BC$ và $MN = BC$, suy ra $MBCN$ là hình bình hành."
+        }
+      ]
+    }
+  ]
+}

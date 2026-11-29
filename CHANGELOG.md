@@ -59,7 +59,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 ## 1.1 · 2026-11-20
 
 - Tên file tải app kèm phiên bản: `safe-exam-v1.1.apk`; link tải ngắn cố định **https://safe-seb.vercel.app/tai-app** (luôn trỏ tới bản mới nhất).
-- Phiên bản dạng LỚN.NHỎ + quy tắc đặt phiên bản (file này). App hiện "App v1.1". Quy tắc commit: `docs/quy-tac-commit.md`.
+- Phiên bản dạng LỚN.NHỎ + quy tắc đặt phiên bản (file này). App hiện "App v1.1". Quy tắc commit: `docs/quy-tac/quy-tac-commit.md`.
 - Lịch sử làm bài xem theo **từng đề**: nút "Lịch sử" trên thẻ đề mở hộp lịch sử (3 lần / trang, mới nhất trước); bỏ phần lịch sử ở cuối trang.
 - Mỗi lần giám thị cho làm lại, **mã giám thị của đề tự đổi** (mã cũ hết hiệu lực) — xem mã mới ở nút chìa khoá bên admin.
 - **App Android: cần gỡ app cũ, cài lại.**

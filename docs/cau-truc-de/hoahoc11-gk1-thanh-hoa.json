@@ -1,0 +1,28 @@
+{
+  "id": "hoahoc11-gk1-thanh-hoa",
+  "name": "Hóa học 11 GK1 - Thanh Hóa (Khung CV 7991: 12-2-4-2)",
+  "duration_minutes": 45,
+  "total_points": 10,
+  "parts": [
+    {
+      "type": "single",
+      "count": 12,
+      "points": 0.25
+    },
+    {
+      "type": "true_false",
+      "count": 2,
+      "points": 1
+    },
+    {
+      "type": "short_number",
+      "count": 4,
+      "points": 0.5
+    },
+    {
+      "type": "essay_manual",
+      "count": 2,
+      "points": 1.5
+    }
+  ]
+}

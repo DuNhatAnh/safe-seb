@@ -1,0 +1,196 @@
+{
+  "title": "Kiểm tra giữa kì I - Vật lí 11 - Theo khung Thanh Hóa (2025-2026) - Mã đề 101",
+  "duration_minutes": 45,
+  "parts": [
+    {
+      "type": "single",
+      "questions": [
+        {
+          "question": "Một vật dao động điều hòa theo phương trình $x = 6\\cos\\left(4\\pi t + \\frac{\\pi}{3}\\right)$ (cm). Biên độ dao động của vật bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$4\\pi$ cm", "is_correct": false },
+            { "text": "$6$ cm", "is_correct": true },
+            { "text": "$12$ cm", "is_correct": false },
+            { "text": "$\\frac{\\pi}{3}$ cm", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một chất điểm dao động điều hòa với tần số góc $\\omega = 10\\pi$ rad/s. Chu kì dao động $T$ của chất điểm là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$0{,}2$ s", "is_correct": true },
+            { "text": "$5$ s", "is_correct": false },
+            { "text": "$0{,}1$ s", "is_correct": false },
+            { "text": "$20$ s", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Trong dao động điều hòa, vận tốc tức thời $v$ biến đổi điều hòa:",
+          "points": 0.25,
+          "options": [
+            { "text": "cùng pha với li độ $x$.", "is_correct": false },
+            { "text": "ngược pha với li độ $x$.", "is_correct": false },
+            { "text": "sớm pha $\\frac{\\pi}{2}$ so với li độ $x$.", "is_correct": true },
+            { "text": "trễ pha $\\frac{\\pi}{2}$ so với li độ $x$.", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một vật dao động điều hòa với tần số góc $\\omega$. Khi vật có li độ $x$ thì gia tốc của vật được xác định bởi công thức:",
+          "points": 0.25,
+          "options": [
+            { "text": "$a = \\omega^2 x$", "is_correct": false },
+            { "text": "$a = -\\omega x$", "is_correct": false },
+            { "text": "$a = -\\omega^2 x$", "is_correct": true },
+            { "text": "$a = \\omega x^2$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một vật dao động điều hòa với phương trình $x = 8\\cos\\left(2\\pi t - \\frac{\\pi}{6}\\right)$ (cm, $t$ tính bằng s). Tại thời điểm $t = \\frac{1}{3}$ s, li độ của vật là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$0$ cm", "is_correct": true },
+            { "text": "$4$ cm", "is_correct": false },
+            { "text": "$4\\sqrt{3}$ cm", "is_correct": false },
+            { "text": "$-8$ cm", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một vật dao động điều hòa có biên độ $A = 5$ cm và chu kì $T = 0{,}5$ s. Tốc độ cực đại của vật trong quá trình dao động là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$10\\pi$ cm/s", "is_correct": false },
+            { "text": "$20\\pi$ cm/s", "is_correct": true },
+            { "text": "$2{,}5\\pi$ cm/s", "is_correct": false },
+            { "text": "$40\\pi$ cm/s", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một vật dao động điều hòa với tần số góc $\\omega = 5$ rad/s. Khi vật đi qua vị trí có li độ $x = 3$ cm thì tốc độ của vật là $v = 20$ cm/s. Biên độ dao động của vật bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$4$ cm", "is_correct": false },
+            { "text": "$5$ cm", "is_correct": true },
+            { "text": "$7$ cm", "is_correct": false },
+            { "text": "$25$ cm", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một chất điểm có khối lượng $m = 100$ g dao động điều hòa với biên độ $A = 4$ cm và tần số góc $\\omega = 10$ rad/s. Cơ năng dao động của chất điểm là:",
+          "points": 0.25,
+          "options": [
+            { "text": "$0{,}08$ J", "is_correct": false },
+            { "text": "$8$ mJ", "is_correct": true },
+            { "text": "$16$ mJ", "is_correct": false },
+            { "text": "$0{,}8$ mJ", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một vật dao động điều hòa với biên độ $A$. Ở vị trí mà động năng bằng $3$ lần thế năng thì li độ của vật có độ lớn bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$\\frac{A}{4}$", "is_correct": false },
+            { "text": "$\\frac{A}{2}$", "is_correct": true },
+            { "text": "$\\frac{A\\sqrt{2}}{2}$", "is_correct": false },
+            { "text": "$\\frac{A\\sqrt{3}}{2}$", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Nguyên nhân gây ra dao động tắt dần của con lắc trong không khí là do:",
+          "points": 0.25,
+          "options": [
+            { "text": "trọng lực tác dụng lên vật.", "is_correct": false },
+            { "text": "lực cản của môi trường.", "is_correct": true },
+            { "text": "lực kéo về đổi chiều liên tục.", "is_correct": false },
+            { "text": "biên độ dao động quá nhỏ.", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một con lắc có tần số dao động riêng $f_0 = 2$ Hz chịu tác dụng của ngoại lực cưỡng bức tuần hoàn $F = F_0\\cos(\\omega t)$. Để biên độ dao động cưỡng bức của con lắc đạt cực đại thì tần số góc $\\omega$ của ngoại lực bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$2\\pi$ rad/s", "is_correct": false },
+            { "text": "$4\\pi$ rad/s", "is_correct": true },
+            { "text": "$\\pi$ rad/s", "is_correct": false },
+            { "text": "$8\\pi$ rad/s", "is_correct": false }
+          ]
+        },
+        {
+          "question": "Một sóng cơ có tần số $f = 50$ Hz lan truyền trong một môi trường với tốc độ $v = 200$ m/s. Bước sóng của sóng này bằng:",
+          "points": 0.25,
+          "options": [
+            { "text": "$0{,}25$ m", "is_correct": false },
+            { "text": "$4$ m", "is_correct": true },
+            { "text": "$100$ m", "is_correct": false },
+            { "text": "$150$ m", "is_correct": false }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "questions": [
+        {
+          "question": "Một vật nhỏ dao động điều hòa dọc theo trục $Ox$ theo phương trình $x = 10\\cos\\left(2\\pi t - \\frac{\\pi}{3}\\right)$ (cm), với $t$ tính bằng giây. Xét tính đúng sai của các phát biểu sau:",
+          "points": 1,
+          "statements": [
+            { "text": "Chu kì dao động của vật là $T = 1$ s.", "is_true": true },
+            { "text": "Tại thời điểm ban đầu $t = 0$, vật ở vị trí có li độ $x = 5$ cm và đang chuyển động theo chiều âm.", "is_true": false },
+            { "text": "Tốc độ cực đại của vật là $20\\pi$ cm/s.", "is_true": true },
+            { "text": "Độ lớn gia tốc cực đại của vật là $20\\pi^2$ cm/s$^2$.", "is_true": false }
+          ]
+        },
+        {
+          "question": "Một con lắc lò xo gồm vật nhỏ khối lượng $m = 200$ g và lò xo nhẹ có độ cứng $k = 80$ N/m dao động điều hòa theo phương ngang với biên độ $A = 5$ cm. Xét tính đúng sai của các phát biểu sau:",
+          "points": 1,
+          "statements": [
+            { "text": "Tần số góc dao động của con lắc là $\\omega = 20$ rad/s.", "is_true": true },
+            { "text": "Cơ năng dao động của con lắc bằng $0{,}1$ J.", "is_true": true },
+            { "text": "Khi vật có li độ $x = 3$ cm thì động năng của vật bằng $0{,}036$ J.", "is_true": false },
+            { "text": "Tốc độ của vật khi đi qua vị trí cân bằng là $1$ m/s.", "is_true": true }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "short_number",
+      "questions": [
+        {
+          "question": "Một chất điểm thực hiện được $120$ dao động toàn phần trong thời gian $1$ phút. Tần số dao động của chất điểm bằng bao nhiêu Hz?",
+          "points": 0.5,
+          "answer": "2"
+        },
+        {
+          "question": "Một vật dao động điều hòa với biên độ $A = 4$ cm và chu kì $T = 2$ s. Quãng đường vật đi được trong khoảng thời gian $\\Delta t = 5$ s là bao nhiêu cm?",
+          "points": 0.5,
+          "answer": "40"
+        },
+        {
+          "question": "Một vật khối lượng $m = 500$ g dao động điều hòa với phương trình $x = 4\\cos(10t)$ (cm, $t$ tính bằng s). Khi vật ở vị trí cân bằng, động năng của vật bằng bao nhiêu jun (J)?",
+          "points": 0.5,
+          "answer": "0,04"
+        },
+        {
+          "question": "Một hành khách dùng dây treo một chiếc túi nhỏ trên trần xe buýt tạo thành con lắc có chu kì dao động riêng $T_0 = 0{,}8$ s. Xe buýt chạy qua các gờ giảm tốc cách đều nhau $12$ m. Để túi dao động mạnh nhất (cộng hưởng) thì xe buýt đang chạy với tốc độ bằng bao nhiêu m/s?",
+          "points": 0.5,
+          "answer": "15"
+        }
+      ]
+    },
+    {
+      "type": "essay_manual",
+      "questions": [
+        {
+          "question": "Một vật nhỏ dao động điều hòa dọc theo trục $Ox$ có biên độ $A = 8$ cm và chu kì $T = 0{,}4$ s.\na) Tính tần số góc $\\omega$, tốc độ cực đại $v_{\\max}$ và gia tốc cực đại $a_{\\max}$ của vật (lấy $\\pi^2 \\approx 10$).\nb) Tại thời điểm $t = 0$, vật đi qua vị trí cân bằng theo chiều dương. Viết phương trình dao động điều hòa của vật và tính li độ tại thời điểm $t = 0{,}15$ s.",
+          "points": 1.5,
+          "solution": "a) $\\omega = \\frac{2\\pi}{T} = 5\\pi$ rad/s; $v_{\\max} = \\omega A = 40\\pi$ cm/s; $a_{\\max} = \\omega^2 A = 200\\pi^2 \\approx 2000$ cm/s$^2$ ($20$ m/s$^2$).\nb) Tại $t = 0$: $x = 0, v > 0 \\Rightarrow \\varphi = -\\frac{\\pi}{2}$. Phương trình: $x = 8\\cos\\left(5\\pi t - \\frac{\\pi}{2}\\right)$ (cm). Tại $t = 0{,}15$ s: $x = 8\\cos\\left(\\frac{\\pi}{4}\\right) = 4\\sqrt{2}$ cm."
+        },
+        {
+          "question": "Một con lắc lò xo gồm vật nhỏ khối lượng $m = 250$ g gắn vào lò xo nhẹ có độ cứng $k = 100$ N/m, dao động điều hòa theo phương ngang. Kéo vật lệch khỏi vị trí cân bằng một đoạn $3$ cm rồi truyền cho vật vận tốc ban đầu có độ lớn $80$ cm/s dọc theo trục lò xo.\na) Tính cơ năng và biên độ dao động của con lắc.\nb) Tìm li độ $x$ tại vị trí mà động năng bằng $3$ lần thế năng và tính tốc độ của vật khi đi qua vị trí có li độ $x = 4$ cm.",
+          "points": 1.5,
+          "solution": "a) $\\omega = \\sqrt{\\frac{k}{m}} = 20$ rad/s. Biên độ $A = \\sqrt{x_0^2 + \\frac{v_0^2}{\\omega^2}} = \\sqrt{3^2 + 4^2} = 5$ cm $= 0{,}05$ m. Cơ năng $W = \\frac{1}{2}kA^2 = 0{,}125$ J.\nb) $W_d = 3W_t \\Rightarrow W = 4W_t \\Rightarrow |x| = \\frac{A}{2} = 2{,}5$ cm $\\Rightarrow x = \\pm 2{,}5$ cm. Khi $x = 4$ cm: $|v| = \\omega\\sqrt{A^2 - x^2} = 20\\sqrt{25 - 16} = 60$ cm/s $= 0{,}6$ m/s."
+        }
+      ]
+    }
+  ]
+}
