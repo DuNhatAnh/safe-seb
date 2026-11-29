@@ -21,7 +21,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 - **Bàn phím Hóa học** cho câu điền: 2 trang (Nguyên tố / Số & ký hiệu), có → ⇌ ↑ ↓ và điện tích; xem trước công thức với chỉ số dưới (H2SO4 → H₂SO₄). Điện thoại không bật bàn phím riêng.
 - Dạng mới **Điền công thức / phương trình Hóa** (`fill_chem`): chấm phân biệt chữ hoa / thường (CO khác Co), không tính dấu cách, các kiểu mũi tên như nhau.
-- Công thức Hóa trong đề (`$ce{...}$`) hiển thị đúng; chỉ tải thêm khi đề có công thức Hóa.
+- Công thức Hóa trong đề (`$\ce{...}$`) hiển thị đúng; chỉ tải thêm khi đề có công thức Hóa.
 
 ## 1.10 · 2026-11-29
 
