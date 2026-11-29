@@ -17,6 +17,14 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ---
 
+## 1.5 · 2026-11-29
+
+- **Nộp bài xong có lại nút Home** (app Android): thanh trạng thái / điều hướng chỉ bị ẩn khi đang làm bài; nộp bài hoặc thoát khẩn cấp là hiện lại.
+- **Báo trước khi bỏ ghim**: một số điện thoại bật "Yêu cầu mã PIN trước khi bỏ ghim" nên Android khoá máy khi bỏ ghim (cơ chế của Android, app không tắt được). Trang tổng kết báo trước; cách tắt tuỳ chọn này theo hãng ở `docs/android-kiosk.md`.
+- **Hỏi "Bạn có chắc chắn đã hoàn thành bài thi chưa?"** bằng hộp trong trang (Huỷ – làm tiếp / Nộp bài) thay hộp thoại của trình duyệt; báo "còn câu chưa làm" và lỗi mạng khi nộp cũng vậy.
+- **Trang tổng kết sau khi nộp**: tên đề, thí sinh, điểm, điểm câu đạt, số câu đã trả lời, tự luận chờ chấm, thời gian làm, giờ nộp (không hiện đáp án từng câu) + nút **🏠 Về trang chủ**.
+- **App Android: cần gỡ app cũ, cài lại.** Link tải cố định: https://safe-seb.vercel.app/tai-app
+
 ## 1.4 · 2026-11-20
 
 - **App Android giữ ghim màn hình khi đang làm bài**: bị gỡ ghim (giữ Quay lại + Đa nhiệm / vuốt lên giữ) thì bài thi bị che, app tự hỏi "Ghim ứng dụng?" lại tới khi ghim, ghi `GO_GHIM` và tính rời bài (đề bật khoá thì khoá). Chỉ hết ghim khi nộp bài hoặc giám thị nhập mật khẩu thoát khẩn cấp.
