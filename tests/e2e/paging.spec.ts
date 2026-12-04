@@ -49,7 +49,7 @@ test("học sinh: lịch sử từng đề trong modal, 3 lần / trang, mới n
   await expect(rows.first()).toContainText("1/10");
 });
 
-test("admin: kết quả mặc định lọc hôm nay; đổi ngày / tên thí sinh / mã đề", async ({ page }) => {
+test("admin: kết quả mặc định lọc 3 ngày gần nhất; đổi ngày / tên thí sinh / mã đề", async ({ page }) => {
   acceptDialogs(page);
   const [exam] = await seed("exams", [{ title: "Đề lọc kết quả", duration_minutes: 10, questions: [] }]);
   const now = new Date().toISOString();
@@ -62,7 +62,7 @@ test("admin: kết quả mặc định lọc hôm nay; đổi ngày / tên thí 
   await loginAdmin(page);
   await page.locator('.sidebar-item[data-page="pageResults"]').click();
   const rows = page.locator("#resultsTableBody tr");
-  await expect(rows).toHaveCount(3); // mac dinh: hom nay
+  await expect(rows).toHaveCount(3); // mac dinh: 3 ngay gan nhat (bai tu thang 1 bi loc)
   await expect(page.locator("#resultsTableBody")).not.toContainText("dung_tuan_truoc");
   await expect(page.locator("#resultsTableBody")).toContainText("Đề lọc kết quả");
 

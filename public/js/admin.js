@@ -10,7 +10,8 @@ const RULES_KEY = "all";
 let detailIndex = null;    // ket qua dang xem
 let detailExam = null;      // de thi cua ket qua dang xem (de hien noi dung cau tu luan)
 let allEvents = [];         // su co phong thi cua trang dang xem
-const ADMIN_EXAM_PAGE = 10, RESULT_PAGE = 20, EVENT_PAGE = 10;
+// So muc / trang lay tu paging-config.js (PAGING)
+const ADMIN_EXAM_PAGE = PAGING.adminExams, RESULT_PAGE = PAGING.adminResults, EVENT_PAGE = PAGING.adminEvents;
 let adminExamState = { q: "", page: 1, subject: "" }; // subject "" = moi mon
 let resultPage = 1, eventPage = 1;
 let adminSearchTimer = null, resultFilterTimer = null;
@@ -846,15 +847,139 @@ function logFlags(logs) {
     (exits ? ` <span class="badge badge-amber">Thoát khẩn cấp ${exits}</span>` : "");
 }
 
-function renderLogs(logs) {
-  return Array.isArray(logs) && logs.length
-    ? logs.map(log => `
-      <div class="log-row ${VIOLATION_TYPES.includes(log.type) || log.type === "THOAT_KHAN_CAP" ? "log-violation" : ""}">
-        <span style="color: var(--text-muted);">[${escapeHtml(log.time || "--")}]</span>
+// ---- Nhat ky thao tac trong cua so chi tiet: phan trang (PAGING.actionLogs) + loc theo nhom
+const LOG_GROUPS = {
+  all: { label: "Tất cả", match: () => true },
+  answer: { label: "Trả lời", match: l => l.type === "CHON_DAP_AN" || l.type === "NHAP_DAP_AN" },
+  nav: { label: "Chuyển câu / đánh dấu", match: l => ["CHUYEN_CAU", "DANH_DAU", "BO_DANH_DAU"].includes(l.type) },
+  violation: { label: "Vi phạm", match: l => isViolationLog(l) }
+};
+let logView = { logs: [], group: "all", page: 1 };
+
+function isViolationLog(log) {
+  return VIOLATION_TYPES.includes(log.type) || log.type === "THOAT_KHAN_CAP";
+}
+
+function logRowClass(log) {
+  if (isViolationLog(log)) return "log-violation";
+  if (log.type === "CHUYEN_CAU") return "log-nav";
+  if (log.type === "DANH_DAU" || log.type === "BO_DANH_DAU") return "log-flag";
+  return "";
+}
+
+// Mo nhat ky moi (bai lam / su co): ve trang 1, nhom "Tat ca"
+function showLogs(logs) {
+  const list = Array.isArray(logs) ? logs : [];
+  const t0 = Date.parse(list[0]?.timestamp);
+  // Danh so + khoang cach voi dong truoc tinh 1 lan tren toan bo nhat ky (loc / sang trang van dung)
+  logView = {
+    logs: list.map((l, i) => {
+      const t = Date.parse(l.timestamp);
+      const prev = i ? Date.parse(list[i - 1].timestamp) : t;
+      return { ...l, n: i + 1, sinceStart: Number.isFinite(t - t0) ? t - t0 : null, gap: Number.isFinite(t - prev) ? t - prev : null };
+    }),
+    group: "all",
+    page: 1
+  };
+  renderLogPage(1);
+}
+
+function setLogGroup(group) {
+  logView.group = LOG_GROUPS[group] ? group : "all";
+  renderLogPage(1);
+}
+
+function renderLogPage(page) {
+  const box = document.getElementById("modalLogsList");
+  const pager = document.getElementById("modalLogsPager");
+  const size = PAGING.actionLogs;
+  const filtered = logView.logs.filter(LOG_GROUPS[logView.group].match);
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  logView.page = Math.min(Math.max(1, page), pages);
+  const rows = filtered.slice((logView.page - 1) * size, logView.page * size);
+
+  const counts = Object.fromEntries(Object.entries(LOG_GROUPS).map(([k, g]) => [k, logView.logs.filter(g.match).length]));
+  pager.innerHTML = logView.logs.length ? `
+    <div class="log-toolbar">
+      ${Object.entries(LOG_GROUPS).map(([k, g]) => `<button type="button" class="btn btn-sm ${k === logView.group ? "btn-primary" : "btn-outline"}" onclick="setLogGroup('${k}')">${g.label} (${counts[k]})</button>`).join("")}
+    </div>
+    ${pagerHtml({ page: logView.page, size, total: filtered.length }, "renderLogPage")}` : "";
+
+  box.innerHTML = rows.length
+    ? rows.map(log => `
+      <div class="log-row ${logRowClass(log)}">
+        <span class="log-meta">#${log.n} · [${escapeHtml(log.time || "--")}] · ${log.sinceStart === null ? "--" : formatClock(log.sinceStart)} · +${log.gap === null ? "--" : formatDuration(log.gap)}</span>
         <strong>${escapeHtml(log.type)}:</strong>
         <span>${escapeHtml(log.detail)}</span>
       </div>`).join("")
-    : '<p style="color: var(--text-muted);">Không có nhật ký thao tác.</p>';
+    : `<p style="color: var(--text-muted);">${logView.logs.length ? "Không có dòng nào thuộc nhóm này." : "Không có nhật ký thao tác."}</p>`;
+}
+
+// 594600 -> "9:55" (phut:giay tinh tu luc bat dau)
+function formatClock(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+// ---- Tong hop thoi gian (log-summary.js): tung phan, tung cau, canh bao
+function renderTimeSummary(item) {
+  const s = summarizeAttempt(item.action_logs, item.answers);
+  if (s.start === null) return '<p style="color: var(--text-muted);">Không có nhật ký để tính thời gian.</p>';
+  const note = s.precise
+    ? '<p class="field-hint">Tính chính xác từ log chuyển câu: thời gian xem = tổng thời gian câu đó đang mở trên màn hình.</p>'
+    : '<p class="field-hint">⚠️ Bài làm trước khi có log chuyển câu: chỉ <strong>ước lượng</strong> từ khoảng cách giữa các lần trả lời (không biết học sinh đang xem câu nào).</p>';
+
+  const warnings = [];
+  s.fastStreaks.forEach(f => warnings.push(`${f.count} câu liên tiếp (câu ${f.from} → ${f.to}) trả lời dưới 5 giây/câu (trung bình ${formatDuration(f.avgMs)}), không đổi đáp án.`));
+  s.idleGaps.forEach(g => warnings.push(`${formatDuration(g.ms)} không có thao tác nào (từ ${formatClock(g.from - s.start)} đến ${formatClock(g.to - s.start)}${g.beforeType === "NOP_BAI" ? ", ngay trước khi nộp – có thể đang làm tự luận trên giấy" : ""}).`));
+  const flagged = s.questions.filter(q => q.flagged).map(q => q.num);
+  if (flagged.length) warnings.push(`Còn đánh dấu 🚩 lúc nộp: câu ${flagged.join(", ")}.`);
+
+  const partRows = s.parts.map(p => {
+    const first = s.questions.find(q => q.part === p.part);
+    const t = first && first.type ? getType({ type: first.type }) : null;
+    const kind = t ? t.label : "";
+    const manual = !!(t && t.manual);
+    const time = manual && !s.precise ? `${formatDuration(s.afterLastAnswerMs)} <small>(sau câu trả lời cuối đến lúc nộp)</small>` : formatDuration(p.ms);
+    return `<tr><td>${escapeHtml(partLabel(p.part))}</td><td>${escapeHtml(kind)}</td><td>${p.count}</td><td>${time}</td><td>${manual ? "--" : formatDuration(p.answered ? p.ms / p.answered : null)}</td></tr>`;
+  }).join("");
+
+  const qRows = s.questions.map(q => {
+    const fast = q.firstAnswerAfterMs !== null && q.firstAnswerAfterMs < 5000 && !q.changes;
+    return `<tr class="${fast ? "row-fast" : ""}">
+      <td>Câu ${q.num}</td>
+      <td>${escapeHtml(partLabel(q.part))} · ${q.partNum}</td>
+      <td>${s.precise ? q.visits : "--"}</td>
+      <td>${s.precise ? formatDuration(q.viewMs) : "--"}</td>
+      <td>${formatDuration(q.firstAnswerAfterMs)}</td>
+      <td>${q.answerEvents}${q.changes ? ` <small>(đổi ${q.changes})</small>` : ""}</td>
+      <td>${q.flagged ? "🚩" : ""}</td>
+    </tr>`;
+  }).join("");
+
+  const dev = deviceSummary(item.action_logs);
+  const deviceLine = `<div class="device-line">📱 <strong>Thiết bị:</strong> ${dev.device
+    ? escapeHtml(dev.device)
+    : `${escapeHtml(dev.envLabel)} <small>(bài làm trước khi có log đời máy)</small>`}</div>`;
+
+  return `${deviceLine}${note}
+    <div class="time-totals">
+      <span>Tổng thời gian: <strong>${formatDuration(s.totalMs)}</strong></span>
+      <span>Đến lần trả lời đầu: <strong>${formatDuration(s.firstAnswerAt === null ? null : s.firstAnswerAt - s.start)}</strong></span>
+      <span>Trả lời cuối → nộp: <strong>${formatDuration(s.afterLastAnswerMs)}</strong></span>
+    </div>
+    ${warnings.length ? `<div class="alert-box alert-danger time-warnings">${warnings.map(w => `<div>⚠️ ${escapeHtml(w)}</div>`).join("")}</div>` : ""}
+    <div class="table-responsive"><table class="wrap-table time-table">
+      <thead><tr><th>Phần</th><th>Dạng</th><th>Số câu</th><th>Thời gian</th><th>TB / câu</th></tr></thead>
+      <tbody>${partRows}</tbody>
+    </table></div>
+    <details class="time-details">
+      <summary>Chi tiết từng câu</summary>
+      <div class="table-responsive scroll-box" style="max-height: 280px;"><table class="wrap-table time-table">
+        <thead><tr><th>Câu</th><th>Phần · câu</th><th>Lần mở</th><th>Thời gian xem</th><th>Từ lúc mở → chọn</th><th>Lần trả lời</th><th>Cờ</th></tr></thead>
+        <tbody>${qRows}</tbody>
+      </table></div>
+    </details>`;
 }
 
 const EVENT_LABELS = {
@@ -865,16 +990,18 @@ const EVENT_LABELS = {
   MO_KHOA: ["Mở khoá bài thi", "badge-amber"]
 };
 
-// =================================================== BO LOC KET QUA / SU CO (mac dinh: hom nay)
+// =================================================== BO LOC KET QUA / SU CO (mac dinh: RESULT_FILTER_DEFAULT_DAYS ngay gan nhat)
 function localDateValue(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function setFilterDate(offsetDays) {
-  document.getElementById("filterDate").value = offsetDays === null ? "" : localDateValue(offsetDays);
-  applyResultFilters();
+// fromOffset / toOffset: so ngay so voi hom nay (0 = hom nay, -1 = hom qua); null = bo trong (khong gioi han)
+function setFilterRange(fromOffset, toOffset, reload = true) {
+  document.getElementById("filterFrom").value = fromOffset === null ? "" : localDateValue(fromOffset);
+  document.getElementById("filterTo").value = toOffset === null ? "" : localDateValue(toOffset);
+  if (reload) applyResultFilters();
 }
 
 function onResultFilterInput() {
@@ -886,15 +1013,17 @@ function applyResultFilters() {
   loadResults(1);
 }
 
-// Dieu kien loc dang PostgREST cho 1 cot thoi gian; ngay theo gio may admin (00:00 -> 24:00)
+// Dieu kien loc dang PostgREST cho 1 cot thoi gian; ngay theo gio may admin.
+// "Tu ngay" tinh tu 00:00, "Den ngay" tinh het ngay do (< 00:00 ngay hom sau). Bo trong = khong gioi han.
 function resultFilterQuery(timeColumn) {
   const parts = [];
-  const date = document.getElementById("filterDate").value;
-  if (date) {
-    const start = new Date(`${date}T00:00:00`);
-    const end = new Date(start);
+  const from = document.getElementById("filterFrom").value;
+  const to = document.getElementById("filterTo").value;
+  if (from) parts.push(`${timeColumn}=gte.${pgValue(new Date(`${from}T00:00:00`).toISOString())}`);
+  if (to) {
+    const end = new Date(`${to}T00:00:00`);
     end.setDate(end.getDate() + 1);
-    parts.push(`${timeColumn}=gte.${pgValue(start.toISOString())}`, `${timeColumn}=lt.${pgValue(end.toISOString())}`);
+    parts.push(`${timeColumn}=lt.${pgValue(end.toISOString())}`);
   }
   const student = document.getElementById("filterStudent").value.trim().replace(/[*%,()"]/g, " ");
   if (student) parts.push(`student_name=ilike.${pgValue(`*${student}*`)}`);
@@ -934,15 +1063,19 @@ function viewEventLogs(i) {
   document.getElementById("modalTitle").textContent = `${ev.student_name} — sự cố lúc ${new Date(ev.created_at).toLocaleString("vi-VN")}`;
   document.getElementById("modalAnswersList").innerHTML = `<p>${escapeHtml(ev.detail)}</p>`;
   document.getElementById("gradeBar").style.display = "none";
-  document.getElementById("modalLogsList").innerHTML = renderLogs(ev.action_logs);
+  // Su co (thoat khan cap...) khong co bai lam -> khong tinh thoi gian tung cau
+  document.getElementById("modalTimeSection").style.display = "none";
+  document.getElementById("modalLogsHeading").textContent = "2. Nhật ký thao tác (Action Logs)";
+  showLogs(ev.action_logs);
   openModal("detailModal");
 }
 
 async function loadResults(page = resultPage) {
   resultPage = page;
-  if (!document.getElementById("filterDate").dataset.init) {
-    document.getElementById("filterDate").dataset.init = "1";
-    document.getElementById("filterDate").value = localDateValue(0); // mac dinh hom nay
+  const filterFrom = document.getElementById("filterFrom");
+  if (!filterFrom.dataset.init) {
+    filterFrom.dataset.init = "1";
+    setFilterRange(1 - RESULT_FILTER_DEFAULT_DAYS, 0, false); // mac dinh: N ngay gan nhat (tinh ca hom nay)
   }
   loadEvents(1);
   const tbody = document.getElementById("resultsTableBody");
@@ -957,10 +1090,14 @@ async function loadResults(page = resultPage) {
     tbody.innerHTML = allResultsData.length
       ? allResultsData.map((res, i) => {
         const pending = (res.answers || []).filter(e => e.pending).length;
+        const dev = deviceSummary(res.action_logs);
+        // Dong nho duoi ten: ban app / web + doi may (lay tu log THIET_BI, bo phan "· Ban ..." vi da co nhan)
+        const devText = dev.device ? dev.device.split(" · Bản")[0] : "";
         return `
         <tr>
           <td>#${res.id}</td>
-          <td><strong>${escapeHtml(res.student_name)}</strong></td>
+          <td><strong>${escapeHtml(res.student_name)}</strong>
+            ${dev.env ? `<div class="device-cell"><span class="badge ${dev.env === "app" ? "badge-blue" : "badge-muted"}">${dev.env === "app" ? "App" : dev.env === "seb" ? "SEB" : "Web"}</span>${devText ? ` ${escapeHtml(devText)}` : ""}</div>` : ""}</td>
           <td>${escapeHtml(titles[res.exam_id] || (res.exam_id ? `Đề #${res.exam_id} (đã xoá)` : "--"))}</td>
           <td><span class="badge badge-blue">${fmtNum(Number(res.score))} / 10</span></td>
           <td>${pending ? `<span class="badge badge-amber">Chờ chấm ${pending} câu</span>` : '<span class="badge badge-green">Đã chấm</span>'}${logFlags(res.action_logs)}</td>
@@ -969,7 +1106,7 @@ async function loadResults(page = resultPage) {
           <td><button class="btn btn-outline btn-sm" onclick="viewResultDetail(${i})">${pending ? "Chấm bài" : "Xem"}</button></td>
         </tr>`;
       }).join("")
-      : '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Không có bài nộp nào theo bộ lọc (mặc định: hôm nay).</td></tr>';
+      : `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Không có bài nộp nào theo bộ lọc (mặc định: ${RESULT_FILTER_DEFAULT_DAYS} ngày gần nhất).</td></tr>`;
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--danger);">Lỗi tải kết quả thi.</td></tr>';
   }
@@ -984,7 +1121,10 @@ async function viewResultDetail(index) {
   renderResultAnswers();
   openModal("detailModal");
 
-  document.getElementById("modalLogsList").innerHTML = renderLogs(item.action_logs);
+  document.getElementById("modalTimeSection").style.display = "";
+  document.getElementById("modalTimeSummary").innerHTML = renderTimeSummary(item);
+  document.getElementById("modalLogsHeading").textContent = "3. Nhật ký thao tác (Action Logs)";
+  showLogs(item.action_logs);
 
   // Tai de de hien noi dung + loi giai cau tu luan cho giao vien
   if ((item.answers || []).some(e => QUESTION_TYPES[e.type]?.manual) && item.exam_id) {

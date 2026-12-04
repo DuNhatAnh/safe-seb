@@ -14,8 +14,10 @@
   },
   "files": [
     "public/js/types.d.ts",
+    "public/js/paging-config.js",
     "public/js/app.js",
     "public/js/question-types.js",
+    "public/js/log-summary.js",
     "public/js/lockdown.js",
     "public/js/exam.js",
     "public/js/admin.js",
