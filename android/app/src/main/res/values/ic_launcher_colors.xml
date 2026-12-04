@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nen bieu tuong app = mau chu dao cua web (#1d4ed8) -->
-    <color name="ic_launcher_background">#1D4ED8</color>
+    <!-- Nen bieu tuong app = mau kem cua logo con cu (public/img/logo.png); hinh cu o drawable-nodpi/ic_launcher_foreground.png -->
+    <color name="ic_launcher_background">#FCF3E0</color>
 </resources>

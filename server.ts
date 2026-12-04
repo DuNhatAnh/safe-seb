@@ -81,5 +81,5 @@ server.on("error", (err: NodeJS.ErrnoException) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Server Safe Exam dang chay tai: http://localhost:${PORT}${DEV ? " (dev)" : ""}`);
+  console.log(`Server OWL SEB dang chay tai: http://localhost:${PORT}${DEV ? " (dev)" : ""}`);
 });

@@ -31,7 +31,7 @@ Code cũ đã theo các quy tắc dưới đây — không đổi tên hàng lo�
 | TS chứa class (`lib/`) | `PascalCase.ts`, trùng tên class | `AttemptService.ts`, `ExamRepository.ts` |
 | TS chứa hàm tiện ích | `camelCase.ts` | `examPassword.ts`, `secureCompare.ts` |
 | JS trình duyệt (`public/js/`) | `kebab-case.js` | `question-types.js`, `lockdown.js` |
-| HTML, CSS, ảnh | `kebab-case` | `seb-quit.html`, `logo.svg` |
+| HTML, CSS, ảnh | `kebab-case` | `seb-quit.html`, `logo.png` |
 | Kotlin (`android/`) | `PascalCase.kt`, trùng tên class | `KioskManager.kt` |
 | Tài nguyên Android (`res/`) | `snake_case` (Android bắt buộc) | `ic_launcher_foreground.xml` |
 | Migration | `NNNN_<bảng>_<việc>.sql`, số tăng dần 4 chữ số | `0012_exam_results_add_score.sql` |

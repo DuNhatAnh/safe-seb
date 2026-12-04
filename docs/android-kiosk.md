@@ -2,10 +2,10 @@
 
 ## Cách dùng (không cần cài đặt gì)
 
-1. Trên điện thoại Android, mở trang đăng nhập hệ thống thi → bấm **Tải app Safe Exam (.apk)**
+1. Trên điện thoại Android, mở trang đăng nhập hệ thống thi → bấm **Tải app OWL SEB (.apk)**
    (hoặc mở thẳng link: https://github.com/DuNhatAnh/safe-seb/releases/download/apk-latest/safe-exam.apk).
 2. Mở file vừa tải → **Cài đặt** (nếu được hỏi, cho phép cài từ "nguồn không xác định").
-3. Mở app **Safe Exam** → khi Android hỏi **"Ghim ứng dụng?"** bấm **Ghim / OK** → đăng nhập, làm bài.
+3. Mở app **OWL SEB** → khi Android hỏi **"Ghim ứng dụng?"** bấm **Ghim / OK** → đăng nhập, làm bài.
 
 Khi đã ghim: không có Home, đa nhiệm, thanh thông báo. Android vẫn cho học sinh thao tác gỡ ghim (giữ Back + đa nhiệm / vuốt lên giữ),
 nhưng **đang làm bài mà bị gỡ ghim thì app tự hiện lại hộp "Ghim ứng dụng?"** (mỗi vài giây tới khi ghim), bài thi bị che, ghi `GO_GHIM`
@@ -36,7 +36,7 @@ File `.apk` do GitHub tự build mỗi khi code trong `android/` thay đổi (`.
 
 # Tuỳ chọn: khoá cứng hẳn (Device Owner)
 
-Khi app **Safe Exam** là *Device Owner* (chủ quản lý thiết bị), điện thoại bị khoá thật trong lúc mở app:
+Khi app **OWL SEB** là *Device Owner* (chủ quản lý thiết bị), điện thoại bị khoá thật trong lúc mở app:
 
 - Không có nút Home, đa nhiệm, thanh thông báo, menu giữ nút nguồn. **Không gỡ ghim được.**
 - Cấm khởi động vào Safe mode, cấm khôi phục cài đặt gốc từ Cài đặt, cấm thêm người dùng.
@@ -67,7 +67,7 @@ Chỉ cần khi muốn chặn cả việc gỡ ghim. Không làm bước này th
 
    Thành công sẽ in `Success: Device owner set to package com.safe.exam`.
    Báo lỗi *"already some accounts on the device"* → quay lại phần Yêu cầu, gỡ hết tài khoản.
-6. Kiểm tra: `adb shell dpm list-owners` có dòng `com.safe.exam`. Rút cáp, mở app **Safe Exam**: màn hình bị khoá ngay.
+6. Kiểm tra: `adb shell dpm list-owners` có dòng `com.safe.exam`. Rút cáp, mở app **OWL SEB**: màn hình bị khoá ngay.
 
 ## Dùng hằng ngày
 

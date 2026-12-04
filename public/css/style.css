@@ -696,7 +696,7 @@ body.exam-locked input, body.exam-locked textarea { user-select: text; -webkit-u
 .chem-preview:empty::before { content: "Xem trước công thức"; color: var(--text-muted); font-size: 0.85rem; }
 .sci-preview:empty::before { content: "Xem trước số"; }
 
-/* Logo: khien + dau tick (public/img/logo.svg) */
+/* Logo: con cu xanh nuoc bien (public/img/logo.png) */
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-logo { width: 28px; height: 28px; flex-shrink: 0; display: block; }
 .login-logo { display: block; width: 56px; height: 56px; margin: 0 auto 12px; }
