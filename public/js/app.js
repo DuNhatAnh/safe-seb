@@ -374,6 +374,63 @@ const SettingsService = {
   }
 };
 
+// 10b. Thiet bi thi sinh dang dung (ghi log THIET_BI khi vao bai) - doc tu User-Agent cua trinh duyet / WebView.
+// Ham thuan, khong dung DOM (unit test: tests/device-info.test.ts).
+// Chrome Android ban moi rut gon User-Agent (doi may thanh "K") -> lockdown.js hoi them userAgentData (model that).
+const DEVICE_BRANDS = [
+  { re: /^SM-|^GT-|^Galaxy/i, brand: "Samsung" }, { re: /^CPH|^OPPO/i, brand: "OPPO" }, { re: /^RMX/i, brand: "realme" },
+  { re: /^V\d{4}|^vivo/i, brand: "vivo" }, { re: /^Redmi|^M\d{4}[A-Z]|^\d{4,5}[A-Z0-9]{3,}$|^Mi |^POCO|^Xiaomi/i, brand: "Xiaomi" },
+  { re: /^Pixel/i, brand: "Google" }, { re: /^TECNO|^Infinix|^itel/i, brand: "Transsion" }, { re: /^Nokia/i, brand: "Nokia" },
+  { re: /^moto/i, brand: "Motorola" }, { re: /^ASUS|^ZenFone/i, brand: "ASUS" },
+  { re: /^HUAWEI|^ELE-|^VOG-|^ANE-|^MAR-/i, brand: "Huawei" }, { re: /^HONOR/i, brand: "Honor" }
+];
+
+// Hang may tu ten doi may ("SM-A536E" -> "Samsung"); khong nhan ra -> ""
+function deviceBrand(model) {
+  const hit = DEVICE_BRANDS.find(b => b.re.test(String(model || "")));
+  return hit ? hit.brand : "";
+}
+
+function parseDeviceInfo(userAgent) {
+  const ua = String(userAgent || "");
+  const info = { os: "", model: "", brand: "", browser: "", webview: / wv\)|; wv\b/.test(ua) };
+  let m;
+  if ((m = /Android ([\d.]+)(?:; ([^;)]+?))?(?: Build\/[^;)]*)?[;)]/.exec(ua))) {
+    info.os = `Android ${m[1]}`;
+    const model = (m[2] || "").trim();
+    if (model && model !== "K" && !/^(Linux|U|wv|[a-z]{2}[-_][A-Z]{2})$/.test(model)) info.model = model;
+  } else if ((m = /(iPhone|iPad|iPod).*? OS (\d+[_\d]*)/.exec(ua))) {
+    info.os = `iOS ${m[2].replace(/_/g, ".")}`;
+    info.model = m[1];
+    info.brand = "Apple";
+  } else if ((m = /Windows NT ([\d.]+)/.exec(ua))) {
+    info.os = m[1] === "10.0" ? "Windows 10/11" : `Windows NT ${m[1]}`;
+  } else if (/Mac OS X/.test(ua)) {
+    info.os = "macOS";
+  } else if (/CrOS/.test(ua)) {
+    info.os = "ChromeOS";
+  } else if (/Linux/.test(ua)) {
+    info.os = "Linux";
+  }
+  if (info.model && !info.brand) info.brand = deviceBrand(info.model);
+  const browsers = [
+    { re: /EdgA?\/(\d+)/, name: "Edge" }, { re: /SamsungBrowser\/(\d+)/, name: "Samsung Internet" }, { re: /OPR\/(\d+)/, name: "Opera" },
+    { re: /(?:CocCoc|coc_coc_browser)\/(\d+)/, name: "Cốc Cốc" }, { re: /(?:Firefox|FxiOS)\/(\d+)/, name: "Firefox" },
+    { re: /(?:Chrome|CriOS)\/(\d+)/, name: "Chrome" }, { re: /Version\/(\d+).*Safari/, name: "Safari" }
+  ];
+  for (const { re, name } of browsers) {
+    const b = re.exec(ua);
+    if (b) { info.browser = `${name} ${b[1]}`; break; }
+  }
+  return info;
+}
+
+// "Samsung SM-A536E · Android 13" (model rong -> chi he dieu hanh)
+function deviceLabel(info) {
+  const name = [info.brand && !String(info.model).startsWith(info.brand) ? info.brand : "", info.model].filter(Boolean).join(" ");
+  return [name || "Không rõ đời máy", info.os].filter(Boolean).join(" · ");
+}
+
 // 11. Bo theo doi thao tac lam bai (Action Tracker)
 // savedLogs: nhat ky cu (khoi phuc ban nhap). onLog: goi sau moi lan ghi (de luu nhap).
 class ActionTracker {
@@ -417,12 +474,13 @@ const VIOLATION_TYPES = ["ROI_MAN_HINH", "MAT_TIEU_DIEM", "THOAT_TOAN_MAN_HINH",
 // 12. Quan ly bo nho tam LocalStorage
 const StorageHelper = {
   // lock: { leaves, locked } so lan roi bai + bai dang bi khoa (tai lai trang khong go duoc khoa)
+  // flags: { [questionIndex]: true } cau thi sinh danh dau de xem lai
   // Ban nhap gan voi DE + THI SINH: cung 1 trinh duyet, thi sinh khac khong thay / khong mo duoc bai cua nhau
   key: (examId, student) => `safe_exam_draft_${examId}_${student}`,
 
-  saveDraft(examId, student, answers, deadline, logs = null, lock = null) {
+  saveDraft(examId, student, answers, deadline, logs = null, lock = null, flags = null) {
     try {
-      localStorage.setItem(this.key(examId, student), JSON.stringify({ answers, deadline, logs, lock, savedAt: Date.now() }));
+      localStorage.setItem(this.key(examId, student), JSON.stringify({ answers, deadline, logs, lock, flags, savedAt: Date.now() }));
     } catch (e) {
       console.warn("Khong the luu nhap:", e);
     }

@@ -86,6 +86,7 @@ const Lockdown = {
 
     const env = this.env();
     this.log("MOI_TRUONG", `Môi trường thi: ${env === "SEB" ? "Safe Exam Browser" : env === "ANDROID_KIOSK" ? "Ứng dụng Android (Kiosk)" : "Trình duyệt web"}`, false);
+    this.logDevice(env);
     this.logAccessibilityApps();
     this.enterFullscreen().then(() => this.check());
   },
@@ -218,6 +219,34 @@ const Lockdown = {
     if (this.needFullscreen()) return false;
     const sw = (window.screen && window.screen.width) || 0;
     return sw > 0 && window.innerWidth > 0 && window.innerWidth < sw * 0.7;
+  },
+
+  // Ghi log THIET_BI (khong tinh vi pham): doi may + he dieu hanh + ban app / ban web.
+  // Chi ghi thong tin, khong doi bat ky co che khoa nao.
+  logDevice(env) {
+    try {
+      const info = parseDeviceInfo(navigator.userAgent);
+      let appVersion = "";
+      try {
+        if (window.KioskBridge && typeof window.KioskBridge.appVersion === "function") appVersion = String(window.KioskBridge.appVersion() || "");
+      } catch (e) { }
+      const where = env === "ANDROID_KIOSK" ? `Bản app Android${appVersion ? ` v${appVersion}` : ""}`
+        : env === "SEB" ? "Bản Safe Exam Browser"
+          : `Bản web${info.browser ? ` (${info.browser})` : ""}`;
+      const write = () => this.log("THIET_BI", `${deviceLabel(info)} · ${where}`, false);
+      // Chrome Android rut gon User-Agent -> hoi doi may that qua userAgentData (khong co thi ghi nhu tren)
+      const uaData = /** @type {any} */ (navigator).userAgentData;
+      if (!info.model && uaData && typeof uaData.getHighEntropyValues === "function") {
+        uaData.getHighEntropyValues(["model", "platformVersion"]).then(v => {
+          if (v && v.model) {
+            info.model = String(v.model);
+            info.brand = deviceBrand(info.model);
+          }
+          if (v && v.platformVersion && /^Android/.test(info.os)) info.os = `Android ${String(v.platformVersion).split(".")[0]}`;
+          write();
+        }, write);
+      } else write();
+    } catch (e) { }
   },
 
   // App Android: ghi ten cac ung dung tro nang dang bat (doc man hinh, tu bam, giai bai AI...) - khong tinh vi pham
