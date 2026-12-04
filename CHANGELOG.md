@@ -17,6 +17,18 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ---
 
+## 1.13 · 2026-12-04
+
+- **Ghi log mọi lần chuyển câu** (Câu tiếp / Câu trước / bấm bảng số câu) kèm số giây ở câu vừa rời; log trả lời ghi rõ **đổi đáp án** ("chọn D (đổi từ B)", "nhập "0,6" (trước: "0,5")").
+- **Đánh dấu câu 🚩** để quay lại: cờ hiện ở bảng số câu, giữ khi tải lại trang; lúc nộp nhắc còn câu đang đánh dấu (không chặn nộp).
+- Dưới nút **Câu tiếp**: số câu đã trả lời, **chưa làm**, đang đánh dấu.
+- Ghi **thiết bị** khi vào bài: đời máy, Android / iOS, **bản app hay bản web** (kèm phiên bản app / trình duyệt). Trang Kết quả hiện nhãn App / Web dưới tên thí sinh.
+- Admin › Xem chi tiết: mục mới **Thời gian làm bài** — thời gian từng phần, từng câu (số lần mở, thời gian xem, từ lúc mở đến lúc chọn), cảnh báo trả lời liên tiếp quá nhanh / khoảng lâu không thao tác. Bài cũ hiện số **ước lượng**.
+- Nhật ký thao tác trong Xem chi tiết **phân trang** (30 dòng / trang) và lọc theo nhóm (Trả lời / Chuyển câu / Vi phạm).
+- Trang Kết quả & nhật ký: lọc theo **khoảng ngày**, **mặc định 3 ngày gần nhất**. Số mục / trang của mọi danh sách gom vào 1 file cấu hình.
+- Sửa: nhập đáp án bằng bàn phím số rồi chuyển câu ngay thì không có dòng log.
+- Không đổi app Android: **không cần cài lại app**.
+
 ## 1.12 · 2026-11-29
 
 - **Bàn phím số khoa học** cho câu điền (Vật lí): phím **×10ⁿ** để nhập số rất lớn / rất nhỏ như 1,6×10⁻¹⁹; xem trước số mũ ngay dưới ô; số nhập dở (vd thiếu số mũ) được báo sai định dạng.
