@@ -10,12 +10,16 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 | **Cập nhật nhỏ**: sửa lỗi, thêm / chỉnh chức năng, đổi giao diện — học sinh vẫn dùng như cũ | tăng số **sau** dấu chấm | 1.0 → 1.1 → 1.2 |
 | **Cập nhật lớn**: đổi cách thi / đăng nhập, thay đổi lớn về khoá máy, bắt buộc mọi người làm lại từ đầu | tăng số **trước** dấu chấm, số sau về 0 | 1.5 → 2.0 |
 
-- Tăng phiên bản: `npm run version:small` (nhỏ) hoặc `npm run version:big` (lớn) — tự sửa `VERSION` và thêm mục mới (kèm ngày) ở đầu file này để ghi lại thay đổi.
+- **Gom nhiều việc vào 1 phiên bản.** Mỗi PR (`feat`/`fix`) chỉ thêm 1 dòng vào mục **Chưa phát hành** bên dưới, **không** tăng `VERSION`.
+- **Phát hành** khi: người dùng yêu cầu ("phát hành"), **hoặc** đợt đó có sửa app Android (`android/`) — vì file `.apk` và việc chặn app cũ dựa vào số phiên bản.
+- Phát hành: `npm run version:small` (nhỏ) hoặc `npm run version:big` (lớn) — tự sửa `VERSION` và biến mục **Chưa phát hành** thành mục phiên bản mới (kèm ngày).
 - Mỗi lần deploy, các mục trong file này được **đồng bộ vào bảng `app_versions`** (trang admin › Phiên bản). Mục có dòng "**App Android: cần gỡ app cũ, cài lại.**" → app Android cũ hơn phiên bản đó bị chặn, phải tải bản mới (chỉ chặn khi file .apk mới đã build xong).
-- Mỗi lần đưa lên (push) có thay đổi cho người dùng thì **phải tăng phiên bản**, để nhìn số là biết đang dùng bản nào.
+- Giữa hai lần phát hành, bản đang chạy nhận biết bằng **mã commit** ở cuối trang ("Phiên bản 1.14 · abc1234").
 - Có sửa app Android (thư mục `android/`) → học sinh phải **gỡ app cũ, cài lại** bản mới. Ghi rõ trong mục của phiên bản đó.
 
 ---
+
+## Chưa phát hành
 
 ## 1.14 · 2026-12-04
 

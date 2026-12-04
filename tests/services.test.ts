@@ -816,6 +816,21 @@ test("tăng phiên bản: mục mới luôn chèn lên đầu (sau ---), kể c�
   assert.ok(noMarker.indexOf("## 1.1") < noMarker.indexOf("## 1.0"), noMarker);
 });
 
+// Phat hanh gom: moi PR ghi vao "## Chưa phát hành", khi tang phien ban muc do thanh muc cua phien ban moi
+test("tăng phiên bản: gom mục 'Chưa phát hành' thành phiên bản mới, để lại mục rỗng ở trên; parser bỏ qua mục rỗng", () => {
+  const lf = "# Lịch sử\n\n---\n\n## Chưa phát hành\n\n- việc A\n- việc B\n\n## 1.1 · 2026-11-20\n\n- cũ\n";
+  const want = "# Lịch sử\n\n---\n\n## Chưa phát hành\n\n## 1.2 · 2026-11-30\n\n- việc A\n- việc B\n\n## 1.1 · 2026-11-20\n\n- cũ\n";
+  assert.equal(addChangelogEntry(lf, "1.2", "2026-11-30", "small"), want);
+  assert.equal(addChangelogEntry(lf.replace(/\n/g, "\r\n"), "1.2", "2026-11-30", "small"), want.replace(/\n/g, "\r\n"));
+  // Muc rong -> dong mau de dien tay
+  const empty = addChangelogEntry("---\n\n## Chưa phát hành\n\n## 1.1 · 2026-11-20\n\n- cũ\n", "1.2", "2026-11-30", "small");
+  assert.match(empty, /## Chưa phát hành\n\n## 1\.2 · 2026-11-30\n\n- \(ghi thay đổi ở đây\)\n\n## 1\.1/);
+  // Muc "Chua phat hanh" khong phai phien ban: khong dong bo vao app_versions, khong dinh vao muc 1.1
+  const entries = parseChangelog(lf);
+  assert.deepEqual(entries.map(e => e.version), ["1.1"]);
+  assert.equal(entries[0].notes, "- cũ");
+});
+
 test("CHANGELOG.md: các mục phiên bản xếp mới nhất trước", () => {
   const text = fs.readFileSync(path.join(import.meta.dirname, "..", "CHANGELOG.md"), "utf8");
   const versions = [...text.matchAll(/^## (\d+\.\d+) · /gm)].map(m => m[1]);
