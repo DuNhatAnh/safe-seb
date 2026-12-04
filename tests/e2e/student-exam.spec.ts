@@ -279,14 +279,53 @@ test("app Android báo có bong bóng chat / mất tiêu điểm → che bài th
   await expect(page.locator("#shieldTitle")).toHaveText("BÀI THI ĐÃ BỊ KHOÁ"); // van khoa: can giam thi
 });
 
+// Gia lap da qua khoang 8 giay dau bai / sau khi ghim (Lockdown khai bao bang const -> goi theo ten)
+const pastPinGrace = (page: Page) => page.evaluate("Lockdown.startedAt = Lockdown.pinnedAt = Date.now() - 60000");
+
 test("app Android báo có cửa sổ nổi (đề không khoá): hiện màn che bảo tắt bong bóng chat, tắt xong quay lại làm tiếp", async ({ page }) => {
   await startExam(page, "hs_cua_so_noi");
+  await pastPinGrace(page);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("safeexam-native", { detail: { type: "overlay" } })));
   await expect(page.locator("#viewShield")).toBeVisible();
   await expect(page.locator("#shieldReason")).toContainText("bong bóng chat");
   expect(await page.evaluate("tracker.getLogs().map(l => l.type)")).toContain("CUA_SO_NOI");
   await page.locator("#btnShieldResume").click();
   await expect(page.locator("#viewShield")).toBeHidden();
+});
+
+// Loi that (bai #18, #19, #26): thong bao "Da ghim ung dung" cua Android de len man hinh vai giay sau khi ghim
+// -> app bao "overlay" -> trang che bai, tinh roi bai (de bat khoa thi khoa ngay giay thu 4), ghi vi pham CUA_SO_NOI
+test("cửa sổ nổi trong 8 giây đầu / vừa ghim (thông báo ghim của Android): không che bài, không vi phạm, không khoá; sau đó vẫn bắt như cũ", async ({ page }) => {
+  await updateRow("exams", examId, { lock_on_leave: true });
+  await startExam(page, "hs_vua_ghim");
+  const native = (type: string) => page.evaluate(t => window.dispatchEvent(new CustomEvent("safeexam-native", { detail: { type: t } })), type);
+  const logs = () => page.evaluate("tracker.getLogs()") as Promise<{ type: string; detail: string }[]>;
+
+  // Vua vao bai: 2 lan cham bi thong bao ghim che (giong bai #26: giay 4 va giay 6)
+  await native("overlay");
+  await native("overlay");
+  await expect(page.locator("#viewShield")).toBeHidden();
+  let list = await logs();
+  expect(list.map(l => l.type)).not.toContain("CUA_SO_NOI");
+  expect(list.filter(l => l.type === "CUA_SO_HE_THONG")).toHaveLength(2);
+  expect(await page.evaluate("Lockdown.leaves")).toBe(0);
+  expect(await page.evaluate("Lockdown.locked")).toBe(false);
+  await answerCurrent(page, FULL_EXAM_RIGHT[0]); // van lam bai binh thuong
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+
+  // Bi go ghim roi ghim lai: thong bao ghim hien lai -> 8 giay dau sau khi ghim lai cung bo qua
+  await pastPinGrace(page);
+  await native("pinned");
+  await native("overlay");
+  await expect(page.locator("#viewShield")).toBeHidden();
+
+  // Qua 8 giay: cua so noi that (bong bong chat) -> bat nhu cu: vi pham + che + de bat khoa thi khoa
+  await pastPinGrace(page);
+  await native("overlay");
+  await expect(page.locator("#viewShield")).toBeVisible();
+  await expect(page.locator("#shieldTitle")).toHaveText("BÀI THI ĐÃ BỊ KHOÁ");
+  list = await logs();
+  expect(list.map(l => l.type)).toContain("CUA_SO_NOI");
 });
 
 test("điện thoại: chạm giữ lâu ghi GIU_LAU (không tính vi phạm), không ghi \"Bấm chuột phải\"; chuột phải thật vẫn ghi CHUOT_PHAI", async ({ page }) => {

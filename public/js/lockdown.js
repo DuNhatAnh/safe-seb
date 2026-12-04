@@ -9,6 +9,12 @@
 // So lan duoc roi bai ma chi bi canh bao. 0 = roi bai (thoat toan man hinh, chuyen cua so / tab,
 // tai lai trang) la KHOA NGAY, chi giam thi nhap ma cua de moi mo duoc.
 const FREE_LEAVES = 0;
+// Vai giay dau sau khi vao bai / vua ghim man hinh, Android hien thong bao "Da ghim ung dung" de len man hinh bai thi
+// -> app bao "overlay" du hoc sinh khong mo gi (bai #18, #19, #26: CUA_SO_NOI o giay 4-6, sau do khong lap lai).
+// Trong khoang nay: chi ghi CUA_SO_HE_THONG (khong vi pham, khong che bai, khong tinh roi bai).
+// Van an toan: app Android VAN CHAN moi cu cham bi che (MainActivity.dispatchTouchEvent); bong bong chat that
+// van con sau khoang nay nen lan cham tiep theo bi bat nhu cu.
+const PIN_GRACE_MS = 8000;
 
 const Lockdown = {
   active: false,
@@ -48,6 +54,8 @@ const Lockdown = {
   nativeSplit: false,   // app bao dang chia doi man hinh
   nativeUnpinned: false, // app bao man hinh CHUA / KHONG CON duoc ghim
   wasPinned: false,      // da tung ghim trong luot nay (go ghim sau do moi tinh la roi bai)
+  startedAt: 0,          // luc vao bai (start)
+  pinnedAt: 0,           // luc vua chuyen sang ghim (app bao "pinned" sau khi chua ghim / bi go ghim)
   shrunk: false,        // cua so bai thi bi hep di nhieu (chia doi man hinh / thu nho cua so)
   hiddenAt: 0,          // thoi diem roi bai (tinh so giay roi bai)
   // Loai con tro cua lan cham / bam gan nhat: "touch" (dien thoai) / "mouse" / "pen"
@@ -60,6 +68,8 @@ const Lockdown = {
     this.nativeSplit = false;
     this.nativeUnpinned = false;
     this.wasPinned = false;
+    this.startedAt = Date.now();
+    this.pinnedAt = 0;
     // App Android ban moi: hoi ngay trang thai ghim (khong cho tin hieu - tin hieu co the den truoc khi trang san sang)
     try {
       if (window.KioskBridge && typeof window.KioskBridge.isPinned === "function") {
@@ -105,6 +115,11 @@ const Lockdown = {
 
   state() {
     return { leaves: this.leaves, locked: this.locked };
+  },
+
+  // Dang trong PIN_GRACE_MS dau tinh tu luc vao bai hoac luc vua ghim lai
+  inPinGrace() {
+    return Date.now() - Math.max(this.startedAt, this.pinnedAt) < PIN_GRACE_MS;
   },
 
   // Ghi nhan 1 lan roi bai; qua FREE_LEAVES lan -> khoa bai
@@ -371,6 +386,11 @@ const Lockdown = {
     const onNative = e => {
       const type = e.detail && e.detail.type;
       if (type === "overlay") {
+        if (this.inPinGrace()) {
+          // Thong bao ghim cua Android (xem PIN_GRACE_MS): chi ghi lai, khong che bai / khong tinh roi bai
+          this.log("CUA_SO_HE_THONG", "Chạm lúc thông báo \"Đã ghim ứng dụng\" của Android còn trên màn hình (vừa vào bài / vừa ghim) – không tính vi phạm", false);
+          return;
+        }
         this.nativeOverlay = true;
         this.log("CUA_SO_NOI", "Có bong bóng chat / cửa sổ nổi của ứng dụng khác trên màn hình bài thi");
       } else if (type === "blur") {
@@ -379,6 +399,8 @@ const Lockdown = {
       } else if (type === "focus") {
         this.nativeBlur = false;
       } else if (type === "pinned") {
+        // App chi bao "pinned" khi vua chuyen sang ghim -> thong bao ghim cua Android sap hien
+        this.pinnedAt = Date.now();
         this.wasPinned = true;
         this.nativeUnpinned = false;
       } else if (type === "unpinned") {
