@@ -254,7 +254,10 @@ const QUESTION_TYPES = {
     },
 
     update(q, prev, el) {
-      return { value: Number(el.dataset.ans), log: `chọn ${PREFIXES[el.dataset.ans]}` };
+      const value = Number(el.dataset.ans);
+      // Log ghi ro doi dap an: "chon D (doi tu B)" / "chon B (bam lai)"
+      const change = !Number.isInteger(prev) ? "" : prev === value ? " (bấm lại)" : ` (đổi từ ${PREFIXES[prev]})`;
+      return { value, log: `chọn ${PREFIXES[value]}${change}` };
     },
 
     isAnswered: a => Number.isInteger(a),
@@ -335,8 +338,10 @@ const QUESTION_TYPES = {
     update(q, prev, el) {
       const [i, v] = el.dataset.ans.split(":");
       const value = Array.isArray(prev) ? [...prev] : [null, null, null, null];
+      const old = value[i];
       value[i] = v === "1";
-      return { value, log: `ý ${TF_LETTERS[i]} chọn ${v === "1" ? "Đúng" : "Sai"}` };
+      const change = typeof old !== "boolean" ? "" : old === value[i] ? " (bấm lại)" : ` (đổi từ ${old ? "Đúng" : "Sai"})`;
+      return { value, log: `ý ${TF_LETTERS[i]} chọn ${v === "1" ? "Đúng" : "Sai"}${change}` };
     },
 
     isAnswered: a => Array.isArray(a) && a.length === 4 && a.every(v => typeof v === "boolean"),

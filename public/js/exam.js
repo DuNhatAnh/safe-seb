@@ -19,6 +19,9 @@ let lastSebQuitUrl = null;       // nop xong trong Safe Exam Browser: trang thoa
 let dialogExamId = null;  // de dang xin lam lai / nhap mat khau vao de
 let currentEntryToken = null; // ve vao de (de co mat khau), gui kem khi nop bai
 let wrongPasswordCount = 0;
+let flaggedQuestions = {};  // { [questionIndex]: true } cau thi sinh danh dau de quay lai (luu trong ban nhap)
+let questionEnteredAt = 0;  // thoi diem mo cau dang xem (tinh "o cau X bao nhieu giay" khi chuyen cau)
+let loggedInputs = {};      // { [questionIndex]: gia tri o nhap da ghi log gan nhat } -> khong ghi trung, ghi "truoc: ..."
 
 // Khoi tao khi tai trang
 window.addEventListener("DOMContentLoaded", () => {
@@ -59,7 +62,7 @@ window.addEventListener("DOMContentLoaded", () => {
 // Luu ban nhap (dap an + han nop + nhat ky) de khoi phuc khi mat mang / tai lai trang
 function saveDraftNow() {
   if (!currentExam || isSubmitting) return;
-  StorageHelper.saveDraft(currentExam.id, currentStudent, userAnswers, deadline, tracker ? tracker.getLogs() : null, Lockdown.active ? Lockdown.state() : null);
+  StorageHelper.saveDraft(currentExam.id, currentStudent, userAnswers, deadline, tracker ? tracker.getLogs() : null, Lockdown.active ? Lockdown.state() : null, flaggedQuestions);
 }
 
 // Loi nhan sau khi dang nhap: trang dang nhap dat co, o day hien 1 lan roi xoa (tai lai trang khong hien lai)
@@ -87,10 +90,49 @@ function getAnsweredCount() {
   return answerableIndexes().filter(i => getType(currentQuestions[i]).isAnswered(userAnswers[i])).length;
 }
 
+function flaggedIndexes() {
+  return Object.keys(flaggedQuestions).map(Number).filter(i => flaggedQuestions[i] && currentQuestions[i]).sort((a, b) => a - b);
+}
+
+// Tinh trang lam bai (duoi nut Cau truoc / Cau tiep) + nut danh dau cua cau dang xem
 function updateAnsweredStatus() {
+  const missing = missingCount();
   document.getElementById("answeredStatus").textContent = `Đã trả lời: ${getAnsweredCount()} / ${answerableIndexes().length}`;
+  const missingEl = document.getElementById("unansweredStatus");
+  missingEl.textContent = `Chưa làm: ${missing}`;
+  missingEl.classList.toggle("zero", missing === 0);
+  const flagged = flaggedIndexes().length;
+  const flagEl = document.getElementById("flaggedStatus");
+  flagEl.textContent = `🚩 Đánh dấu: ${flagged}`;
+  flagEl.style.display = flagged ? "" : "none";
+  const flagBtn = document.getElementById("btnFlag");
+  const on = !!flaggedQuestions[currentQuestionIndex];
+  flagBtn.classList.toggle("active", on);
+  flagBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  flagBtn.textContent = on ? "🚩 Bỏ đánh dấu" : "🚩 Đánh dấu";
   renderQuestionNav();
   updateSubmitState();
+}
+
+// Ten cau dung trong log: so thu tu chung (giong log tra loi "Cau 13: ..."), de chia phan thi kem "Phan II · Cau 1"
+function logQuestionName(index) {
+  const n = `Câu ${index + 1}`;
+  return hasParts() ? `${n} (${questionLabel(currentQuestions, index).text})` : n;
+}
+
+// Danh dau / bo danh dau cau dang xem de quay lai sau. Khong anh huong nop bai.
+function toggleFlag() {
+  if (!tracker || isSubmitting || Lockdown.locked) return;
+  const i = currentQuestionIndex;
+  if (flaggedQuestions[i]) {
+    delete flaggedQuestions[i];
+    tracker.addLog("BO_DANH_DAU", `${logQuestionName(i)}: bỏ đánh dấu`, i + 1, null);
+  } else {
+    flaggedQuestions[i] = true;
+    tracker.addLog("DANH_DAU", `${logQuestionName(i)}: đánh dấu để xem lại`, i + 1, null);
+  }
+  saveDraftNow();
+  updateAnsweredStatus();
 }
 
 // Chi cho nop khi da tra loi du (het gio thi tu dong nop bat ke)
@@ -129,7 +171,8 @@ function renderQuestionNav() {
         const cls = [
           index === currentQuestionIndex ? "current" : "",
           t.manual ? "manual" : t.isAnswered(userAnswers[index]) ? "done" : "",
-          invalidInputs[index] !== undefined ? "invalid" : ""
+          invalidInputs[index] !== undefined ? "invalid" : "",
+          flaggedQuestions[index] ? "flagged" : ""
         ].join(" ");
         return `<button type="button" class="q-nav-btn ${cls}" onclick="goToQuestion(${index})">${hasParts() ? num : index + 1}</button>`;
       }).join("")}
@@ -137,14 +180,29 @@ function renderQuestionNav() {
 }
 
 function goToQuestion(index) {
-  flushPendingInput();
-  currentQuestionIndex = index;
+  moveToQuestion(index, "bấm bảng số câu");
+}
+
+// Moi lan chuyen cau (Cau truoc / Cau tiep / bang so cau) deu ghi log CHUYEN_CAU:
+//   "Cau 3 → Cau 4 (bam Cau tiep) · o cau 3: 12 giay"
+//   question_index = cau vua roi (1..n), selected_option = cau den (1..n) -> trang admin tinh thoi gian xem tung cau.
+function moveToQuestion(target, how) {
+  if (!Number.isInteger(target) || target < 0 || target >= currentQuestions.length) return;
+  const from = currentQuestionIndex;
+  if (target === from) return;
+  flushPendingInput(true); // dap an vua nhap duoc ghi log truoc khi roi cau
+  if (tracker && !isSubmitting) {
+    const secs = questionEnteredAt ? Math.round((Date.now() - questionEnteredAt) / 1000) : 0;
+    tracker.addLog("CHUYEN_CAU", `${logQuestionName(from)} → ${logQuestionName(target)} (${how}) · ở câu ${from + 1}: ${secs} giây`, from + 1, target + 1);
+  }
+  currentQuestionIndex = target;
+  questionEnteredAt = Date.now();
   renderQuestion();
 }
 
 // 1. Danh sach de + lich su lam bai: phan trang PHIA SERVER (3 muc / trang, moi nhat truoc),
 //    chi tai trang dang xem; tim de theo ten (gui len server sau khi ngung go 350ms)
-const PAGE_SIZE = 3;
+// So muc / trang lay tu paging-config.js (PAGING)
 // Tab mon hoc (Toan / Vat li / Hoa hoc): loc o server; tab dang chon nho trong phien (sessionStorage)
 const SUBJECT_KEY = "examSubject";
 let examQuery = { q: "", page: 1, subject: savedSubject() };
@@ -208,7 +266,7 @@ async function loadExamPage(page) {
   try {
     const resume = StorageHelper.draftExamIds(currentStudent).join(",");
     const subject = examQuery.subject;
-    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGE_SIZE, student: currentStudent, resume, subject });
+    const data = await StudentApi.listExams({ q: examQuery.q, page, size: PAGING.studentExams, student: currentStudent, resume, subject });
     if (subject !== examQuery.subject) return; // da doi tab trong luc tai: bo ket qua cu
     // Trang vuot qua cuoi (vd: vua xoa de) -> ve trang cuoi
     if (!data.items.length && data.total && page > 1) return loadExamPage(Math.ceil(data.total / data.size));
@@ -310,7 +368,7 @@ async function loadHistoryPage(page) {
   const pager = document.getElementById("historyPager");
   let data;
   try {
-    data = await StudentApi.history(currentStudent, page, PAGE_SIZE, historyExam.id);
+    data = await StudentApi.history(currentStudent, page, PAGING.studentHistory, historyExam.id);
   } catch (err) {
     console.warn("Khong tai duoc lich su lam bai:", err.message);
     pager.innerHTML = "";
@@ -383,6 +441,10 @@ async function startExam(examId) {
     const resume = !!(draft && draft.deadline);
     currentSubmissionKey = SubmissionKey.ensure(examId, currentStudent, !resume);
     userAnswers = resume ? (draft.answers || {}) : {};
+    flaggedQuestions = resume && draft.flags && typeof draft.flags === "object" ? { ...draft.flags } : {};
+    // Dap an o nhap da co (khoi phuc) coi nhu da ghi log -> lan nhap sau ghi "(truoc: ...)"
+    loggedInputs = Object.fromEntries(Object.entries(userAnswers).filter(([, v]) => typeof v === "string"));
+    questionEnteredAt = Date.now();
     deadline = resume ? draft.deadline : Date.now() + (currentExam.duration_minutes || 45) * 60000;
     // Tinh ngay (truoc khi ve cau hoi): nut Nop dua vao thoi gian con lai, = 0 bi hieu la het gio -> cho nop
     remainingSeconds = Math.max(0, Math.round((deadline - Date.now()) / 1000));
@@ -496,8 +558,15 @@ function handleAnswer(el, commit) {
   }
 
   if (commit && tracker) {
-    const detail = result.invalid ? `nhập sai định dạng "${el.value.trim()}"` : (result.log || "xoá đáp án");
-    tracker.addLog(isInput ? "NHAP_DAP_AN" : "CHON_DAP_AN", `Câu ${i + 1}: ${detail}`, i + 1, result.value ?? null);
+    const typed = isInput ? el.value.trim() : "";
+    const before = loggedInputs[i] ?? "";
+    // O nhap: khong ghi lai neu gia tri khong doi (vd het 1,2 giay sau ban phim + roi o nhap + chuyen cau)
+    if (!isInput || typed !== before) {
+      let detail = result.invalid ? `nhập sai định dạng "${typed}"` : (result.log || "xoá đáp án");
+      if (isInput && before) detail += ` (trước: "${before}")`;
+      if (isInput) loggedInputs[i] = typed;
+      tracker.addLog(isInput ? "NHAP_DAP_AN" : "CHON_DAP_AN", `Câu ${i + 1}: ${detail}`, i + 1, result.value ?? null);
+    }
   }
 
   saveDraftNow();
@@ -565,20 +634,18 @@ function switchKeypadPage(key) {
   pad.querySelectorAll(".kp-tab").forEach(b => b.classList.toggle("active", b.dataset.key === key));
 }
 
-function flushPendingInput() {
+// commit=true (chuyen cau / nop bai): ghi log ngay gia tri dang go do neu chua ghi
+// (truoc day: bam ban phim roi chuyen cau trong 1,2 giay thi mat dong log NHAP_DAP_AN)
+function flushPendingInput(commit = false) {
   clearTimeout(inputDebounceTimer);
+  if (commit) clearTimeout(keypadCommitTimer);
   const input = document.querySelector("#optionsContainer [data-ans=input]");
-  if (input) handleAnswer(input, false);
+  if (input) handleAnswer(input, commit);
 }
 
 // Dieu huong qua lai giua cac cau
 function navigateQuestion(step) {
-  flushPendingInput();
-  const nextIndex = currentQuestionIndex + step;
-  if (nextIndex >= 0 && nextIndex < currentQuestions.length) {
-    currentQuestionIndex = nextIndex;
-    renderQuestion();
-  }
+  moveToQuestion(currentQuestionIndex + step, step > 0 ? "bấm Câu tiếp" : "bấm Câu trước");
 }
 
 // Dong ho dem nguoc
@@ -599,7 +666,7 @@ function updateTimerText() {
 function confirmSubmit() {
   if (isSubmitting) return;
 
-  flushPendingInput();
+  flushPendingInput(true);
   if (remainingSeconds <= 0) return doSubmitExam(); // het gio, lan nop tu dong truoc bi loi mang
 
   const missing = missingCount();
@@ -613,6 +680,9 @@ function confirmSubmit() {
   const manual = currentQuestions.length - answerableIndexes().length;
   let msg = `Bạn đã trả lời ${getAnsweredCount()} / ${answerableIndexes().length} câu.`;
   if (manual) msg += ` (${manual} câu tự luận làm trên giấy.)`;
+  // Chi nhac, khong chan nop: cau da danh dau co the da xem lai xong
+  const flagged = flaggedIndexes();
+  if (flagged.length) msg += ` Còn ${flagged.length} câu đang đánh dấu 🚩 (câu ${flagged.map(i => questionLabel(currentQuestions, i).num).join(", ")}), bấm "Huỷ – làm tiếp" nếu muốn xem lại.`;
   msg += " Sau khi nộp sẽ không sửa được bài.";
   document.getElementById("submitConfirmText").textContent = msg;
   document.getElementById("btnSubmitConfirm").disabled = false;
@@ -642,6 +712,7 @@ function showExamNotice(title, text, button = "Đóng") {
 // Thuc hien nop bai ("Luu truoc - Khoa sau")
 async function doSubmitExam() {
   if (isSubmitting) return;
+  flushPendingInput(true); // het gio giua luc dang go: dap an + log van duoc giu
   isSubmitting = true;
   if (timerInterval) clearInterval(timerInterval);
   closeSubmitConfirm(); // het gio luc modal xac nhan dang mo
@@ -651,7 +722,9 @@ async function doSubmitExam() {
   btnSubmit.textContent = "Đang nộp bài...";
 
   const durationSpent = Math.max(1, Math.round(((currentExam.duration_minutes || 45) * 60 - remainingSeconds) / 60));
-  tracker.addLog("NOP_BAI", `Gửi bài lên máy chủ (${getAnsweredCount()}/${answerableIndexes().length} câu đã trả lời)`, null, null);
+  const lastSecs = questionEnteredAt ? Math.round((Date.now() - questionEnteredAt) / 1000) : 0;
+  const flagNote = flaggedIndexes().length ? `, ${flaggedIndexes().length} câu còn đánh dấu` : "";
+  tracker.addLog("NOP_BAI", `Gửi bài lên máy chủ (${getAnsweredCount()}/${answerableIndexes().length} câu đã trả lời${flagNote}) · đang ở câu ${currentQuestionIndex + 1}: ${lastSecs} giây`, null, null);
 
   // Server tu cham diem theo dap an chi server biet ("Luu truoc - Khoa sau")
   let result;

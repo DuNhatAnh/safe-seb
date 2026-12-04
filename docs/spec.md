@@ -89,10 +89,18 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 - Xóa cứng đề thi: Cung cấp nút "Xóa" cho từng đề thi trong danh sách. Khi quản trị viên xác nhận, hệ thống gửi lệnh `DELETE` trực tiếp lên Supabase để xóa vĩnh viễn đề thi khỏi cơ sở dữ liệu.
 
 ### 2.7. Theo dõi kết quả và Nhật ký thao tác (Audit Logs)
-- Danh sách kết quả nộp bài: Hiển thị tên thí sinh, điểm số (/10), tổng số câu hỏi, thời lượng làm bài thực tế, thời điểm nộp bài.
+- Danh sách kết quả nộp bài: Hiển thị tên thí sinh, điểm số (/10), tổng số câu hỏi, thời lượng làm bài thực tế, thời điểm nộp bài. Dưới tên thí sinh: nhãn **App / Web / SEB** + đời máy (từ log `THIET_BI`, bài từ bản 1.13).
+- Bộ lọc dùng chung cho Kết quả + Sự cố: **Từ ngày – Đến ngày**, thí sinh, mã đề; nút Hôm nay / Hôm qua / 3 ngày gần nhất / Tất cả ngày. **Mặc định: 3 ngày gần nhất** (tính cả hôm nay, `RESULT_FILTER_DEFAULT_DAYS`). Lọc + phân trang ở server.
+- Số mục / trang của mọi danh sách đặt ở **một file**: `public/js/paging-config.js` (`PAGING`: đề học sinh 3, lịch sử 3, đề admin 10, kết quả 20, sự cố 10, nhật ký thao tác 30). Server vẫn giới hạn tối đa 50 / lần.
 - Modal xem chi tiết kết quả:
-  - Chi tiết từng câu trả lời của thí sinh (câu trắc nghiệm hiển thị phương án chọn, câu tự luận hiển thị giá trị điền) kèm đánh giá Đúng/Sai.
-  - Toàn bộ nhật ký thao tác (Action Logs): Mốc thời gian chính xác, loại thao tác (`BAT_DAU`, `CHON_DAP_AN`, `DOI_DAP_AN`, `NHAP_DAP_AN`, `ROI_MAN_HINH`, `QUAY_LAI`, `MAT_TIEU_DIEM`, `HET_GIO`, `NOP_BAI`).
+  1. Chi tiết từng câu trả lời của thí sinh kèm đánh giá Đúng/Sai, chấm tự luận.
+  2. **Thời gian làm bài** (`public/js/log-summary.js`, chỉ đọc log, không cần dữ liệu mới):
+     - Thiết bị (đời máy, Android/iOS, bản app / bản web + trình duyệt).
+     - Tổng thời gian, thời gian đến lần trả lời đầu, từ lần trả lời cuối đến lúc nộp; thời gian từng phần (I, II, III, IV) và trung bình / câu.
+     - Bảng từng câu: số lần mở, tổng thời gian xem, thời gian từ lúc mở đến lúc chọn, số lần trả lời / đổi đáp án, cờ đánh dấu.
+     - Cảnh báo tự động: ≥ 5 câu liên tiếp trả lời dưới 5 giây mà không đổi đáp án; khoảng > 5 phút không thao tác; câu còn đánh dấu lúc nộp.
+     - Bài có log `CHUYEN_CAU` (từ bản 1.13): tính **chính xác**. Bài cũ: chỉ **ước lượng** từ khoảng cách giữa các lần trả lời (ghi rõ trên màn hình).
+  3. Nhật ký thao tác (Action Logs) **phân trang** (`PAGING.actionLogs`), lọc nhóm Tất cả / Trả lời / Chuyển câu – đánh dấu / Vi phạm; mỗi dòng có số thứ tự, giờ, thời điểm tính từ lúc bắt đầu, khoảng cách với dòng trước.
 
 ---
 
@@ -140,6 +148,8 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
   - Dạng điền: ô nhập (bàn phím số riêng nếu `keypad: "number"`; `max_length` giới hạn số ký tự, vd trả lời ngắn 4 ký tự kiểu phiếu).
 - Kiểm tra định dạng trực tiếp (debounce 300ms): gõ sai định dạng số (vd `3//4`) thì viền đỏ, hiện cảnh báo và câu đó không tính là đã trả lời. Khi nộp bài, hộp xác nhận liệt kê các câu đang sai định dạng.
 - Lưới điều hướng câu chia theo phần (I: 1–12, II: 1–2...), tô xanh câu đã làm, đỏ câu sai định dạng, nét đứt câu tự luận giấy. Mỗi câu hiển thị tiêu đề phần và lời dẫn như đề giấy.
+- Nút **🚩 Đánh dấu** ở mỗi câu (bấm được bằng chuột và chạm): câu đã đánh dấu có cờ ở lưới điều hướng; lưu trong bản nháp (`flags`), tải lại trang vẫn còn. Lúc nộp, hộp xác nhận nhắc "Còn N câu đang đánh dấu" — **chỉ nhắc, không chặn nộp**.
+- Ngay dưới nút **Câu trước / Câu tiếp**: "Đã trả lời: X / Y · Chưa làm: N · 🚩 Đánh dấu: M".
 - Dạng điền có bàn phím số và giới hạn ký tự (vd trả lời ngắn) dùng ô "Đáp án" kiểu phiếu thi. Câu tự luận (giáo viên chấm): chỉ hiện đề, thí sinh làm trên giấy.
 - Nộp bài khi còn câu tự luận: trang tổng kết hiện điểm phần chấm tự động (vd `2,25 / 7`) và báo phần chờ giáo viên chấm.
 - Nút **Đăng xuất** chỉ hiện ở màn danh sách đề, ẩn khi đang làm bài.
@@ -210,6 +220,11 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 - Chặn: chuột phải, sao chép/cắt/dán, bôi đen, kéo thả, F5/Ctrl+R, F12/Ctrl+Shift+I, Ctrl+P/S/U, Alt+←, nút Back; cảnh báo khi đóng/tải lại trang. Chuột rời cửa sổ (màn hình thứ 2) -> ghi log.
 - Log vi phạm: `ROI_MAN_HINH`, `MAT_TIEU_DIEM`, `THOAT_TOAN_MAN_HINH`, `PHIM_BI_CHAN`, `CHUOT_PHAI`, `SAO_CHEP`, `CHUOT_RA_NGOAI`, `TAI_LAI_TRANG`, `NUT_BACK`, `SAI_MAT_KHAU`, `CUA_SO_NOI` (app Android: có bong bóng chat / cửa sổ nổi trên màn hình) (mỗi loại tối đa 1 log / 2 giây).
 - Thêm: `CHIA_MAN_HINH` (app Android / SEB - nơi không bắt buộc toàn màn hình: cửa sổ bài thi hẹp hơn 70% chiều ngang màn hình, tức chia đôi màn hình / cửa sổ nhỏ; app Android còn cấm chia đôi bằng `resizeableActivity="false"` và báo `split` nếu máy vẫn cho) → che bài như rời bài; `CHUP_MAN_HINH` (phím PrintScreen trên máy tính, chỉ ghi lại); `IN_TRANG` (mở in trang); `KEO_THA` (kéo thả nội dung từ ngoài vào, bị chặn). Không tính vi phạm: `QUAY_LAI` kèm số giây đã rời bài, `MAT_MANG` / `CO_MANG`, `UNG_DUNG_TRO_NANG` (app Android: tên các ứng dụng trợ năng đang bật lúc bắt đầu làm bài).
+- Nhật ký làm bài (không tính vi phạm, `exam.js`):
+  - `CHUYEN_CAU`: **mọi** lần chuyển câu (Câu tiếp / Câu trước / bấm lưới số câu), vd `Câu 3 (PHẦN I · Câu 3) → Câu 4 (...) (bấm Câu tiếp) · ở câu 3: 12 giây`; `question_index` = câu vừa rời, `selected_option` = câu đến (đánh số chung 1..n như log trả lời).
+  - `CHON_DAP_AN` ghi rõ đổi đáp án: `chọn D (đổi từ B)`, `ý a chọn Sai (đổi từ Đúng)`, `(bấm lại)`. `NHAP_DAP_AN` ghi `(trước: "32")` khi sửa, không ghi trùng cùng giá trị; chuyển câu / nộp bài ngay sau khi bấm bàn phím vẫn ghi (trước đây mất log nếu chuyển câu trong 1,2 giây).
+  - `DANH_DAU` / `BO_DANH_DAU`; `NOP_BAI` kèm số câu còn đánh dấu và thời gian ở câu cuối.
+  - `THIET_BI`: đời máy + hệ điều hành + bản app (kèm phiên bản app) / bản web (kèm trình duyệt) / SEB, đọc từ User-Agent; Chrome Android rút gọn User-Agent thì hỏi thêm `navigator.userAgentData`. Không đọc được đời máy thì ghi "Không rõ đời máy".
 - Màn hình cảm ứng: chạm giữ lâu trình duyệt cũng báo như chuột phải → ghi `GIU_LAU` (không tính vi phạm), không ghi `CHUOT_PHAI`; không ghi `CHUOT_RA_NGOAI` khi không dùng chuột.
 - App Android báo cho trang qua sự kiện `safeexam-native` (`MainActivity.notifyWeb`): `pinned` / `unpinned` (kiểm tra mỗi giây khi đang làm bài; bị gỡ ghim thì app tự hỏi ghim lại, trang che bài, gỡ ghim sau khi đã ghim ghi `GO_GHIM` + tính rời bài; mới vào bài chưa bấm "Ghim" thì chỉ che, không tính), `blur` / `focus` (mất / lấy lại tiêu điểm khi đã ghim, vd bấm vào bong bóng chat) và `overlay` (chạm lúc màn hình bị cửa sổ nổi che; chạm đó bị chặn). `lockdown.js` coi như rời bài: hiện màn che, đề bật khoá thì khoá.
 - Android Kiosk và Safe Exam Browser (nhận diện qua User-Agent `SEB/`) không bắt buộc toàn màn hình vì hệ điều hành đã khoá.

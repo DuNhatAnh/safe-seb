@@ -171,12 +171,14 @@
             </div>
             <button class="btn btn-outline" onclick="loadResults()">Làm mới</button>
           </div>
-          <!-- Bo loc dung chung cho Ket qua + Su co. Mac dinh: hom nay -->
+          <!-- Bo loc dung chung cho Ket qua + Su co. Mac dinh: 3 ngay gan nhat (RESULT_FILTER_DEFAULT_DAYS) -->
           <div class="filter-bar">
-            <label>Ngày <input type="date" id="filterDate" class="form-control" onchange="applyResultFilters()"></label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="setFilterDate(0)">Hôm nay</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="setFilterDate(-1)">Hôm qua</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="setFilterDate(null)">Tất cả ngày</button>
+            <label>Từ ngày <input type="date" id="filterFrom" class="form-control" onchange="applyResultFilters()"></label>
+            <label>Đến ngày <input type="date" id="filterTo" class="form-control" onchange="applyResultFilters()"></label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setFilterRange(0, 0)">Hôm nay</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setFilterRange(-1, -1)">Hôm qua</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setFilterRange(1 - RESULT_FILTER_DEFAULT_DAYS, 0)">3 ngày gần nhất</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setFilterRange(null, null)">Tất cả ngày</button>
             <label>Thí sinh <input type="search" id="filterStudent" class="form-control" placeholder="Tên thí sinh..." oninput="onResultFilterInput()"></label>
             <label>Mã đề <input type="search" id="filterExam" class="form-control" inputmode="numeric" placeholder="vd: 94582" oninput="onResultFilterInput()"></label>
           </div>
@@ -461,15 +463,22 @@
         <span class="field-hint">Nhập điểm các câu tự luận rồi bấm Lưu.</span>
         <button class="btn btn-primary btn-sm" onclick="saveManualGrades()">Lưu điểm tự luận</button>
       </div>
-      <h4 style="margin: 16px 0 8px;">2. Nhật ký thao tác (Action Logs)</h4>
-      <div id="modalLogsList" class="scroll-box" style="max-height: 240px; background: #f8fafc;"></div>
+      <div id="modalTimeSection">
+        <h4 style="margin: 16px 0 8px;">2. Thời gian làm bài</h4>
+        <div id="modalTimeSummary"></div>
+      </div>
+      <h4 id="modalLogsHeading" style="margin: 16px 0 8px;">3. Nhật ký thao tác (Action Logs)</h4>
+      <div id="modalLogsPager"></div>
+      <div id="modalLogsList" class="scroll-box" style="max-height: 320px; background: #f8fafc;"></div>
     </div>
   </div>
 
   <script src="vendor/katex/katex.min.js"></script>
   <script src="vendor/katex/contrib/mhchem.min.js"></script>
+  <script src="js/paging-config.js"></script>
   <script src="js/app.js"></script>
   <script src="js/question-types.js"></script>
+  <script src="js/log-summary.js"></script>
   <script src="js/admin.js"></script>
   <div class="app-version"></div>
   <script src="js/version.js"></script>
