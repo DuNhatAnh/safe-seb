@@ -134,6 +134,13 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 
 Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt động trơn tru trên trình duyệt web và bên trong ứng dụng Android Kiosk Mode.
 
+### 3.0. Đăng nhập thí sinh: nơi được phép
+- **App Android** (WebView, User-Agent có `; wv)`) và **Safe Exam Browser** (`SEB/x.y`): mọi tên tài khoản.
+- **Trình duyệt web thường**: chỉ `admin` (trang quản trị) và các tài khoản trong biến `WEB_STUDENT_ACCOUNTS` (mặc định `anh123`, để giáo viên thử; nhiều tên cách nhau dấu phẩy, không phân biệt hoa / thường).
+- Trang đăng nhập gọi `POST /api/student-login` trước khi vào; bị chặn → 403 `{ needsApp: true }`, hiện lời nhắn dùng app / SEB (máy Android hiện link tải app). Server trả `via: "app"` mà trang không có `KioskBridge` (trình duyệt trong Zalo / Facebook) → cũng chặn.
+- `GET /api/exams` và `GET /api/exam` kiểm tra lại cùng luật (mở thẳng `exam.html?user=...` vẫn bị chặn). **Nộp bài không bị chặn** (không mất bài đang làm).
+- Kiểm tra theo User-Agent: mức cơ bản, công cụ chuyên dụng giả mạo được. iPhone / iPad chưa có app → dùng Safe Exam Browser.
+
 ### 3.1. Cơ chế Tải chậm (Lazy Load)
 - Khi thí sinh đăng nhập: Nạp danh sách các đề thi hiện có (chỉ lấy mã, tiêu đề, thời lượng, môn).
 - **Tab môn học** trên danh sách đề: **Toán | Vật lí | Hóa học** (mặc định Toán). Mỗi tab chỉ hiện đề của môn đó, lọc + phân trang ở server (`GET /api/exams?subject=...`, 3 đề / trang); đổi tab về trang 1, giữ ô tìm kiếm; tab đang chọn nhớ trong `sessionStorage` (`examSubject`), tải lại trang không mất. Đề ẩn mà thí sinh đang làm dở hiện ở mọi tab (kèm nhãn môn nếu khác tab) để không mất bài. Tab bấm được bằng chuột và chạm.

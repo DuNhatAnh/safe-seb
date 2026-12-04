@@ -284,6 +284,13 @@ async function loadExamPage(page) {
     container.innerHTML = [...resuming.map(e => examCardHtml(e, true)), ...data.items.map(e => examCardHtml(e))].join("");
   } catch (err) {
     console.error("Lỗi khi tải danh sách đề thi:", err);
+    // Web thuong, tai khoan khong duoc phep (vd mo thang exam.html?user=...): ve trang dang nhap
+    if (err.status === 403 && err.data && err.data.needsApp) {
+      pager.innerHTML = "";
+      container.innerHTML = `<div class="card alert-box alert-danger" id="needsAppBox">${escapeHtml(err.message)}
+        <div style="margin-top:10px"><a class="btn btn-primary" href="index.html">Về trang đăng nhập</a></div></div>`;
+      return;
+    }
     // Co ma loi = server da tra loi (vd: chua cau hinh) -> hien dung loi; khong co = mat mang
     const reason = err.status
       ? `Máy chủ báo lỗi: ${escapeHtml(err.message)}`
@@ -487,6 +494,11 @@ async function startExam(examId) {
     if (err.status === 401 && err.data && err.data.needsPassword) {
       EntryToken.clear(examId, currentStudent);
       return showExitDialog("entry", examId);
+    }
+    // Web thuong, tai khoan khong duoc phep thi tren web
+    if (err.status === 403 && err.data && err.data.needsApp) {
+      showExamNotice("Cần app Safe Exam", err.message);
+      return loadAssignedExams();
     }
     // De bat buoc SEB ma dang o trinh duyet thuong
     if (err.status === 403 && err.data && err.data.needsSeb) {

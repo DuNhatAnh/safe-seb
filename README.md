@@ -12,6 +12,7 @@ Node.js (≥ 22.18, khuyên dùng 24) + **TypeScript** phục vụ file tĩnh v�
 # 1. Tạo file cấu hình (không commit file .env)
 cp .env.example .env
 #    điền SUPABASE_SERVICE_ROLE_KEY, ADMIN_PASSWORD, PROCTOR_PASSWORD, SESSION_SECRET
+#    (tuỳ chọn) WEB_STUDENT_ACCOUNTS: tài khoản học sinh được thi trên web thường, mặc định anh123
 
 # 2. Cập nhật database bằng migration (cần DATABASE_URL trong .env, xem mục Database bên dưới)
 npm run db:migrate
@@ -96,7 +97,7 @@ Test giao diện tự bật một **Supabase giả lập trong bộ nhớ** và 
 
 | Vai trò | Cách đăng nhập | Quyền hạn |
 |---|---|---|
-| **Thí sinh (User)** | Nhập bất kỳ tên tài khoản nào (ví dụ: nam, an, hoa...) | **Vào thẳng phòng thi**, không cần mật khẩu. Nhận danh sách tất cả đề thi hiện có. |
+| **Thí sinh (User)** | Nhập bất kỳ tên tài khoản nào (ví dụ: nam, an, hoa...) — **chỉ trong app Android hoặc Safe Exam Browser**. Trình duyệt web thường chỉ cho tài khoản trong `WEB_STUDENT_ACCOUNTS` (mặc định `anh123`) | **Vào thẳng phòng thi**, không cần mật khẩu. Nhận danh sách tất cả đề thi hiện có. |
 | **Quản trị (Admin)** | Nhập tài khoản: `admin`<br>Mật khẩu: giá trị `ADMIN_PASSWORD` trên server | Nhập đề bằng JSON với mọi cấu trúc (Phần I, II, III... dạng Trắc nghiệm, Đúng sai, Dạng điền, Tự luận), thêm dạng câu hỏi, thêm/sửa câu kèm công thức KaTeX và hình vẽ, chấm tay câu tự luận, xem kết quả và nhật ký thao tác. |
 
 ---

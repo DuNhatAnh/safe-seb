@@ -164,6 +164,35 @@
       }
     });
 
+    // Hoi server: { via: 'app' | 'seb' | 'account' | 'open' } hoac 403 { needsApp }.
+    // Trinh duyet trong Zalo / Facebook cung la WebView (server tuong la app) -> chi app that moi co KioskBridge.
+    async function canStudentLogin(user) {
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('/api/student-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ student: user })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 403 && data.needsApp) { showAppRequired(data.error); return false; }
+        if (!res.ok) throw new Error(data.error || 'Khong dang nhap duoc (' + res.status + ')');
+        if (data.via === 'app' && !window.KioskBridge) { showAppRequired('Hãy mở bằng app Safe Exam để làm bài (không dùng trình duyệt trong Zalo / Facebook).'); return false; }
+        return true;
+      } catch (err) {
+        showError(err.message || 'Khong ket noi duoc may chu.');
+        return false;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function showAppRequired(msg) {
+      showError(msg);
+      // May Android: hien san link tai app ngay duoi
+      if (/Android/i.test(navigator.userAgent) && !window.KioskBridge) document.getElementById('apkBox').style.display = 'block';
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
       hideError();
@@ -185,6 +214,8 @@
           return;
         }
 
+        // Web thuong chi cho tai khoan duoc phep; hoc sinh phai dung app Android / Safe Exam Browser
+        if (!(await canStudentLogin(user))) return;
         // Thi sinh vao thang phong thi; trang de thi hien loi nhan chao 1 lan sau moi lan dang nhap
         try { sessionStorage.setItem('welcomePending', '1'); } catch (_) { }
         window.location.href = `exam.html?user=${encodeURIComponent(user)}`;

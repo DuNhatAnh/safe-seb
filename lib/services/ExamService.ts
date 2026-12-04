@@ -6,6 +6,7 @@ import type { ResultStore } from "../repositories/ResultRepository.ts";
 import { parsePage } from "../utils/paging.ts";
 import type { ClientInfo, EntryCredentials, ExamRow, ExamSummary, StudentQuestion } from "../types.ts";
 import { cleanString, isId } from "../utils/input.ts";
+import { assertStudentAccess, type StudentAccessVia } from "../security/studentAccess.ts";
 import type { AttemptService } from "./AttemptService.ts";
 import type { EntryPasswordService } from "./EntryPasswordService.ts";
 import type { GradingService } from "./GradingService.ts";
@@ -46,6 +47,8 @@ export interface ExamServiceDeps {
   grading: GradingService;
   entryPasswords?: EntryPasswordService;
   results?: ResultStore;
+  // Tai khoan hoc sinh duoc thi tren web thuong (app / SEB: moi nguoi). Khong truyen = khong chan (test)
+  webStudentAccounts?: string[];
 }
 
 export class ExamService {
@@ -54,8 +57,10 @@ export class ExamService {
   private readonly grading: GradingService;
   readonly entryPasswords?: EntryPasswordService;
   private readonly results?: ResultStore;
+  private readonly webStudentAccounts?: string[];
 
-  constructor({ exams, attempts, grading, entryPasswords, results }: ExamServiceDeps) {
+  constructor({ exams, attempts, grading, entryPasswords, results, webStudentAccounts }: ExamServiceDeps) {
+    this.webStudentAccounts = webStudentAccounts;
     this.entryPasswords = entryPasswords;
     this.results = results;
     this.exams = exams;
@@ -63,11 +68,19 @@ export class ExamService {
     this.grading = grading;
   }
 
+  // Dang nhap hoc sinh: web thuong chi cho tai khoan trong danh sach; app Android / SEB cho moi nguoi.
+  // Bi chan -> 403 { needsApp: true }. Khong cau hinh danh sach / khong co thong tin may -> khong chan.
+  checkStudentAccess(student: unknown, client?: ClientInfo): { via: StudentAccessVia | "open" } {
+    if (!this.webStudentAccounts || !client) return { via: "open" };
+    return { via: assertStudentAccess(cleanString(student) || "", client, this.webStudentAccounts) };
+  }
+
   // 1 trang danh sach de (mac dinh 3 de / trang, moi nhat truoc), tim theo ten; co student -> kem lan nop gan nhat
   // De an khong co trong danh sach (phan trang chi tinh de dang hien). Rieng de an ma hoc sinh dang lam do
   // tren may (resume) tra kem o "resuming" de con nut "Tiep tuc lam bai" (moi tab deu tra, de khong mat bai dang lam).
   // subject: chi de cua mon do (loc + phan trang o server); mon khong hop le -> 400.
-  async listExams({ q, page, size, student, resume, subject }: ListExamsQuery = {}): Promise<Page<ExamListItem> & { resuming: ExamListItem[] }> {
+  async listExams({ q, page, size, student, resume, subject }: ListExamsQuery = {}, client?: ClientInfo): Promise<Page<ExamListItem> & { resuming: ExamListItem[] }> {
+    this.checkStudentAccess(student, client);
     const req = parsePage(page, size);
     const subjectId = cleanString(subject, 20) || undefined;
     if (subjectId && !this.grading.isSubject(subjectId)) throw new ValidationError("Môn học không hợp lệ.");
@@ -119,6 +132,7 @@ export class ExamService {
   // De gui cho thi sinh: bo dap an (va ma giam thi). Het luot -> phai nho giam thi nhap ma cho lam lai.
   // Thu tu kiem tra: SEB -> con luot lam bai -> mat khau vao de (neu de bat)
   async getExamForStudent(id: unknown, studentName: string, client?: ClientInfo, entry?: EntryCredentials): Promise<StudentExam> {
+    this.checkStudentAccess(studentName, client);
     const exam = await this.getExamOrThrow(id);
     this.assertClientAllowed(exam, client);
     const status = studentName ? await this.attempts.status(exam, studentName) : null;

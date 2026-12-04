@@ -10,7 +10,9 @@ Object.assign(process.env, {
   SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY,
   ADMIN_PASSWORD,
   PROCTOR_PASSWORD,
-  SESSION_SECRET: "e2e-session-secret-0123456789abcdef"
+  SESSION_SECRET: "e2e-session-secret-0123456789abcdef",
+  // Test chay tren Chrome thuong voi nhieu ten hoc sinh -> mo cho moi tai khoan (luat chan web: unit test + student-access.spec.ts)
+  WEB_STUDENT_ACCOUNTS: "*"
 });
 
 createMockSupabase().listen(MOCK_PORT, () => console.log(`[e2e] Supabase giả lập: ${MOCK_URL}`));

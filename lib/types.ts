@@ -79,6 +79,7 @@ export interface EntryCredentials {
 // Thong tin may thi sinh (controller lay tu HTTP, service khong biet HTTP)
 export interface ClientInfo {
   isSeb: boolean;   // dang chay trong Safe Exam Browser
+  isAndroidApp?: boolean; // dang chay trong app Android (WebView)
   origin: string;   // vd: https://thi.truong.edu.vn (de dung link / file .seb)
 }
 
