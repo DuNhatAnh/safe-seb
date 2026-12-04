@@ -497,7 +497,7 @@ async function startExam(examId) {
     }
     // Web thuong, tai khoan khong duoc phep thi tren web
     if (err.status === 403 && err.data && err.data.needsApp) {
-      showExamNotice("Cần app Safe Exam", err.message);
+      showExamNotice("Cần app OWL SEB", err.message);
       return loadAssignedExams();
     }
     // De bat buoc SEB ma dang o trinh duyet thuong
@@ -827,7 +827,7 @@ function backToList(showHistory = false) {
   document.getElementById("viewExamList").style.display = "block";
   document.getElementById("btnLogout").style.display = "";
   document.getElementById("btnReload").style.display = "";
-  document.getElementById("headerTitle").textContent = "Safe Exam";
+  document.getElementById("headerTitle").textContent = "OWL SEB";
   loadAssignedExams();
   if (showHistory && justDone) {
     examTitles[justDone.id] = justDone.title;

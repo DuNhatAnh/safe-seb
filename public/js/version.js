@@ -41,7 +41,7 @@
         '<div class="lock-title">CẦN CÀI APP PHIÊN BẢN MỚI</div>' +
         '<p style="margin-bottom: 12px;">App trên máy là bản <strong>' + esc(data.app || "cũ") + '</strong>, đã cũ. ' +
         'Từ phiên bản <strong>' + esc(data.min) + '</strong> mới làm bài được.</p>' +
-        '<ol class="update-steps"><li>Gỡ app <strong>Safe Exam</strong> cũ.</li><li>Tải và cài bản mới.</li></ol>' +
+        '<ol class="update-steps"><li>Gỡ app <strong>Safe Exam</strong> hoặc <strong>OWL SEB</strong> cũ.</li><li>Tải và cài bản mới.</li></ol>' +
         '<button type="button" class="btn btn-primary btn-block" id="btnUpdateApp">Tải app mới</button>' +
         '<p class="field-hint" style="margin-top: 10px;">Nếu bấm không mở được: mở Chrome, vào <strong>' + esc(downloadUrl) + '</strong>. ' +
         'Bài đã nộp không bị mất (lưu trên máy chủ).</p>';

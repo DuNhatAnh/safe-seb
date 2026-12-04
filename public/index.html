@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dang nhap - Safe Exam</title>
-  <link rel="icon" type="image/svg+xml" href="img/logo.svg?v=2">
+  <title>Đăng nhập - OWL SEB</title>
+  <link rel="icon" type="image/png" href="img/logo.png?v=3">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="app-header">
-    <div class="brand"><img class="brand-logo" decoding="async" src="img/logo.svg?v=2" alt="" width="28" height="28"><div class="brand-title">Safe Exam</div></div>
+    <div class="brand"><img class="brand-logo" decoding="async" src="img/logo.png?v=3" alt="" width="28" height="28"><div class="brand-title">OWL SEB</div></div>
   </header>
 
   <main class="container container-narrow" style="padding-top: 40px;">
     <div class="card" style="padding: 28px;">
-      <img class="login-logo" decoding="async" src="img/logo.svg?v=2" alt="Safe Exam" width="56" height="56">
+      <img class="login-logo" decoding="async" src="img/logo.png?v=3" alt="OWL SEB" width="56" height="56">
       <h2 style="margin-bottom: 6px; text-align: center;">He thong Kiem tra Truc tuyen</h2>
       <p style="margin-bottom: 24px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
         Nhap ten tai khoan de tiep tuc dang nhap vao he thong.
@@ -59,7 +59,7 @@
       <!-- Dien thoai Android mo bang trinh duyet: goi y tai app (khoa man hinh khi thi). File do GitHub Actions build. -->
       <div id="apkBox" class="alert-box alert-info" style="display: none; margin-top: 18px; text-align: center;">
         Dùng điện thoại Android? Cài app để làm bài (khoá màn hình khi thi):
-        <a id="apkLink" class="btn btn-primary btn-block" style="margin-top: 10px;" href="#">Tải app Safe Exam (.apk)</a>
+        <a id="apkLink" class="btn btn-primary btn-block" style="margin-top: 10px;" href="#">Tải app OWL SEB (.apk)</a>
         <small class="field-hint" style="display: block;">Mở file vừa tải → Cài đặt (cho phép "nguồn không xác định" nếu được hỏi) → mở app → bấm <strong>Ghim</strong>.</small>
       </div>
 
@@ -177,7 +177,7 @@
         const data = await res.json().catch(() => ({}));
         if (res.status === 403 && data.needsApp) { showAppRequired(data.error); return false; }
         if (!res.ok) throw new Error(data.error || 'Khong dang nhap duoc (' + res.status + ')');
-        if (data.via === 'app' && !window.KioskBridge) { showAppRequired('Hãy mở bằng app Safe Exam để làm bài (không dùng trình duyệt trong Zalo / Facebook).'); return false; }
+        if (data.via === 'app' && !window.KioskBridge) { showAppRequired('Hãy mở bằng app OWL SEB để làm bài (không dùng trình duyệt trong Zalo / Facebook).'); return false; }
         return true;
       } catch (err) {
         showError(err.message || 'Khong ket noi duoc may chu.');

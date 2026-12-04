@@ -9,11 +9,11 @@ import type { ClientInfo } from "../types.ts";
 
 export const DEFAULT_WEB_STUDENT_ACCOUNTS = ["anh123"];
 export const WEB_BLOCKED_MESSAGE =
-  "Trên trình duyệt web chỉ tài khoản quản trị được đăng nhập. Học sinh hãy làm bài bằng app Safe Exam (Android) hoặc Safe Exam Browser (máy tính, iPhone/iPad).";
+  "Trên trình duyệt web chỉ tài khoản quản trị được đăng nhập. Học sinh hãy làm bài bằng app OWL SEB (Android) hoặc Safe Exam Browser (máy tính, iPhone/iPad).";
 
 export type StudentAccessVia = "app" | "seb" | "account";
 
-// Android WebView luon co "; wv)" trong User-Agent (Chrome thuong khong co). App Safe Exam la WebView.
+// Android WebView luon co "; wv)" trong User-Agent (Chrome thuong khong co). App OWL SEB la WebView.
 export function isAndroidWebViewUserAgent(userAgent: string | undefined): boolean {
   return /;\s*wv\)/.test(userAgent ?? "");
 }
