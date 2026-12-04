@@ -1,6 +1,6 @@
 # Quy tắc đặt tên
 
-Tên trong code viết **tiếng Anh**; nội dung hiển thị, comment, commit, tài liệu viết **tiếng Việt**.
+Tên trong code, **tên nhánh, commit, mô tả PR** viết **tiếng Anh ngắn gọn**; nội dung hiển thị, comment code, tài liệu viết **tiếng Việt**.
 Code cũ đã theo các quy tắc dưới đây — không đổi tên hàng loạt, chỉ áp cho code mới hoặc khi đang sửa đúng chỗ đó.
 
 ## 1. Nhánh git — chuẩn [Conventional Branch](https://conventional-branch.github.io/)
@@ -10,20 +10,19 @@ Code cũ đã theo các quy tắc dưới đây — không đổi tên hàng lo�
 <loại>/<số-issue>-<mô-tả-ngắn>
 ```
 
-- Chữ thường, không dấu, nối bằng `-`, tối đa ~40 ký tự. Không dùng `_`, khoảng trắng, chữ hoa.
+- Tiếng Anh, chữ thường, nối bằng `-`, ngắn (2–4 từ, tối đa ~30 ký tự). Không dùng `_`, khoảng trắng, chữ hoa.
 - `<loại>` trùng với loại commit trong [quy-tac-commit.md](quy-tac-commit.md):
 
 | Loại | Dùng khi | Ví dụ |
 |---|---|---|
-| `feat/` | Chức năng mới | `feat/ban-phim-tu-luan-ngan` |
-| `fix/` | Sửa lỗi | `fix/android-thoat-qua-thanh-dieu-huong` |
-| `hotfix/` | Sửa gấp trên bản đang chạy | `hotfix/nop-bai-khong-duoc` |
-| `refactor/` | Sắp xếp lại code | `refactor/tach-attempt-service` |
-| `docs/` · `test/` · `chore/` · `ci/` | Như loại commit | `docs/quy-tac-dat-ten` |
+| `feat/` | Chức năng mới | `feat/short-answer-keypad` |
+| `fix/` | Sửa lỗi | `fix/android-nav-bar-exit` |
+| `hotfix/` | Sửa gấp trên bản đang chạy | `hotfix/submit-fails` |
+| `refactor/` | Sắp xếp lại code | `refactor/attempt-service` |
+| `docs/` · `test/` · `chore/` · `ci/` | Như loại commit | `docs/naming-rules` |
 | `release/` | Chuẩn bị phát hành | `release/v1.5` |
 
-- `main` là bản chạy thật (Vercel production). Không commit thẳng vào `main`; làm trên nhánh → Vercel tạo link preview → test → gộp vào `main`.
-- Gộp xong thì xoá nhánh.
+- `main` là bản chạy thật (Vercel production). Không commit thẳng vào `main`; mỗi việc 1 nhánh → PR → kiểm tra xanh → merge (squash) → xoá nhánh → về `main`, `git pull`.
 
 ## 2. Tên file
 

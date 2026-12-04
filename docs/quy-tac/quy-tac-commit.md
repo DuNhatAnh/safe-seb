@@ -1,6 +1,7 @@
 # Quy tắc commit
 
-Theo chuẩn **Conventional Commits** (https://www.conventionalcommits.org/vi/v1.0.0/), viết tiếng Việt.
+Theo chuẩn **Conventional Commits** (https://www.conventionalcommits.org/vi/v1.0.0/), viết **tiếng Anh, ngắn gọn**.
+Tên nhánh và mô tả PR cũng tiếng Anh ngắn gọn. `CHANGELOG.md` vẫn viết tiếng Việt (người dùng đọc).
 
 ## Mẫu
 
@@ -12,54 +13,59 @@ Theo chuẩn **Conventional Commits** (https://www.conventionalcommits.org/vi/v1
 <chân trang - tuỳ chọn>
 ```
 
-- **Mô tả ngắn**: ≤ 72 ký tự, viết thường đầu câu, không dấu chấm cuối, nói *làm gì* (vd: "sửa lỗi bấm Nộp bài không có tác dụng").
-- **Nội dung chi tiết**: *vì sao* thay đổi, ảnh hưởng gì; mỗi ý một dòng bắt đầu bằng `- `.
+- **Mô tả ngắn**: tiếng Anh, ≤ 50 ký tự, động từ nguyên mẫu, viết thường, không dấu chấm cuối (vd: "fix submit button not responding").
+- **Nội dung chi tiết** (tuỳ chọn): tiếng Anh, tối đa vài dòng `- ` nói *vì sao*.
 - **Chân trang**: `BREAKING CHANGE: ...` khi là thay đổi lớn; `Closes #12` khi đóng issue.
 
 ## Loại commit
 
 | Loại | Dùng khi | Ví dụ |
 |---|---|---|
-| `feat` | Thêm chức năng mới | `feat(exam): phân trang danh sách đề 3 đề / trang` |
-| `fix` | Sửa lỗi | `fix(android): bật hộp thoại confirm để nộp được bài` |
-| `docs` | Chỉ sửa tài liệu | `docs: thêm hướng dẫn cài app Android` |
-| `style` | Định dạng code, không đổi logic | `style: căn lề lại admin.js` |
-| `refactor` | Sắp xếp lại code, không đổi chức năng | `refactor(api): tách SupabaseDatabase khỏi repository` |
-| `perf` | Tăng tốc độ | `perf(exam): chỉ tải trang đề đang xem` |
-| `test` | Thêm / sửa test | `test(e2e): kịch bản khoá bài khi rời trang` |
-| `build` | Công cụ build, thư viện | `build: nâng TypeScript lên 7.0` |
-| `ci` | GitHub Actions, Vercel | `ci: đặt tên file apk kèm phiên bản` |
-| `chore` | Việc lặt vặt khác | `chore: cập nhật .gitignore` |
-| `revert` | Hoàn tác commit trước | `revert: feat(exam): phân trang danh sách đề` |
+| `feat` | Thêm chức năng mới | `feat(exam): paginate exam list` |
+| `fix` | Sửa lỗi | `fix(android): allow submit in webview` |
+| `docs` | Chỉ sửa tài liệu | `docs: add android install guide` |
+| `style` | Định dạng code, không đổi logic | `style: reformat admin.js` |
+| `refactor` | Sắp xếp lại code, không đổi chức năng | `refactor(api): split SupabaseDatabase` |
+| `perf` | Tăng tốc độ | `perf(exam): load current page only` |
+| `test` | Thêm / sửa test | `test(e2e): lock exam on leave` |
+| `build` | Công cụ build, thư viện | `build: bump typescript to 7.0` |
+| `ci` | GitHub Actions, Vercel | `ci: add version to apk name` |
+| `chore` | Việc lặt vặt khác | `chore: update .gitignore` |
+| `revert` | Hoàn tác commit trước | `revert: feat(exam): paginate exam list` |
 | `release` | Đưa ra phiên bản mới | `release: v1.1` |
 
 ## Phạm vi (tuỳ chọn) của dự án này
 
 `exam` (trang học sinh) · `admin` · `api` (backend `lib/`) · `db` (migration) · `android` · `seb` · `lockdown` (khoá bài) · `e2e` / `test`
 
-## Liên hệ với phiên bản (CHANGELOG.md)
+## Phiên bản: gom nhiều PR vào 1 lần phát hành
 
-| Commit trong đợt phát hành | Tăng phiên bản |
-|---|---|
-| Có `BREAKING CHANGE:` hoặc `feat!:` / `fix!:` (dấu `!`) | **lớn**: 1.5 → 2.0 (`npm run version:big`) |
-| Có `feat` hoặc `fix` | **nhỏ**: 1.0 → 1.1 (`npm run version:small`) |
-| Chỉ `docs`, `test`, `style`, `refactor`, `ci`, `chore` | không cần tăng |
+- PR có `feat` / `fix` → thêm 1 dòng (tiếng Việt, cho người dùng đọc) vào mục `## Chưa phát hành` của `CHANGELOG.md`. **Không** tăng `VERSION`.
+- Chỉ phát hành (`npm run version:small` / `version:big`, commit `release: vX.Y`) khi người dùng yêu cầu, hoặc đợt đó sửa `android/`.
+- Lớn hay nhỏ: có `BREAKING CHANGE` / `feat!` / đổi cách đăng nhập, cách thi → **lớn** (1.5 → 2.0); còn lại → **nhỏ** (1.0 → 1.1).
 
 ## Ví dụ đầy đủ
 
 ```
-fix(android): sửa lỗi bấm Nộp bài không có tác dụng
+fix(android): allow submit in webview
 
-- WebView mặc định không hiện hộp thoại confirm() và tự trả "Huỷ"
-- Thêm WebChromeClient để hiện hộp xác nhận nộp bài
-- Cần gỡ app cũ, cài lại bản mới
+- WebView silently returned "cancel" for confirm()
+- Reinstall app required
 ```
 
 ```
-feat(exam)!: bắt buộc tài khoản học sinh có mật khẩu
+feat(exam)!: require app or SEB for students
 
-BREAKING CHANGE: học sinh không còn đăng nhập bằng tên tự do; admin phải tạo tài khoản trước.
+BREAKING CHANGE: students can no longer take exams in a normal browser.
 ```
+
+## Quy trình mỗi việc (PR)
+
+1. `git checkout main && git pull` → tạo nhánh `<loại>/<short-english-name>`.
+2. Code + test, `npm run check` xanh.
+3. Commit, push, mở PR (tiêu đề = mô tả commit, nội dung vài dòng tiếng Anh).
+4. Chờ kiểm tra trên PR (Vercel preview, Actions) xanh → **merge** (squash) → xoá nhánh.
+5. Về `main`, `git pull`, làm việc tiếp theo.
 
 ## Lưu ý
 
