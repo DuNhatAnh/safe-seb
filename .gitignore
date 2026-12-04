@@ -42,6 +42,6 @@ android/local.properties
 .env.*
 !.env.example
 
-# Cau hinh Claude rieng tren may (khong commit)
-CLAUDE.md
-.claude/
+# Cau hinh Claude: CLAUDE.md + .claude/skills duoc commit; cai dat rieng tren may thi khong
+.claude/settings.local.json
+.claude/worktrees/
