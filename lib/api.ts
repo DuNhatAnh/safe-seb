@@ -45,7 +45,7 @@ export function createApi({ config = new Config(), fetchImpl }: CreateApiOptions
   // Nguong cao + chi dem sai trong 10 phut + nhap dung la xoa dem, vi ca truong co the chung 1 IP (wifi).
   const passwordIpLimiter = new RateLimiter({ maxFails: 30, lockMs: 10 * 60 * 1000, windowMs: 10 * 60 * 1000 });
   const entryPasswordService = new EntryPasswordService({ config, exams, events, limiter: new RateLimiter(), ipLimiter: passwordIpLimiter });
-  const examService = new ExamService({ exams, attempts, grading, entryPasswords: entryPasswordService, results });
+  const examService = new ExamService({ exams, attempts, grading, entryPasswords: entryPasswordService, results, webStudentAccounts: config.webStudentAccounts });
   const sebQuitUrlOf = (examId: number, origin: string): string => sebConfigService.quitUrl(examId, origin);
   const submissionService = new SubmissionService({ examService, results, attempts, grading, sebQuitUrl: sebQuitUrlOf });
   const sebConfigService = new SebConfigService({ config, exams });

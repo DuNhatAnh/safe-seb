@@ -568,11 +568,47 @@ test("Router nhận diện Safe Exam Browser và địa chỉ trang", () => {
   const req = (headers: Record<string, string>) => ({ headers, socket: {} }) as never;
   // User-Agent that cua SEB co dau phay ("KHTML, like Gecko") -> khong duoc cat o dau phay
   const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36 SEB/3.7.1";
-  assert.deepEqual(Router.clientInfo(req({ host: "localhost:3000", "user-agent": ua }), false), { isSeb: true, origin: "http://localhost:3000" });
+  assert.deepEqual(Router.clientInfo(req({ host: "localhost:3000", "user-agent": ua }), false), { isSeb: true, isAndroidApp: false, origin: "http://localhost:3000" });
   assert.equal(Router.clientInfo(req({ host: "a", "user-agent": "Mozilla/5.0 Chrome/120" }), false).isSeb, false);
   const proxied = req({ host: "internal", "x-forwarded-host": "thi.edu.vn", "x-forwarded-proto": "https" });
   assert.equal(Router.clientInfo(proxied, true).origin, "https://thi.edu.vn");
   assert.equal(Router.clientInfo(proxied, false).origin, "http://internal"); // khong tin header proxy khi chay thang
+});
+
+// ------------------------------------------------------------ Web thuong chi cho tai khoan duoc phep
+const ANDROID_APP_UA = "Mozilla/5.0 (Linux; Android 14; SM-A155F Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36";
+const ANDROID_CHROME_UA = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+
+test("đăng nhập học sinh: web thường chỉ cho anh123 (mặc định); app Android / SEB cho mọi người", async () => {
+  const req = (ua: string) => ({ headers: { host: "a", "user-agent": ua }, socket: {} }) as never;
+  const app = Router.clientInfo(req(ANDROID_APP_UA), false);
+  const chrome = Router.clientInfo(req(ANDROID_CHROME_UA), false);
+  assert.equal(app.isAndroidApp, true);
+  assert.equal(chrome.isAndroidApp, false);
+  assert.deepEqual(new Config({}).webStudentAccounts, ["anh123"]);
+  assert.deepEqual(new Config({ WEB_STUDENT_ACCOUNTS: " Anh123, Lop10A ,," }).webStudentAccounts, ["anh123", "lop10a"]);
+
+  const ctx = setup();
+  const exams = new ExamRepository(ctx.db);
+  const attempts = new AttemptService({ results: new ResultRepository(ctx.db), events: new EventRepository(ctx.db), ticketSecret: () => "t".repeat(32) });
+  const svc = new ExamService({ exams, attempts, grading, webStudentAccounts: ["anh123"] });
+  const blocked = (e: AppError) => e.status === 403 && e.extra.needsApp === true;
+  await assert.rejects(svc.listExams({ student: "hs" }, BROWSER), blocked);
+  await assert.rejects(svc.getExamForStudent(1, "hs", chrome), blocked);
+  assert.throws(() => svc.checkStudentAccess("hs", BROWSER), blocked);
+  assert.throws(() => svc.checkStudentAccess("", BROWSER), blocked);
+  // Tai khoan thu tren web (khong phan biet hoa / thuong), app Android, SEB: vao duoc
+  assert.deepEqual(svc.checkStudentAccess(" ANH123 ", BROWSER), { via: "account" });
+  assert.deepEqual(svc.checkStudentAccess("hs", app), { via: "app" });
+  assert.deepEqual(svc.checkStudentAccess("hs", SEB), { via: "seb" });
+  assert.equal((await svc.getExamForStudent(1, "anh123", BROWSER)).id, 1);
+  assert.equal((await svc.getExamForStudent(1, "hs", app)).id, 1);
+  assert.ok((await svc.listExams({ student: "hs" }, SEB)).items.length > 0);
+  // "*" = moi tai khoan (test tu dong); khong cau hinh danh sach = khong chan
+  assert.deepEqual(new ExamService({ exams, attempts, grading, webStudentAccounts: ["*"] }).checkStudentAccess("hs", BROWSER), { via: "account" });
+  assert.deepEqual(ctx.examService.checkStudentAccess("hs", BROWSER), { via: "open" });
+  // Nop bai KHONG bi chan (khong mat bai dang lam do luc doi luat)
+  assert.equal((await ctx.submissions.submit({ exam_id: 1, student_name: "hs", answers: RIGHT }, BROWSER)).earned, 4);
 });
 
 // ------------------------------------------------------------ Mat khau vao de

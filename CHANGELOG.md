@@ -21,6 +21,8 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- **Trình duyệt web chỉ cho `admin` và tài khoản thử `anh123`** đăng nhập. Học sinh phải làm bài bằng app Android hoặc Safe Exam Browser (iPhone / iPad: Safe Exam Browser). Đổi danh sách bằng biến `WEB_STUDENT_ACCOUNTS`. Không đổi app Android: **không cần cài lại app**.
+
 ## 1.14 · 2026-12-04
 
 - Sửa: vừa vào bài (giây thứ 4–6) bị báo **cửa sổ nổi** (`CUA_SO_NOI`), hiện màn che và tính một lần rời bài — đề bật khoá thì **bị khoá ngay**. Nguyên nhân: thông báo "Đã ghim ứng dụng" của Android đè lên màn hình. Nay 8 giây đầu sau khi vào bài / vừa ghim chỉ ghi `CUA_SO_HE_THONG` (không vi phạm, không che bài). Sau 8 giây vẫn bắt bong bóng chat như cũ; app vẫn chặn mọi cú chạm bị che.

@@ -3,6 +3,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { AppError, NotFoundError, PayloadTooLargeError, ValidationError } from "../errors.ts";
 import { isSebUserAgent } from "../security/seb.ts";
+import { isAndroidWebViewUserAgent } from "../security/studentAccess.ts";
 import type { ClientInfo, UntrustedBody } from "../types.ts";
 
 const MAX_BODY = 8 * 1024 * 1024; // de thi co anh nhung base64
@@ -132,7 +133,8 @@ export class Router {
     const host = (trustProxy && first("x-forwarded-host")) || header("host") || "localhost";
     const proto = (trustProxy && first("x-forwarded-proto")) || "http";
     const origin = (process.env.APP_URL || `${proto}://${host}`).replace(/\/$/, "");
-    return { isSeb: isSebUserAgent(header("user-agent")), origin };
+    const userAgent = header("user-agent");
+    return { isSeb: isSebUserAgent(userAgent), isAndroidApp: isAndroidWebViewUserAgent(userAgent), origin };
   }
 
   static behindProxy(): boolean {
