@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,9 +8,12 @@
   <link rel="icon" type="image/png" href="img/logo.png?v=3">
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
   <header class="app-header">
-    <div class="brand"><img class="brand-logo" decoding="async" src="img/logo.png?v=3" alt="" width="28" height="28"><div class="brand-title">OWL SEB</div></div>
+    <div class="brand"><img class="brand-logo" decoding="async" src="img/logo.png?v=3" alt="" width="28" height="28">
+      <div class="brand-title">OWL SEB</div>
+    </div>
   </header>
 
   <main class="container container-narrow" style="padding-top: 40px;">
@@ -23,35 +27,25 @@
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
           <label class="form-label" for="username">Ten tai khoan</label>
-          <input 
-            type="text" 
-            id="username" 
-            class="form-control" 
-            placeholder="Vi du: nguyenvana, emtrai, admin..." 
-            autocomplete="username" 
-            required 
-            autofocus
-          >
+          <input type="text" id="username" class="form-control" placeholder="enter the name." autocomplete="username"
+            required autofocus>
         </div>
 
         <!-- O nhap mat khau: Chi hien thi khi la admin o buoc 2 -->
         <div id="passwordGroup" class="form-group" style="display: none; margin-top: 16px;">
           <label class="form-label" for="password">Mat khau quan tri</label>
-          <input 
-            type="password" 
-            id="password" 
-            class="form-control" 
-            placeholder="Nhap mat khau quan tri vien..." 
-            autocomplete="current-password"
-          >
+          <input type="password" id="password" class="form-control" placeholder="Nhap mat khau quan tri vien..."
+            autocomplete="current-password">
           <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 4px;">
             Nhan dien tai khoan Quan tri vien (Admin). Vui long nhap mat khau de xac thuc.
           </small>
         </div>
 
-        <div id="loginErrorBox" class="alert-box alert-danger" style="display: none; padding: 10px; font-size: 0.85rem; margin-top: 14px; margin-bottom: 6px;"></div>
+        <div id="loginErrorBox" class="alert-box alert-danger"
+          style="display: none; padding: 10px; font-size: 0.85rem; margin-top: 14px; margin-bottom: 6px;"></div>
 
-        <button type="submit" id="submitBtn" class="btn btn-primary btn-block" style="padding: 13px; margin-top: 16px; font-size: 1rem;">
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-block"
+          style="padding: 13px; margin-top: 16px; font-size: 1rem;">
           Dang nhap
         </button>
       </form>
@@ -60,20 +54,27 @@
       <div id="apkBox" class="alert-box alert-info" style="display: none; margin-top: 18px; text-align: center;">
         Dùng điện thoại Android? Cài app để làm bài (khoá màn hình khi thi):
         <a id="apkLink" class="btn btn-primary btn-block" style="margin-top: 10px;" href="#">Tải app OWL SEB (.apk)</a>
-        <small class="field-hint" style="display: block;">Mở file vừa tải → Cài đặt (cho phép "nguồn không xác định" nếu được hỏi) → mở app → bấm <strong>Ghim</strong>.</small>
+        <small class="field-hint" style="display: block;">Mở file vừa tải → Cài đặt (cho phép "nguồn không xác định" nếu
+          được hỏi) → mở app → bấm <strong>Ghim</strong>.</small>
       </div>
 
       <!-- Chi hien trong app Android dang la Device Owner (thiet bi bi khoa cung): thoat / go khoa can mat khau quan tri -->
-      <div id="deviceBox" style="display: none; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center;">
+      <div id="deviceBox"
+        style="display: none; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center;">
         <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="showDeviceForm('exit')">Thoát ứng dụng (Quản trị)</button>
-          <button type="button" class="btn btn-outline btn-sm btn-danger-outline" onclick="showDeviceForm('release')">Gỡ khoá thiết bị</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="showDeviceForm('exit')">Thoát ứng dụng (Quản
+            trị)</button>
+          <button type="button" class="btn btn-outline btn-sm btn-danger-outline" onclick="showDeviceForm('release')">Gỡ
+            khoá thiết bị</button>
         </div>
         <form id="deviceForm" style="display: none; margin-top: 12px;" onsubmit="submitDeviceForm(event)">
           <p id="deviceFormText" class="field-hint" style="margin-bottom: 8px;"></p>
-          <input type="password" id="deviceAdminPass" class="form-control" placeholder="Mật khẩu quản trị" autocomplete="off">
-          <div id="deviceMsg" class="alert-box alert-danger" style="display: none; padding: 8px; font-size: 0.85rem; margin-top: 8px;"></div>
-          <button type="submit" id="btnDevice" class="btn btn-primary btn-block" style="margin-top: 8px;">Xác nhận</button>
+          <input type="password" id="deviceAdminPass" class="form-control" placeholder="Mật khẩu quản trị"
+            autocomplete="off">
+          <div id="deviceMsg" class="alert-box alert-danger"
+            style="display: none; padding: 8px; font-size: 0.85rem; margin-top: 8px;"></div>
+          <button type="submit" id="btnDevice" class="btn btn-primary btn-block" style="margin-top: 8px;">Xác
+            nhận</button>
         </form>
       </div>
     </div>
@@ -253,4 +254,5 @@
   <div class="app-version"></div>
   <script src="js/version.js"></script>
 </body>
+
 </html>

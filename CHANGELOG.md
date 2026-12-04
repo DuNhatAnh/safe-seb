@@ -21,6 +21,8 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+## 2.0 · 2026-12-04
+
 - **Đổi tên thành OWL SEB, logo mới con cú xanh nước biển** (web, biểu tượng tab, app Android).
 - **App Android: cần gỡ app cũ, cài lại.** (tên và biểu tượng app mới)
 - **Trình duyệt web chỉ cho `admin` và tài khoản thử `anh123`** đăng nhập. Học sinh phải làm bài bằng app Android hoặc Safe Exam Browser (iPhone / iPad: Safe Exam Browser). Đổi danh sách bằng biến `WEB_STUDENT_ACCOUNTS`.
