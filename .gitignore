@@ -45,3 +45,5 @@ android/local.properties
 # Cau hinh Claude: CLAUDE.md + .claude/skills duoc commit; cai dat rieng tren may thi khong
 .claude/settings.local.json
 .claude/worktrees/
+# Lien ket Vercel CLI tren may (vercel link)
+.vercel

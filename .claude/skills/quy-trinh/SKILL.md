@@ -102,5 +102,5 @@ Không nói "xong" nếu còn bước chưa chạy — nói rõ bước nào ch�
 2. `npm run version:small` (hoặc `version:big` nếu đổi cách đăng nhập / cách thi / BREAKING) → mục `## Chưa phát hành` thành `## X.Y · ngày`.
 3. Commit `release: vX.Y` → PR → merge như Bước 6.
 4. Theo dõi đến khi xong: Vercel đúng commit, GitHub Actions build APK thành công, `npm run db:status` không còn migration chờ.
-   Chạy `npm run db:versions` (Vercel chưa có `DATABASE_URL` nên build không tự đồng bộ `app_versions`), rồi kiểm `/api/version` có `min_app_version` đúng.
+   Build Vercel tự đồng bộ `app_versions` (log: "Đã đồng bộ ... phiên bản"). `/api/version` chỉ nâng `min_app_version` sau khi APK mới build xong + hết bộ nhớ đệm (~5 phút) — chờ rồi kiểm lại, không cần chạy tay.
 5. Báo lại kèm bằng chứng: hash commit, phiên bản, trạng thái từng bước, link tải `https://safe-seb.vercel.app/tai-app`.
