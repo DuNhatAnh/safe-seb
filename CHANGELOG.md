@@ -20,7 +20,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 ---
 
 ## Chưa phát hành
-n- Tải nhanh hơn: API chạy ở Tokyo cạnh cơ sở dữ liệu, trình duyệt giữ sẵn file js/css/ảnh, logo nhẹ hơn 10 lần.
+- Tải nhanh hơn: API chạy ở Tokyo cạnh cơ sở dữ liệu, trình duyệt giữ sẵn file js/css/ảnh, logo nhẹ hơn 10 lần.
 
 ## 2.0 · 2026-12-04
 
