@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
   <title>Thi trực tuyến - OWL SEB</title>
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="preload" href="fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/be-vietnam-pro-400-vi.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/png" href="img/logo.png?v=3">
 </head>
@@ -25,12 +27,11 @@
     <div id="viewExamList">
       <div style="margin-bottom: 16px;">
         <h2>Danh sách đề thi</h2>
-        <p>Chọn đề thi bên dưới để bắt đầu làm bài.</p>
       </div>
       <div id="subjectTabs" class="subject-tabs" role="tablist" aria-label="Môn học"></div>
-      <input type="search" id="examSearch" class="form-control" placeholder="Tìm đề theo tên..." oninput="onExamSearch(this.value)" style="margin-bottom: 12px;">
+      <input type="search" id="examSearch" class="form-control" placeholder="Tìm đề..." oninput="onExamSearch(this.value)" style="margin-bottom: 12px;">
       <div id="examListContainer">
-        <p style="text-align: center; padding: 20px;">Đang tải danh sách đề thi...</p>
+        <p style="text-align: center; padding: 20px;">Đang tải...</p>
       </div>
       <div id="examPager"></div>
 
@@ -199,7 +200,7 @@
 
       <form onsubmit="event.preventDefault(); verifyUnlock();">
         <div id="exitReasonGroup" class="form-group" style="display: none;">
-          <input type="text" id="exitReason" class="form-control" placeholder="Lý do thoát (vd: thí sinh mệt, mất điện...)">
+          <input type="text" id="exitReason" class="form-control" placeholder="Lý do thoát">
         </div>
         <div class="form-group">
           <input type="password" id="proctorInput" class="form-control" placeholder="Mật khẩu đề" maxlength="100" autocomplete="off" style="text-align: center; font-size: 1.2rem; letter-spacing: 2px;">

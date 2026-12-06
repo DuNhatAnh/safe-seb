@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đăng nhập - OWL SEB</title>
   <link rel="icon" type="image/png" href="img/logo.png?v=3">
+  <link rel="preload" href="fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/be-vietnam-pro-400-vi.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -19,26 +21,20 @@
   <main class="container container-narrow" style="padding-top: 40px;">
     <div class="card" style="padding: 28px;">
       <img class="login-logo" decoding="async" src="img/logo.png?v=3" alt="OWL SEB" width="56" height="56">
-      <h2 style="margin-bottom: 6px; text-align: center;">He thong Kiem tra Truc tuyen</h2>
-      <p style="margin-bottom: 24px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
-        Nhap ten tai khoan de tiep tuc dang nhap vao he thong.
-      </p>
+      <h2 class="login-title">Đăng nhập</h2>
 
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
-          <label class="form-label" for="username">Ten tai khoan</label>
-          <input type="text" id="username" class="form-control" placeholder="enter the name." autocomplete="username"
+          <label class="form-label sr-only" for="username">Tên tài khoản</label>
+          <input type="text" id="username" class="form-control" placeholder="Tên tài khoản" autocomplete="username"
             required autofocus>
         </div>
 
         <!-- O nhap mat khau: Chi hien thi khi la admin o buoc 2 -->
         <div id="passwordGroup" class="form-group" style="display: none; margin-top: 16px;">
-          <label class="form-label" for="password">Mat khau quan tri</label>
-          <input type="password" id="password" class="form-control" placeholder="Nhap mat khau quan tri vien..."
+          <label class="form-label sr-only" for="password">Mật khẩu quản trị</label>
+          <input type="password" id="password" class="form-control" placeholder="Mật khẩu"
             autocomplete="current-password">
-          <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 4px;">
-            Nhan dien tai khoan Quan tri vien (Admin). Vui long nhap mat khau de xac thuc.
-          </small>
         </div>
 
         <div id="loginErrorBox" class="alert-box alert-danger"
@@ -46,7 +42,7 @@
 
         <button type="submit" id="submitBtn" class="btn btn-primary btn-block"
           style="padding: 13px; margin-top: 16px; font-size: 1rem;">
-          Dang nhap
+          Đăng nhập
         </button>
       </form>
 
@@ -177,11 +173,11 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.status === 403 && data.needsApp) { showAppRequired(data.error); return false; }
-        if (!res.ok) throw new Error(data.error || 'Khong dang nhap duoc (' + res.status + ')');
+        if (!res.ok) throw new Error(data.error || 'Không đăng nhập được (' + res.status + ')');
         if (data.via === 'app' && !window.KioskBridge) { showAppRequired('Hãy mở bằng app OWL SEB để làm bài (không dùng trình duyệt trong Zalo / Facebook).'); return false; }
         return true;
       } catch (err) {
-        showError(err.message || 'Khong ket noi duoc may chu.');
+        showError(err.message || 'Không kết nối được máy chủ.');
         return false;
       } finally {
         submitBtn.disabled = false;
@@ -200,7 +196,7 @@
 
       const user = usernameInput.value.trim();
       if (!user) {
-        showError('Vui long nhap ten tai khoan!');
+        showError('Nhập tên tài khoản.');
         usernameInput.focus();
         return;
       }
@@ -227,7 +223,7 @@
       if (currentStep === 'admin') {
         const pass = passwordInput.value.trim();
         if (!pass) {
-          showError('Vui long nhap mat khau quan tri vien!');
+          showError('Nhập mật khẩu quản trị.');
           passwordInput.focus();
           return;
         }
@@ -240,7 +236,7 @@
             body: JSON.stringify({ password: pass })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || 'Khong dang nhap duoc (' + res.status + ')');
+          if (!res.ok) throw new Error(data.error || 'Không đăng nhập được (' + res.status + ')');
           sessionStorage.setItem('safe_exam_admin_token', data.token);
           window.location.href = 'admin.html';
         } catch (err) {
