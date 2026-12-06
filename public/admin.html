@@ -7,6 +7,8 @@
   <title>Quản trị - OWL SEB</title>
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="icon" type="image/png" href="img/logo.png?v=3">
+  <link rel="preload" href="fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/be-vietnam-pro-400-vi.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -147,9 +149,6 @@
       <section id="pageVersions" class="page" hidden>
         <div class="card">
           <h2 style="margin-bottom: 6px;">Lịch sử phiên bản</h2>
-          <p class="field-hint" style="margin-bottom: 14px;">Tự cập nhật mỗi lần deploy (lấy từ CHANGELOG.md). Phiên bản đánh dấu
-            <strong>"Bắt buộc cài lại app"</strong>: app Android cũ hơn bản đó bị chặn, học sinh phải gỡ app cũ và cài bản mới
-            (chỉ chặn khi file app mới đã build xong).</p>
           <div id="versionCurrent" class="alert-box alert-info" style="margin-bottom: 14px;">Đang tải...</div>
           <div class="table-responsive">
             <table class="version-table">
@@ -167,7 +166,6 @@
           <div class="preview-head">
             <div>
               <h2>Kết quả và nhật ký bài làm</h2>
-              <p>Điểm số, chấm tự luận và từng thao tác của thí sinh.</p>
             </div>
             <button class="btn btn-outline" onclick="loadResults()">Làm mới</button>
           </div>
@@ -210,7 +208,6 @@
           <div class="preview-head">
             <div>
               <h2>Sự cố phòng thi</h2>
-              <p>Thoát khẩn cấp, mở khoá bài, cho làm lại, nhập sai mã. Lọc theo cùng bộ lọc ở trên.</p>
             </div>
           </div>
           <div class="table-responsive">
@@ -460,7 +457,7 @@
       <h4 style="margin-bottom: 8px;">1. Kết quả từng câu</h4>
       <div id="modalAnswersList" class="scroll-box" style="max-height: 360px;"></div>
       <div id="gradeBar" class="preview-head" style="display: none; margin-top: 10px;">
-        <span class="field-hint">Nhập điểm các câu tự luận rồi bấm Lưu.</span>
+        <span></span>
         <button class="btn btn-primary btn-sm" onclick="saveManualGrades()">Lưu điểm tự luận</button>
       </div>
       <div id="modalTimeSection">
