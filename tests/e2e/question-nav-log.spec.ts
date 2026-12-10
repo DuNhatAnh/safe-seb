@@ -73,8 +73,8 @@ test("học sinh: đánh dấu câu (cờ ở bảng số câu, giữ khi tải 
   const nextBox = await page.locator("#btnNext").boundingBox();
   const progressBox = await progress.boundingBox();
   expect(progressBox!.y).toBeGreaterThan(nextBox!.y + nextBox!.height - 1);
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 5");
-  await expect(page.locator("#unansweredStatus")).toHaveText("Chưa làm: 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 6");
+  await expect(page.locator("#unansweredStatus")).toHaveText("Chưa làm: 6");
   await expect(page.locator("#flaggedStatus")).toBeHidden();
 
   await page.locator("#btnNext").click();
@@ -83,7 +83,7 @@ test("học sinh: đánh dấu câu (cờ ở bảng số câu, giữ khi tải 
   await expect(page.locator(".q-nav-btn").nth(1)).toHaveClass(/flagged/);
   await expect(page.locator("#flaggedStatus")).toHaveText("🚩 Đánh dấu: 1");
   await answerCurrent(page, FULL_EXAM_RIGHT[1]);
-  await expect(page.locator("#unansweredStatus")).toHaveText("Chưa làm: 4");
+  await expect(page.locator("#unansweredStatus")).toHaveText("Chưa làm: 5");
 
   // Tai lai trang (acceptDialogs da tu dong y hop thoai "roi trang?") -> tiep tuc lam bai: co van con
   await page.reload();

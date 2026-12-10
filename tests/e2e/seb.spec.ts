@@ -84,7 +84,7 @@ test("trong SEB: nộp bài xong có thêm nút \"Thoát Safe Exam Browser\" (kh
   await submitExam(page);
   const done = page.locator("#viewLockScreen");
   await expect(done).toBeVisible();
-  await expect(done.getByRole("button")).toHaveText(["🏠 Về trang chủ", "Xem lịch sử làm bài", "Thoát Safe Exam Browser"]);
+  await expect(done.getByRole("button")).toHaveText(["📷 Nộp ảnh tự luận", "🏠 Về trang chủ", "Xem lịch sử làm bài", "Thoát Safe Exam Browser"]);
   await done.getByRole("button", { name: "Thoát Safe Exam Browser" }).click();
   await expect(page).toHaveURL(new RegExp(`/seb-quit\\.html\\?exam=${examId}&k=`));
   await expect(page.locator(".lock-title")).toHaveText("ĐANG THOÁT");

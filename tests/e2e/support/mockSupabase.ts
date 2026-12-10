@@ -3,7 +3,9 @@
 //         Prefer: count=exact -> header Content-Range "a-b/tong"
 //   POST  (Prefer: return=representation; app_settings upsert on_conflict=key)
 //   PATCH / DELETE theo bo loc eq
-// Cong dieu khien cho test:  POST /__test/reset  POST /__test/seed {table, rows}  GET /__test/state
+// Storage (anh tu luan): POST /storage/v1/object/<bucket>/<path> (byte) · POST /storage/v1/object/sign/<bucket> {paths}
+//   -> link ky san GET /storage/v1/object/sign/<bucket>/<path>?token=... · DELETE /storage/v1/object/<bucket> {prefixes}
+// Cong dieu khien cho test:  POST /__test/reset  POST /__test/seed {table, rows}  GET /__test/state (kem __storage: ten file)
 import http from "node:http";
 
 export const SERVICE_KEY = "e2e-service-key";
@@ -11,14 +13,16 @@ export const SERVICE_KEY = "e2e-service-key";
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
 
-const TABLES = ["exams", "exam_results", "exam_events", "app_settings", "app_versions"] as const;
+const TABLES = ["exams", "exam_results", "exam_events", "app_settings", "app_versions", "essay_photos"] as const;
 
 export function createMockSupabase(): http.Server {
   let tables: Tables = {};
+  let files = new Map<string, { bytes: Buffer; type: string }>(); // "<bucket>/<path>"
   let nextId = 1;
   let clock = 0; // created_at tang dan (sap xep "moi nhat" on dinh)
   const reset = (): void => {
     tables = Object.fromEntries(TABLES.map(t => [t, []]));
+    files = new Map();
     nextId = 1;
     clock = 0;
   };
@@ -39,15 +43,28 @@ export function createMockSupabase(): http.Server {
   };
 
   return http.createServer((req, res) => {
-    let raw = "";
-    req.on("data", c => { raw += c; });
+    const chunks: Buffer[] = [];
+    req.on("data", (c: Buffer) => { chunks.push(c); });
     req.on("end", () => {
       const url = new URL(req.url ?? "/", "http://mock");
+      const rawBytes = Buffer.concat(chunks);
+      // Tai anh len Storage gui byte (image/*); con lai la JSON (fetch chuoi -> text/plain)
+      const isJson = !/^image\/|octet-stream/.test(String(req.headers["content-type"] ?? ""));
+      const raw = isJson ? rawBytes.toString("utf8") : "";
       const body: unknown = raw ? JSON.parse(raw) : undefined;
 
       // ---- Dieu khien tu test
       if (url.pathname === "/__test/reset") { reset(); return send(res, 200, { ok: true }); }
-      if (url.pathname === "/__test/state") return send(res, 200, tables);
+      if (url.pathname === "/__test/state") return send(res, 200, { ...tables, __storage: [...files.keys()] });
+
+      // ---- Storage: link ky san (trinh duyet tai anh, khong can khoa)
+      const signed = /^\/storage\/v1\/object\/sign\/(.+)$/.exec(url.pathname);
+      if (req.method === "GET" && signed) {
+        const file = files.get(decodeURIComponent(signed[1]));
+        if (!file || url.searchParams.get("token") !== "mock-token") return send(res, 404, { message: "Object not found" });
+        res.writeHead(200, { "Content-Type": file.type, "Access-Control-Allow-Origin": "*" });
+        return res.end(file.bytes);
+      }
       if (url.pathname === "/__test/seed") {
         const { table, rows } = body as { table: string; rows: Row[] };
         return send(res, 200, rows.map(r => insert(table, r)));
@@ -55,6 +72,30 @@ export function createMockSupabase(): http.Server {
 
       // ---- REST: chi chap nhan khoa service_role (giong Supabase sau khi dong RLS)
       if (req.headers.apikey !== SERVICE_KEY) return send(res, 401, { message: "Invalid API key" });
+
+      // ---- Storage (khoa service_role)
+      if (url.pathname.startsWith("/storage/v1/object/")) {
+        const rest = url.pathname.replace("/storage/v1/object/", "");
+        if (req.method === "POST" && rest.startsWith("sign/")) {
+          const bucket = rest.slice(5);
+          const { paths } = body as { paths: string[] };
+          return send(res, 200, paths.map(p => files.has(`${bucket}/${p}`)
+            ? { path: p, signedURL: `/object/sign/${bucket}/${p}?token=mock-token`, error: null }
+            : { path: p, signedURL: null, error: "Either the object does not exist or you do not have access to it" }));
+        }
+        if (req.method === "POST") {
+          const key = decodeURIComponent(rest);
+          if (files.has(key)) return send(res, 409, { message: "The resource already exists" });
+          files.set(key, { bytes: rawBytes, type: String(req.headers["content-type"] ?? "application/octet-stream") });
+          return send(res, 200, { Key: key });
+        }
+        if (req.method === "DELETE") {
+          const { prefixes } = body as { prefixes: string[] };
+          for (const p of prefixes) files.delete(`${rest}/${p}`);
+          return send(res, 200, []);
+        }
+        return send(res, 405, { message: "Method not allowed" });
+      }
       const table = url.pathname.replace(/^\/rest\/v1\//, "");
       if (!tables[table]) return send(res, 404, { message: `relation "${table}" does not exist` });
 

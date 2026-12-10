@@ -81,9 +81,14 @@ function logoutStudent() {
 }
 
 // Dem so cau da tra loi hop le
-// Cau tu luan giao vien cham (lam tren giay) khong tinh vao so cau can tra loi
+// Cau tu luan giao vien cham: bat buoc dien "ket qua cuoi" (finalAnswer) nen cung tinh. Dang cham tay khong co o nhap thi bo qua.
 function answerableIndexes() {
-  return currentQuestions.map((q, i) => i).filter(i => !getType(currentQuestions[i]).manual);
+  return currentQuestions.map((q, i) => i).filter(i => { const t = getType(currentQuestions[i]); return !t.manual || t.finalAnswer; });
+}
+
+// Cau tu luan (lam tren giay, dien ket qua cuoi, nop xong chup anh)
+function essayIndexes() {
+  return currentQuestions.map((q, i) => i).filter(i => getType(currentQuestions[i]).finalAnswer);
 }
 
 function getAnsweredCount() {
@@ -170,7 +175,7 @@ function renderQuestionNav() {
         const t = getType(q);
         const cls = [
           index === currentQuestionIndex ? "current" : "",
-          t.manual ? "manual" : t.isAnswered(userAnswers[index]) ? "done" : "",
+          t.isAnswered(userAnswers[index]) ? "done" : t.manual ? "manual" : "",
           invalidInputs[index] !== undefined ? "invalid" : "",
           flaggedQuestions[index] ? "flagged" : ""
         ].join(" ");
@@ -282,6 +287,7 @@ async function loadExamPage(page) {
       return;
     }
     container.innerHTML = [...resuming.map(e => examCardHtml(e, true)), ...data.items.map(e => examCardHtml(e))].join("");
+    decorateEssayCards([...resuming, ...data.items]);
   } catch (err) {
     console.error("Lỗi khi tải danh sách đề thi:", err);
     // Web thuong, tai khoan khong duoc phep (vd mo thang exam.html?user=...): ve trang dang nhap
@@ -324,7 +330,10 @@ function examCardHtml(exam, hidden = false) {
     action = `<button class="btn btn-primary" onclick="startExam(${exam.id})">Tiếp tục làm bài</button>`;
   } else if (done) {
     status = `<span class="badge badge-green">Đã nộp · ${scoreText(done)}</span>`;
+    // Bai co tu luan: nhan + nut nop anh dien sau (decorateEssayCards, essay-photos.js)
+    if (done.has_essay) status += ` <span data-essay-badge="${Number(done.id)}"></span>`;
     action = `<div class="exam-card-action">
+        ${done.has_essay ? `<span data-essay-action="${Number(done.id)}"></span>` : ""}
         <button class="btn btn-outline" onclick="openExamHistory(${exam.id})">Lịch sử</button>
         <button class="btn btn-outline" onclick="startExam(${exam.id})">Làm lại</button>
       </div>`;
@@ -388,10 +397,12 @@ async function loadHistoryPage(page) {
     box.innerHTML = '<p class="field-hint">Bạn chưa nộp đề này lần nào.</p>';
     return;
   }
+  // Bai co tu luan: them cot anh tu luan (trang thai + nut nop anh, dien sau)
+  const essayCol = data.items.some(r => r.has_essay);
   box.innerHTML = `
     <div class="table-responsive">
       <table class="wrap-table">
-        <thead><tr><th>Lần</th><th>Điểm</th><th>Thời lượng</th><th>Nộp lúc</th></tr></thead>
+        <thead><tr><th>Lần</th><th>Điểm</th><th>Thời lượng</th><th>Nộp lúc</th>${essayCol ? "<th>Ảnh tự luận</th>" : ""}</tr></thead>
         <tbody>
           ${data.items.map((r, i) => `
             <tr>
@@ -399,10 +410,12 @@ async function loadHistoryPage(page) {
               <td><strong>${scoreText(r)}</strong></td>
               <td>${r.duration_minutes || "--"} phút</td>
               <td>${r.submitted_at ? new Date(r.submitted_at).toLocaleString("vi-VN") : "--"}</td>
+              ${essayCol ? `<td data-essay-history="${Number(r.id)}">${r.has_essay ? "..." : "--"}</td>` : ""}
             </tr>`).join("")}
         </tbody>
       </table>
     </div>`;
+  if (essayCol) decorateEssayHistory(data.items);
 }
 
 // 2. Bat dau lam bai thi (Lazy load chi tiet de thi)
@@ -485,6 +498,7 @@ async function startExam(examId) {
     // Khoi dong dong ho dem nguoc
     document.getElementById("timerDisplay").style.display = "block";
     renderQuestion();
+    setupEssayWarnings(resume);
     tick();
     timerInterval = setInterval(tick, 1000);
   } catch (err) {
@@ -513,6 +527,7 @@ async function startExam(examId) {
 function tick() {
   remainingSeconds = Math.max(0, Math.round((deadline - Date.now()) / 1000));
   updateTimerText();
+  remindEssayPhotos();
   if (remainingSeconds <= 0) {
     clearInterval(timerInterval);
     tracker.addLog("HET_GIO", "Đồng hồ về 00:00, tự động nộp bài");
@@ -689,9 +704,14 @@ function confirmSubmit() {
   }
 
   // Modal trong trang (KHONG dung confirm(): Android WebView / Edge co the khong bam duoc - luat R2)
-  const manual = currentQuestions.length - answerableIndexes().length;
   let msg = `Bạn đã trả lời ${getAnsweredCount()} / ${answerableIndexes().length} câu.`;
-  if (manual) msg += ` (${manual} câu tự luận làm trên giấy.)`;
+  // De co tu luan: nhac do ngay trong modal nop bai
+  const essays = essayIndexes().length;
+  const essayWarn = document.getElementById("submitEssayWarn");
+  essayWarn.style.display = essays ? "" : "none";
+  essayWarn.textContent = essays
+    ? `⚠ Có ${essays} câu tự luận: nộp xong PHẢI chụp ảnh bài làm trên giấy (tối đa ${ESSAY_MAX_PHOTOS} ảnh) rồi bấm "Hoàn thành tự luận". Hạn nộp ảnh: ${fmtClock(examPhotoDeadline())}.`
+    : "";
   // Chi nhac, khong chan nop: cau da danh dau co the da xem lai xong
   const flagged = flaggedIndexes();
   if (flagged.length) msg += ` Còn ${flagged.length} câu đang đánh dấu 🚩 (câu ${flagged.map(i => questionLabel(currentQuestions, i).num).join(", ")}), bấm "Huỷ – làm tiếp" nếu muốn xem lại.`;
@@ -715,6 +735,7 @@ function acceptSubmitConfirm() {
 
 // Thong bao trong trang hoc sinh (thay alert() - luat R2)
 function showExamNotice(title, text, button = "Đóng") {
+  document.getElementById("examNoticeCard").classList.remove("notice-danger");
   document.getElementById("examNoticeTitle").textContent = title;
   document.getElementById("examNoticeText").textContent = text;
   document.getElementById("btnExamNoticeOk").textContent = button;
@@ -746,6 +767,7 @@ async function doSubmitExam() {
       student_name: currentStudent,
       answers: userAnswers,
       duration_minutes: durationSpent,
+      remaining_seconds: remainingSeconds, // han nop anh tu luan = con lai + 5 phut
       action_logs: tracker.getLogs(),
       entry_token: currentEntryToken,
       submission_key: currentSubmissionKey,
@@ -784,6 +806,7 @@ async function doSubmitExam() {
 
   const minutes = result.duration_minutes || durationSpent;
   showResultSummary(result, minutes);
+  showEssayResultBox(result);
   if (result.pending) {
     // Con cau tu luan cho cham: chi bao diem phan tu dong
     document.getElementById("finalScore").textContent = `${fmtNum(result.earned)} / ${fmtNum(result.autoMax)}`;
@@ -820,6 +843,7 @@ function quitSebAfterSubmit() {
 }
 
 function backToList(showHistory = false) {
+  stopEssayResultCountdown();
   const justDone = currentExam;
   currentExam = null;
   document.getElementById("viewLockScreen").style.display = "none";

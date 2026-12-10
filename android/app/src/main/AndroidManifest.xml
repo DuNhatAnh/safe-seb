@@ -9,6 +9,13 @@
     <!-- An cua so noi cua app khac (bong bong chat Messenger...) de len app thi (Android 12+) -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
+    <!-- Tim app may anh / thu vien anh de chup anh bai tu luan (Android 11+ can khai bao) -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <!-- usesCleartextTraffic: cho phep http:// trong mang noi bo (vd: may chu 192.168.x.x:3000).
          Dung tren Vercel (https://) thi khong can, nhung de bat cung khong anh huong. -->
     <application
@@ -32,6 +39,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Anh bai tu luan chup bang app may anh: ghi vao file tam cua app (cache/essay-photos) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- Device Owner: adb shell dpm set-device-owner com.safe.exam/.AdminReceiver -->
         <receiver

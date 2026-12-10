@@ -3,6 +3,7 @@ import type { Router } from "../http/Router.ts";
 import type { AdminDataService } from "../services/AdminDataService.ts";
 import type { AuthService } from "../services/AuthService.ts";
 import type { EntryPasswordService } from "../services/EntryPasswordService.ts";
+import type { EssayPhotoService } from "../services/EssayPhotoService.ts";
 import type { ProctorCodeService } from "../services/ProctorCodeService.ts";
 import type { SebConfigService } from "../services/SebConfigService.ts";
 
@@ -12,6 +13,7 @@ export interface AdminControllerDeps {
   proctorCodeService: ProctorCodeService;
   sebConfigService: SebConfigService;
   entryPasswordService: EntryPasswordService;
+  essayPhotoService?: EssayPhotoService;
 }
 
 export class AdminController {
@@ -20,8 +22,10 @@ export class AdminController {
   private readonly proctorCodeService: ProctorCodeService;
   private readonly sebConfigService: SebConfigService;
   private readonly entryPasswordService: EntryPasswordService;
+  private readonly essayPhotoService?: EssayPhotoService;
 
-  constructor({ authService, adminDataService, proctorCodeService, sebConfigService, entryPasswordService }: AdminControllerDeps) {
+  constructor({ authService, adminDataService, proctorCodeService, sebConfigService, entryPasswordService, essayPhotoService }: AdminControllerDeps) {
+    this.essayPhotoService = essayPhotoService;
     this.entryPasswordService = entryPasswordService;
     this.sebConfigService = sebConfigService;
     this.authService = authService;
@@ -56,5 +60,13 @@ export class AdminController {
           regenerate: body.regenerate_password === true
         });
       });
+    // Anh bai tu luan cua 1 bai: { result_id } -> trang thai + link xem anh (co han 1 gio)
+    const essay = this.essayPhotoService;
+    if (essay) {
+      router.post("admin/essay-photos", ({ req, body }) => {
+        this.authService.assertAdmin(req.headers.authorization);
+        return essay.adminDetail(body.result_id);
+      });
+    }
   }
 }

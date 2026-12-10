@@ -1128,6 +1128,7 @@ async function viewResultDetail(index) {
   renderResultAnswers();
   openModal("detailModal");
 
+  loadEssayPhotos(item);
   document.getElementById("modalTimeSection").style.display = "";
   document.getElementById("modalTimeSummary").innerHTML = renderTimeSummary(item);
   document.getElementById("modalLogsHeading").textContent = "3. Nhật ký thao tác (Action Logs)";
@@ -1140,6 +1141,40 @@ async function viewResultDetail(index) {
       if (detailIndex === index) renderResultAnswers();
     } catch (e) { /* van cham duoc, chi thieu noi dung cau */ }
   }
+}
+
+// Anh bai tu luan cua bai dang xem (link xem co han 1 gio, bam de mo anh lon o tab moi)
+async function loadEssayPhotos(item) {
+  const box = document.getElementById("modalEssayPhotos");
+  const hasEssay = (item.answers || []).some(e => e && e.type === "essay_manual");
+  box.style.display = hasEssay ? "" : "none";
+  if (!hasEssay) return;
+  box.innerHTML = '<p class="field-hint">Đang tải ảnh tự luận...</p>';
+  let d;
+  try {
+    d = await StudentApi.adminEssayPhotos(item.id);
+  } catch (err) {
+    if (allResultsData[detailIndex]?.id !== item.id) return; // da chuyen sang bai khac
+    box.innerHTML = `<p class="field-hint">Không tải được ảnh tự luận: ${escapeHtml(err.message)}</p>`;
+    return;
+  }
+  if (allResultsData[detailIndex]?.id !== item.id) return; // da chuyen sang bai khac
+  const photos = d.photos || [];
+  const state = d.completed_at
+    ? `<span class="badge badge-green">Đã hoàn thành tự luận lúc ${new Date(d.completed_at).toLocaleString("vi-VN")}</span>`
+    : d.can_upload
+      ? `<span class="badge badge-amber">Học sinh đang nộp ảnh · hạn ${new Date(d.deadline).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>`
+      : `<span class="badge badge-red">Không bấm Hoàn thành tự luận (hết hạn)</span>`;
+  const empty = d.completed_at
+    ? "Ảnh đã quá hạn lưu (chỉ giữ ảnh 5 ngày gần nhất có ảnh) nên đã tự xoá."
+    : "Chưa có ảnh nào.";
+  box.innerHTML = `
+    <div><strong>📷 Ảnh bài tự luận (${photos.length}/${d.max_photos})</strong> ${state}</div>
+    ${photos.length
+      ? `<div class="admin-essay-grid">${photos.map((p, i) => p.url
+        ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener" title="Mở ảnh ${i + 1} cỡ lớn"><img src="${escapeHtml(p.url)}" alt="Ảnh tự luận ${i + 1}" loading="lazy"></a>`
+        : `<span class="field-hint">Ảnh ${i + 1}: không mở được</span>`).join("")}</div>`
+      : `<p class="field-hint" style="margin-top: 4px;">${empty}</p>`}`;
 }
 
 function renderResultAnswers() {
@@ -1158,6 +1193,7 @@ function renderResultAnswers() {
         <div style="flex: 1;">
           <strong>${label}</strong> <small>(${escapeHtml(r.label)})</small>
           ${q ? `<div class="pv-question" style="margin-top: 4px;">${renderMath(q.question)}</div>` : ""}
+          <div class="pv-row" data-final-answer="${i}"><strong>${r.text}</strong></div>
           ${q?.solution ? `<div class="pv-row pv-correct">Lời giải: ${renderMath(q.solution)}</div>` : ""}
         </div>
         <label class="grade-input">

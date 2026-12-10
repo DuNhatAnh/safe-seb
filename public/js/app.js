@@ -266,6 +266,14 @@ const StudentApi = {
   entryPassword: (examId, changes = {}) => apiRequest("admin/entry-password", { method: "POST", body: { exam_id: examId, ...changes } }),
   history: (student, page = 1, size = 3, examId = "") => apiRequest("history", { query: { student, page, size, exam_id: examId } }),
   submit: payload => apiRequest("submit", { method: "POST", body: payload }),
+  // Anh bai tu luan sau khi nop (toi da 3 anh, han = het gio de + 5 phut)
+  essayStatus: (student, resultIds) => apiRequest("essay-status", { query: { student, ids: resultIds.join(",") } }),
+  essayPhotos: (resultId, student) => apiRequest("essay-photos", { query: { result_id: resultId, student } }),
+  uploadEssayPhoto: (resultId, student, image) => apiRequest("essay-photos/upload", { method: "POST", body: { result_id: resultId, student, image } }),
+  deleteEssayPhoto: (resultId, student, photoId) => apiRequest("essay-photos/delete", { method: "POST", body: { result_id: resultId, student, photo_id: photoId } }),
+  completeEssay: (resultId, student) => apiRequest("essay-photos/complete", { method: "POST", body: { result_id: resultId, student } }),
+  // Admin: anh tu luan cua 1 bai
+  adminEssayPhotos: resultId => apiRequest("admin/essay-photos", { method: "POST", body: { result_id: resultId } }),
   proctorExit: payload => apiRequest("proctor-exit", { method: "POST", body: payload }),
   // Giam thi nhap ma de cho thi sinh lam them 1 luot
   retake: payload => apiRequest("retake", { method: "POST", body: payload }),

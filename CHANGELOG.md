@@ -21,6 +21,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- **Tự luận: điền kết quả cuối (bắt buộc), nộp xong chụp tối đa 3 ảnh bài làm** rồi bấm "Hoàn thành tự luận" (hạn: hết giờ + 5 phút; cảnh báo đỏ lúc vào đề, khi còn 10 phút và khi nộp). Admin xem kết quả cuối + ảnh khi chấm. Ảnh lưu 5 ngày gần nhất có ảnh. **App Android: cần cài bản mới** để chụp ảnh trong app.
 - Tải nhanh hơn: API chạy ở Tokyo cạnh cơ sở dữ liệu, trình duyệt giữ sẵn file js/css/ảnh, logo nhẹ hơn 10 lần.
 - Giao diện theo màu logo (xanh đậm + kem), font Be Vietnam Pro, bỏ các dòng chú thích thừa.
 

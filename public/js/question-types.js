@@ -12,6 +12,8 @@
 const TF_LETTERS = "abcd";
 const TF_SCALE = [0, 0.1, 0.25, 0.5, 1]; // Thang THPT 2025: dung 0/1/2/3/4 y
 const SHORT_MAX_LEN = 4;
+const ESSAY_FINAL_MAX_LEN = 200; // o "ket qua cuoi" cua cau tu luan
+const ESSAY_MAX_PHOTOS = 3;      // anh bai tu luan nop sau khi thi (trung MAX_ESSAY_PHOTOS o server)
 const NUMBER_HINT = "Ví dụ: 0,75 · -12 · 1/2 · 2 1/3";
 const FILL_KEYPADS = { number: "Bàn phím số", sci: "Bàn phím số khoa học (×10ⁿ)", chem: "Bàn phím Hóa học", text: "Bàn phím của máy" };
 const SCI_HINT = "Ví dụ: 1,6×10^-19 · 3×10^8 · 0,25 (bấm ×10ⁿ rồi nhập số mũ).";
@@ -480,12 +482,15 @@ const QUESTION_TYPES = {
   // ------------------------------------------------ Tu luan giao vien cham
   essay_manual: {
     label: "Tự luận (giáo viên chấm)",
-    description: "Thí sinh làm bài trên giấy. Giáo viên nhập điểm ở trang Kết quả sau khi thí sinh nộp.",
+    description: "Thí sinh làm bài trên giấy, điền kết quả cuối vào máy, nộp bài xong chụp ảnh bài làm (tối đa 3 ảnh). Giáo viên chấm ở trang Kết quả.",
     manual: true,
-    intro: () => "Thí sinh làm bài trên giấy. Giáo viên chấm và nhập điểm sau.",
+    // Ket qua cuoi: thi sinh bat buoc dien (nut Nop chi bat khi da dien), khong tu cham
+    finalAnswer: true,
+    intro: () => "Thí sinh làm bài trên giấy, điền kết quả cuối vào ô bên dưới. Nộp bài xong phải chụp ảnh bài làm.",
     rule: [
       `Không cần đáp án. "solution" (tuỳ chọn): lời giải / đáp án tham khảo cho giáo viên.`,
-      `Câu có nhiều ý a), b) thì viết chung trong "question", mỗi ý một dòng (dùng \\n để xuống dòng).`
+      `Câu có nhiều ý a), b) thì viết chung trong "question", mỗi ý một dòng (dùng \\n để xuống dòng).`,
+      `Thí sinh làm trên giấy, điền "kết quả cuối" vào máy (bắt buộc), nộp bài xong chụp tối đa 3 ảnh bài làm (hạn: hết giờ làm bài + 5 phút).`
     ],
     example: {
       type: "essay_manual",
@@ -506,11 +511,24 @@ const QUESTION_TYPES = {
 
     readEditor: root => ({ solution: root.querySelector(".ed-solution").value }),
 
-    renderExam: () => '<div class="alert-box alert-info">Nguyên cứ làm ra giấy rồi gửi cho chị Thảo chấm nha</div>',
-    update: () => ({ value: undefined }),
-    isAnswered: () => false,
+    renderExam: (q, answer, raw) => `
+      <div class="alert-box alert-danger essay-note">📝 Làm bài trên giấy. Điền <strong>kết quả cuối</strong> vào ô dưới.
+        Nộp bài xong <strong>phải chụp ảnh bài làm</strong> (tối đa ${ESSAY_MAX_PHOTOS} ảnh) — nhớ chừa thời gian để chụp.</div>
+      ${typedInputHtml(raw ?? answer, {
+        keypad: "text",
+        maxLength: ESSAY_FINAL_MAX_LEN,
+        placeholder: "Nhập kết quả cuối...",
+        hint: "Ghi ngắn gọn kết quả cuối cùng (vd: x = π/3 + k2π). Lời giải đầy đủ làm trên giấy."
+      })}`,
+    update(q, prev, el) {
+      const v = el.value.trim();
+      if (!v) return { value: undefined };
+      if (v.length > ESSAY_FINAL_MAX_LEN) return { invalid: `Quá ${ESSAY_FINAL_MAX_LEN} ký tự.` };
+      return { value: v, log: `nhập kết quả cuối "${v}"` };
+    },
+    isAnswered: a => typeof a === "string" && a !== "",
     grade: () => null,
-    formatAnswer: () => "Làm trên giấy"
+    formatAnswer: a => (a ? `Kết quả cuối: [${renderMath(String(a))}]` : "Làm trên giấy")
   }
 };
 
