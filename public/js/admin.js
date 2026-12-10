@@ -12,7 +12,7 @@ let detailExam = null;      // de thi cua ket qua dang xem (de hien noi dung cau
 let allEvents = [];         // su co phong thi cua trang dang xem
 // So muc / trang lay tu paging-config.js (PAGING)
 const ADMIN_EXAM_PAGE = PAGING.adminExams, RESULT_PAGE = PAGING.adminResults, EVENT_PAGE = PAGING.adminEvents;
-let adminExamState = { q: "", page: 1, subject: "" }; // subject "" = moi mon
+let adminExamState = { q: "", page: 1, subject: "", visibility: "" }; // subject "" = moi mon, visibility "" = tat ca
 let resultPage = 1, eventPage = 1;
 let adminSearchTimer = null, resultFilterTimer = null;
 
@@ -213,6 +213,11 @@ function renderSubjectSelects() {
 
 function onAdminExamSubject(value) {
   adminExamState = { ...adminExamState, subject: isSubject(value) ? value : "", page: 1 };
+  loadExistingExams(1);
+}
+
+function onAdminExamVisibility(value) {
+  adminExamState = { ...adminExamState, visibility: value === "visible" || value === "hidden" ? value : "", page: 1 };
   loadExistingExams(1);
 }
 
@@ -614,8 +619,10 @@ async function loadExistingExams(page = adminExamState.page) {
   try {
     const search = adminExamState.q ? `&title=ilike.${pgValue(`*${adminExamState.q.replace(/[*%,()"]/g, " ")}*`)}` : "";
     const subjectFilter = isSubject(adminExamState.subject) ? `&subject=eq.${adminExamState.subject}` : "";
+    const hiddenFilter = adminExamState.visibility === "visible" ? "&is_hidden=eq.false"
+      : adminExamState.visibility === "hidden" ? "&is_hidden=eq.true" : "";
     const { rows: exams, total } = await supabasePage(
-      `exams?select=id,title,duration_minutes,assigned_to,require_seb,require_password,lock_on_leave,allow_retake,is_hidden,subject,created_at&order=created_at.desc${search}${subjectFilter}&limit=${ADMIN_EXAM_PAGE}&offset=${(page - 1) * ADMIN_EXAM_PAGE}`);
+      `exams?select=id,title,duration_minutes,assigned_to,require_seb,require_password,lock_on_leave,allow_retake,is_hidden,subject,created_at&order=created_at.desc${search}${subjectFilter}${hiddenFilter}&limit=${ADMIN_EXAM_PAGE}&offset=${(page - 1) * ADMIN_EXAM_PAGE}`);
     if (!exams.length && total && page > 1) return loadExistingExams(Math.ceil(total / ADMIN_EXAM_PAGE));
     pager.innerHTML = pagerHtml({ page, size: ADMIN_EXAM_PAGE, total }, "loadExistingExams");
     tbody.innerHTML = exams && exams.length
@@ -630,7 +637,7 @@ async function loadExistingExams(page = adminExamState.page) {
             <button class="btn btn-outline btn-sm btn-icon btn-kebab" title="Thao tác" aria-label="Thao tác đề #${ex.id}" aria-haspopup="menu" aria-expanded="false" onclick="openExamMenu(event, ${ex.id}, ${!!ex.is_hidden})">⋮</button>
           </td>
         </tr>`).join("")
-      : `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">${adminExamState.q || adminExamState.subject ? "Không có đề nào khớp." : "Chưa có đề thi nào."}</td></tr>`;
+      : `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">${adminExamState.q || adminExamState.subject || adminExamState.visibility ? "Không có đề nào khớp." : "Chưa có đề thi nào."}</td></tr>`;
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--danger);">Lỗi tải danh sách đề thi.</td></tr>';
   }

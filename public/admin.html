@@ -81,6 +81,11 @@
             <h3>Các đề thi đã tạo</h3>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <select id="adminExamSubject" class="form-control" style="width: auto;" onchange="onAdminExamSubject(this.value)" aria-label="Lọc theo môn"></select>
+              <select id="adminExamVisibility" class="form-control" style="width: auto;" onchange="onAdminExamVisibility(this.value)" aria-label="Lọc theo trạng thái">
+                <option value="">Tất cả trạng thái</option>
+                <option value="visible">Đang hiện</option>
+                <option value="hidden">Đang ẩn</option>
+              </select>
               <input type="search" id="adminExamSearch" class="form-control" style="width: 240px;" placeholder="Tìm đề theo tên..." oninput="onAdminExamSearch(this.value)">
             </div>
           </div>
@@ -449,24 +454,30 @@
   </div>
 
   <div id="detailModal" class="overlay" style="display: none;">
-    <div class="lock-screen modal-wide">
+    <div class="lock-screen modal-wide modal-split">
       <div class="modal-head">
         <h3 id="modalTitle">Chi tiết bài làm</h3>
         <button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">Đóng</button>
       </div>
-      <h4 style="margin-bottom: 8px;">1. Kết quả từng câu</h4>
-      <div id="modalAnswersList" class="scroll-box" style="max-height: 360px;"></div>
-      <div id="gradeBar" class="preview-head" style="display: none; margin-top: 10px;">
-        <span></span>
-        <button class="btn btn-primary btn-sm" onclick="saveManualGrades()">Lưu điểm tự luận</button>
+      <div class="detail-split">
+        <div class="detail-col">
+          <h4 class="detail-col-title">1. Kết quả từng câu</h4>
+          <div id="modalAnswersList" class="scroll-box detail-scroll"></div>
+          <div id="gradeBar" class="preview-head" style="display: none; margin-top: 10px; margin-bottom: 0;">
+            <span></span>
+            <button class="btn btn-primary btn-sm" onclick="saveManualGrades()">Lưu điểm tự luận</button>
+          </div>
+        </div>
+        <div class="detail-col">
+          <div id="modalTimeSection" style="margin-bottom: 12px;">
+            <h4 class="detail-col-title">2. Thời gian làm bài</h4>
+            <div id="modalTimeSummary"></div>
+          </div>
+          <h4 id="modalLogsHeading" class="detail-col-title">3. Nhật ký thao tác (Action Logs)</h4>
+          <div id="modalLogsPager"></div>
+          <div id="modalLogsList" class="scroll-box detail-scroll" style="background: #f8fafc;"></div>
+        </div>
       </div>
-      <div id="modalTimeSection">
-        <h4 style="margin: 16px 0 8px;">2. Thời gian làm bài</h4>
-        <div id="modalTimeSummary"></div>
-      </div>
-      <h4 id="modalLogsHeading" style="margin: 16px 0 8px;">3. Nhật ký thao tác (Action Logs)</h4>
-      <div id="modalLogsPager"></div>
-      <div id="modalLogsList" class="scroll-box" style="max-height: 320px; background: #f8fafc;"></div>
     </div>
   </div>
 

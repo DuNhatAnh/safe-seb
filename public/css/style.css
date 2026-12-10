@@ -456,7 +456,7 @@ textarea.form-control {
 }
 .sidebar-item:hover { background: #f4efe2; color: var(--text-main); }
 .sidebar-item.active { background: var(--primary-light); color: var(--primary); }
-.admin-main { flex: 1; min-width: 0; padding: 24px; max-width: 1040px; }
+.admin-main { flex: 1; min-width: 0; width: 100%; padding: 24px; max-width: 1120px; margin: 0 auto; }
 
 @media (max-width: 768px) {
   .admin-layout { flex-direction: column; }
@@ -504,6 +504,16 @@ textarea.form-control {
 .ed-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .ed-row .ed-text { flex: 1; }
 .scroll-box { overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font-size: 0.85rem; }
+.modal-split { max-width: min(1200px, 96vw); height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+.detail-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+.detail-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.detail-col-title { margin-bottom: 8px; flex-shrink: 0; }
+.detail-scroll { flex: 1; min-height: 180px; }
+@media (max-width: 900px) {
+  .modal-split { height: auto; max-height: 90vh; overflow-y: auto; }
+  .detail-split { grid-template-columns: 1fr; flex: none; }
+  .detail-scroll { max-height: 320px; }
+}
 .result-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f4efe2; }
 .log-row { padding: 5px 0; border-bottom: 1px solid var(--border); font-family: ui-monospace, Menlo, monospace; }
 .log-row .log-meta { color: var(--text-muted); margin-right: 4px; }
