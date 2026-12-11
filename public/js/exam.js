@@ -710,7 +710,7 @@ function confirmSubmit() {
   const essayWarn = document.getElementById("submitEssayWarn");
   essayWarn.style.display = essays ? "" : "none";
   essayWarn.textContent = essays
-    ? `⚠ Có ${essays} câu tự luận: nộp xong PHẢI chụp ảnh bài làm trên giấy (tối đa ${ESSAY_MAX_PHOTOS} ảnh) rồi bấm "Hoàn thành tự luận". Hạn nộp ảnh: ${fmtClock(examPhotoDeadline())}.`
+    ? `⚠ Có ${essays} câu tự luận: nộp xong PHẢI chụp ảnh bài làm trên giấy (tối đa ${ESSAY_MAX_PHOTOS} ảnh) rồi bấm "Hoàn thành tự luận". Bạn chỉ có ${ESSAY_PHOTO_MINUTES} phút sau khi bấm nộp.`
     : "";
   // Chi nhac, khong chan nop: cau da danh dau co the da xem lai xong
   const flagged = flaggedIndexes();
@@ -767,7 +767,6 @@ async function doSubmitExam() {
       student_name: currentStudent,
       answers: userAnswers,
       duration_minutes: durationSpent,
-      remaining_seconds: remainingSeconds, // han nop anh tu luan = con lai + 5 phut
       action_logs: tracker.getLogs(),
       entry_token: currentEntryToken,
       submission_key: currentSubmissionKey,

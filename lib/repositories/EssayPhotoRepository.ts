@@ -34,8 +34,6 @@ export interface EssayPhotoStore {
   // Cac bai cua 1 thi sinh theo ma (toi da vai chuc, danh sach de / lich su dang hien)
   resultsOf(student: string, ids: number[]): Promise<EssayResultRow[]>;
   markCompleted(resultId: number, at: string): Promise<void>;
-  // Thoi gian lam bai (phut) cua cac de - tinh han nop anh
-  examDurations(examIds: number[]): Promise<Map<number, number | null>>;
   listByResult(resultId: number): Promise<EssayPhotoRow[]>;
   countByResults(resultIds: number[]): Promise<Map<number, number>>;
   create(photo: NewEssayPhoto): Promise<EssayPhotoRow>;
@@ -65,12 +63,6 @@ export class EssayPhotoRepository implements EssayPhotoStore {
 
   async markCompleted(resultId: number, at: string): Promise<void> {
     await this.db.update("exam_results", { id: resultId }, { essay_completed_at: at });
-  }
-
-  async examDurations(examIds: number[]): Promise<Map<number, number | null>> {
-    if (!examIds.length) return new Map();
-    const rows = await this.db.select<{ id: number; duration_minutes: number | null }>("exams", { columns: ["id", "duration_minutes"], filter: { id: [...new Set(examIds)] } });
-    return new Map(rows.map(r => [Number(r.id), r.duration_minutes]));
   }
 
   listByResult(resultId: number): Promise<EssayPhotoRow[]> {

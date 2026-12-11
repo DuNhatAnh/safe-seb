@@ -1,5 +1,5 @@
 // Anh bai tu luan: sau khi nop, hoc sinh chup toi da 3 anh bai lam tren giay roi bam "Hoan thanh tu luan".
-//   - Han nop anh = gio bat dau + thoi gian de + 5 phut an han (= gio nop + thoi gian con lai + 5 phut)
+//   - Han nop anh = luc bam nop bai + 7 phut (khong phu thuoc thoi gian con lai cua de)
 //   - Chi chu bai (dung ten thi sinh) moi nop / xoa / hoan thanh; hoan thanh roi hoac het han thi khoa
 //   - Chi giu anh cua 5 NGAY GAN NHAT CO ANH (gio Viet Nam): co ngay thu 6 thi xoa het anh ngay xa nhat (file + dong)
 // File anh o PhotoStorage (Supabase Storage, bucket rieng tu); trinh duyet chi xem qua link ky san co han.
@@ -11,10 +11,9 @@ import type { UntrustedBody } from "../types.ts";
 import { cleanString, isId } from "../utils/input.ts";
 
 export const MAX_ESSAY_PHOTOS = 3;
-export const PHOTO_GRACE_MINUTES = 5;
+export const PHOTO_WINDOW_MINUTES = 7;
 export const PHOTO_KEEP_DAYS = 5;
 export const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
-const DEFAULT_EXAM_MINUTES = 45;
 const SIGNED_URL_SECONDS = 3600;
 const CLEANUP_EVERY_MS = 3600 * 1000;
 const CLEANUP_BATCH = 500;
@@ -62,22 +61,16 @@ export function hasEssay(result: Pick<EssayResultRow, "answers">): boolean {
   return (Array.isArray(result.answers) ? result.answers : []).some(e => e && e.type === "essay_manual");
 }
 
-// Han nop anh: da ghi luc nop bai (photo_deadline_at) thi dung; bai cu chua co thi tinh
-// = gio nop + (thoi gian de - thoi gian da lam) + 5 phut an han
-export function photoDeadline(result: Pick<EssayResultRow, "submitted_at" | "duration_minutes" | "photo_deadline_at">, examMinutes: number | null): Date {
+// Han nop anh: da ghi luc nop bai (photo_deadline_at) thi dung; khong co (loi ghi) thi = gio nop + 7 phut
+export function photoDeadline(result: Pick<EssayResultRow, "submitted_at" | "photo_deadline_at">): Date {
   if (result.photo_deadline_at) return new Date(result.photo_deadline_at);
   const submitted = result.submitted_at ? Date.parse(result.submitted_at) : 0;
-  const total = examMinutes || DEFAULT_EXAM_MINUTES;
-  const left = Math.max(0, total - (Number(result.duration_minutes) || 0));
-  return new Date(submitted + (left + PHOTO_GRACE_MINUTES) * 60000);
+  return photoDeadlineAtSubmit(new Date(submitted));
 }
 
-// Han nop anh tinh luc nop bai: gio nop + thoi gian con lai tren dong ho (giay, toi da thoi gian de) + 5 phut
-export function photoDeadlineAtSubmit(submittedAt: Date, remainingSecondsRaw: unknown, spentMinutes: number, examMinutes: number | null): Date {
-  const totalSeconds = (examMinutes || DEFAULT_EXAM_MINUTES) * 60;
-  const reported = Number(remainingSecondsRaw);
-  const left = Number.isFinite(reported) ? Math.min(totalSeconds, Math.max(0, Math.floor(reported))) : Math.max(0, totalSeconds - spentMinutes * 60);
-  return new Date(submittedAt.getTime() + left * 1000 + PHOTO_GRACE_MINUTES * 60000);
+// Han nop anh tinh luc nop bai: gio nop + 7 phut
+export function photoDeadlineAtSubmit(submittedAt: Date): Date {
+  return new Date(submittedAt.getTime() + PHOTO_WINDOW_MINUTES * 60000);
 }
 
 // "2026-12-11" theo gio Viet Nam
@@ -106,23 +99,20 @@ export class EssayPhotoService {
     const ids = String(idsRaw ?? "").split(",").filter(isId).map(Number).slice(0, MAX_STATUS_IDS);
     const results = (await this.photos.resultsOf(student, ids)).filter(hasEssay);
     if (!results.length) return {};
-    const [durations, counts] = await Promise.all([
-      this.photos.examDurations(results.flatMap(r => (r.exam_id === null ? [] : [Number(r.exam_id)]))),
-      this.photos.countByResults(results.map(r => Number(r.id)))
-    ]);
-    return Object.fromEntries(results.map(r => [String(r.id), this.statusOf(r, durations.get(Number(r.exam_id)) ?? null, counts.get(Number(r.id)) ?? 0)]));
+    const counts = await this.photos.countByResults(results.map(r => Number(r.id)));
+    return Object.fromEntries(results.map(r => [String(r.id), this.statusOf(r, counts.get(Number(r.id)) ?? 0)]));
   }
 
   // Chi tiet 1 bai (man nop anh): trang thai + anh da nop (link xem co han)
   async detail(resultIdRaw: unknown, studentRaw: unknown): Promise<EssayDetail> {
-    const { result, examMinutes } = await this.ownedResult(resultIdRaw, studentRaw);
-    return this.detailOf(result, examMinutes);
+    const result = await this.ownedResult(resultIdRaw, studentRaw);
+    return this.detailOf(result);
   }
 
   // body: { result_id, student, image: "data:image/jpeg;base64,..." }
   async upload(body: UntrustedBody): Promise<EssayDetail> {
-    const { result, examMinutes } = await this.ownedResult(body.result_id, body.student);
-    this.assertOpen(result, examMinutes);
+    const result = await this.ownedResult(body.result_id, body.student);
+    this.assertOpen(result);
     const bytes = EssayPhotoService.decodeImage(body.image);
     const image = sniffImage(bytes);
     if (!image) throw new ValidationError("File không phải ảnh (chỉ nhận JPG, PNG, WEBP).");
@@ -153,28 +143,28 @@ export class EssayPhotoService {
       throw new ConflictError(`Mỗi bài chỉ nộp tối đa ${MAX_ESSAY_PHOTOS} ảnh.`);
     }
     await this.cleanupIfDue();
-    return this.detailOf(result, examMinutes);
+    return this.detailOf(result);
   }
 
   // body: { result_id, student, photo_id } - xoa 1 anh de chup lai (truoc khi hoan thanh)
   async removePhoto(body: UntrustedBody): Promise<EssayDetail> {
-    const { result, examMinutes } = await this.ownedResult(body.result_id, body.student);
-    this.assertOpen(result, examMinutes);
+    const result = await this.ownedResult(body.result_id, body.student);
+    this.assertOpen(result);
     const photo = (await this.photos.listByResult(result.id)).find(p => String(p.id) === String(body.photo_id));
     if (!photo) throw new NotFoundError("Không tìm thấy ảnh.");
     await this.dropPhotos([photo]);
-    return this.detailOf(result, examMinutes);
+    return this.detailOf(result);
   }
 
   // body: { result_id, student } - bam "Hoan thanh tu luan": can it nhat 1 anh, sau do khong sua duoc nua
   async complete(body: UntrustedBody): Promise<EssayDetail> {
-    const { result, examMinutes } = await this.ownedResult(body.result_id, body.student);
-    this.assertOpen(result, examMinutes);
+    const result = await this.ownedResult(body.result_id, body.student);
+    this.assertOpen(result);
     const count = (await this.photos.listByResult(result.id)).length;
     if (!count) throw new ValidationError("Hãy chụp ít nhất 1 ảnh bài làm trước khi bấm Hoàn thành tự luận.");
     const at = this.now().toISOString();
     await this.photos.markCompleted(result.id, at);
-    return this.detailOf({ ...result, essay_completed_at: at }, examMinutes);
+    return this.detailOf({ ...result, essay_completed_at: at });
   }
 
   // ------------------------------------------------------------ Admin (da kiem tra token o controller)
@@ -183,8 +173,7 @@ export class EssayPhotoService {
     const result = await this.photos.findResult(Number(resultIdRaw));
     if (!result) throw new NotFoundError("Không tìm thấy bài làm.");
     await this.cleanupIfDue();
-    const examMinutes = await this.examMinutesOf(result);
-    return { has_essay: hasEssay(result), ...(await this.detailOf(result, examMinutes)) };
+    return { has_essay: hasEssay(result), ...(await this.detailOf(result)) };
   }
 
   // ------------------------------------------------------------ Don anh cu
@@ -224,27 +213,22 @@ export class EssayPhotoService {
     return student;
   }
 
-  private async ownedResult(resultIdRaw: unknown, studentRaw: unknown): Promise<{ result: EssayResultRow; examMinutes: number | null }> {
+  private async ownedResult(resultIdRaw: unknown, studentRaw: unknown): Promise<EssayResultRow> {
     const student = this.student(studentRaw);
     if (!isId(resultIdRaw)) throw new ValidationError("Mã bài không hợp lệ.");
     const result = await this.photos.findResult(Number(resultIdRaw));
     if (!result || result.student_name !== student) throw new NotFoundError("Không tìm thấy bài làm của bạn.");
     if (!hasEssay(result)) throw new ValidationError("Bài này không có câu tự luận.");
-    return { result, examMinutes: await this.examMinutesOf(result) };
+    return result;
   }
 
-  private async examMinutesOf(result: EssayResultRow): Promise<number | null> {
-    if (result.exam_id === null) return null;
-    return (await this.photos.examDurations([Number(result.exam_id)])).get(Number(result.exam_id)) ?? null;
-  }
-
-  private assertOpen(result: EssayResultRow, examMinutes: number | null): void {
+  private assertOpen(result: EssayResultRow): void {
     if (result.essay_completed_at) throw new ConflictError("Bạn đã bấm Hoàn thành tự luận, không sửa ảnh được nữa.");
-    if (this.now() > photoDeadline(result, examMinutes)) throw new ForbiddenError("Đã hết hạn nộp ảnh tự luận (hết giờ làm bài + 5 phút).");
+    if (this.now() > photoDeadline(result)) throw new ForbiddenError("Đã hết hạn nộp ảnh tự luận (7 phút sau khi nộp bài).");
   }
 
-  private statusOf(result: EssayResultRow, examMinutes: number | null, photoCount: number): EssayStatus {
-    const deadline = photoDeadline(result, examMinutes);
+  private statusOf(result: EssayResultRow, photoCount: number): EssayStatus {
+    const deadline = photoDeadline(result);
     return {
       result_id: Number(result.id),
       deadline: deadline.toISOString(),
@@ -255,11 +239,11 @@ export class EssayPhotoService {
     };
   }
 
-  private async detailOf(result: EssayResultRow, examMinutes: number | null): Promise<EssayDetail> {
+  private async detailOf(result: EssayResultRow): Promise<EssayDetail> {
     const rows = await this.photos.listByResult(result.id);
     const urls = await this.storage.signedUrls(rows.map(r => r.storage_path), SIGNED_URL_SECONDS);
     return {
-      ...this.statusOf(result, examMinutes, rows.length),
+      ...this.statusOf(result, rows.length),
       photos: rows.map((r, i) => ({ id: Number(r.id), url: urls[i] ?? null, size_bytes: Number(r.size_bytes) || 0, created_at: r.created_at }))
     };
   }

@@ -1041,14 +1041,14 @@ test("ẩn đề: không có trong danh sách học sinh, không bắt đầu l�
   assert.deepEqual((await examService.listExams({ page: 1, size: 10 })).items.map(e => e.id).sort(), [1, 2]);
 });
 
-test("nộp bài có tự luận: lưu kết quả cuối (chờ chấm), ghi hạn nộp ảnh = còn lại + 5 phút; lịch sử / thẻ đề báo has_essay", async () => {
+test("nộp bài có tự luận: lưu kết quả cuối (chờ chấm), ghi hạn nộp ảnh = lúc nộp + 7 phút; lịch sử / thẻ đề báo has_essay", async () => {
   const { submissions, results, examService } = setup();
-  const r = await submissions.submit({ exam_id: 1, student_name: "hs_tl", answers: { ...RIGHT, 4: "x = 1" }, duration_minutes: 10, remaining_seconds: 1200 });
+  const r = await submissions.submit({ exam_id: 1, student_name: "hs_tl", answers: { ...RIGHT, 4: "x = 1" }, duration_minutes: 10, remaining_seconds: 1200 }); // client cu gui remaining_seconds: bo qua
   const row = results.find(x => x.id === r.id)!;
   const essay = (row.answers as { type: string; answer: unknown; pending: boolean }[]).find(e => e.type === "essay_manual");
   assert.deepEqual([essay?.answer, essay?.pending], ["x = 1", true]);
   const submitted = Date.parse(String(row.submitted_at));
-  assert.equal(Date.parse(String(row.photo_deadline_at)) - submitted, (1200 + 5 * 60) * 1000);
+  assert.equal(Date.parse(String(row.photo_deadline_at)) - submitted, 7 * 60 * 1000);
   const history = await submissions.history("hs_tl");
   assert.equal(history.items[0].has_essay, true);
   const list = await examService.listExams({ student: "hs_tl" });

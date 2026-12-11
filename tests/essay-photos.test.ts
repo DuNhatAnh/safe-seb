@@ -40,11 +40,12 @@ async function rejects(p: Promise<unknown>, status: number, text?: RegExp): Prom
   });
 }
 
-test("hạn nộp ảnh = giờ bắt đầu + thời gian đề + 5 phút ân hạn", () => {
-  // Bat dau 8:50 (nop 9:00 sau 10 phut), de 30 phut -> het gio 9:20 -> han 9:25
-  assert.equal(photoDeadline({ submitted_at: SUBMITTED, duration_minutes: 10 }, 30).toISOString(), "2026-12-11T02:25:00.000Z");
-  // Lam het gio: chi con 5 phut an han
-  assert.equal(photoDeadline({ submitted_at: SUBMITTED, duration_minutes: 31 }, 30).toISOString(), "2026-12-11T02:05:00.000Z");
+test("hạn nộp ảnh = lúc nộp bài + 7 phút, không phụ thuộc thời gian còn lại của đề", () => {
+  // Nop luc 9:00 -> han 9:07 (bai cu chua ghi photo_deadline_at cung tinh nhu vay)
+  assert.equal(photoDeadline({ submitted_at: SUBMITTED }).toISOString(), "2026-12-11T02:07:00.000Z");
+  assert.equal(photoDeadlineAtSubmit(new Date(SUBMITTED)).toISOString(), "2026-12-11T02:07:00.000Z");
+  // Da ghi han luc nop -> uu tien
+  assert.equal(photoDeadline({ submitted_at: SUBMITTED, photo_deadline_at: "2026-12-11T02:30:00.000Z" }).toISOString(), "2026-12-11T02:30:00.000Z");
 });
 
 test("ngày lưu ảnh tính theo giờ Việt Nam", () => {
@@ -85,11 +86,11 @@ test("chỉ chủ bài nộp được; bài không có tự luận thì không n
   await rejects(service.upload({ result_id: "1 or 1=1", student: "an", image: JPEG }), 400);
 });
 
-test("quá hạn (hết giờ đề + 5 phút) thì không nộp / xoá / hoàn thành được", async () => {
+test("quá hạn (nộp bài + 7 phút) thì không nộp / xoá / hoàn thành được", async () => {
   const { service, clock } = setup();
-  clock.now = minutesAfter(SUBMITTED, 25); // dung han: van nop duoc
+  clock.now = minutesAfter(SUBMITTED, 7); // dung han: van nop duoc
   await service.upload({ result_id: 1, student: "an", image: JPEG });
-  clock.now = minutesAfter(SUBMITTED, 25.1);
+  clock.now = minutesAfter(SUBMITTED, 7.1);
   await rejects(service.upload({ result_id: 1, student: "an", image: JPEG }), 403, /hết hạn/);
   await rejects(service.complete({ result_id: 1, student: "an" }), 403);
   const status = (await service.statuses("an", "1"))["1"];
@@ -113,7 +114,7 @@ test("trạng thái nhiều bài: bỏ bài không có tự luận và bài củ
   const { service } = setup();
   const map = await service.statuses("an", "1,2,abc");
   assert.deepEqual(Object.keys(map), ["1"]);
-  assert.equal(map["1"].deadline, "2026-12-11T02:25:00.000Z");
+  assert.equal(map["1"].deadline, "2026-12-11T02:07:00.000Z");
   assert.equal(map["1"].can_upload, true);
   assert.deepEqual(await service.statuses("binh", "1"), {});
 });
@@ -165,16 +166,6 @@ test("SupabaseStorage gọi đúng API Storage (tải lên, ký link, xoá)", as
   assert.deepEqual(JSON.parse(String(calls[1].body)), { expiresIn: 60, paths: ["d/1/a.jpg", "d/1/missing.jpg"] });
   assert.equal(calls[2].method, "DELETE");
   assert.deepEqual(JSON.parse(String(calls[2].body)), { prefixes: ["d/1/a.jpg"] });
-});
-
-test("hạn nộp ảnh ghi lúc nộp bài: dùng giây còn lại trên đồng hồ (tối đa thời gian đề), đổi thời gian đề sau đó không xê dịch", () => {
-  const at = new Date(SUBMITTED);
-  assert.equal(photoDeadlineAtSubmit(at, 1200, 10, 30).toISOString(), "2026-12-11T02:25:00.000Z");
-  assert.equal(photoDeadlineAtSubmit(at, 99999, 10, 30).toISOString(), "2026-12-11T02:35:00.000Z", "không quá thời gian đề");
-  assert.equal(photoDeadlineAtSubmit(at, -5, 10, 30).toISOString(), "2026-12-11T02:05:00.000Z");
-  assert.equal(photoDeadlineAtSubmit(at, undefined, 10, 30).toISOString(), "2026-12-11T02:25:00.000Z", "client cũ: tính theo phút đã làm");
-  // Da ghi han -> uu tien, khong tinh lai theo thoi gian de hien tai
-  assert.equal(photoDeadline({ submitted_at: SUBMITTED, duration_minutes: 10, photo_deadline_at: "2026-12-11T02:30:00.000Z" }, 5).toISOString(), "2026-12-11T02:30:00.000Z");
 });
 
 test("vừa bấm Hoàn thành ở nơi khác trong lúc tải ảnh: bỏ ảnh vừa thêm (không thêm ảnh sau khi khoá)", async () => {

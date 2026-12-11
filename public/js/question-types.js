@@ -490,7 +490,7 @@ const QUESTION_TYPES = {
     rule: [
       `Không cần đáp án. "solution" (tuỳ chọn): lời giải / đáp án tham khảo cho giáo viên.`,
       `Câu có nhiều ý a), b) thì viết chung trong "question", mỗi ý một dòng (dùng \\n để xuống dòng).`,
-      `Thí sinh làm trên giấy, điền "kết quả cuối" vào máy (bắt buộc), nộp bài xong chụp tối đa 3 ảnh bài làm (hạn: hết giờ làm bài + 5 phút).`
+      `Thí sinh làm trên giấy, điền "kết quả cuối" vào máy (bắt buộc), nộp bài xong chụp tối đa 3 ảnh bài làm (trong 7 phút sau khi nộp bài).`
     ],
     example: {
       type: "essay_manual",

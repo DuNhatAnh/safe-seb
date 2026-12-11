@@ -1,12 +1,12 @@
 // =====================================================================
 // Tu luan: canh bao chua thoi gian chup anh (luc thi) + nop anh bai lam (sau khi nop, ngoai bai thi).
-//   - Han nop anh = het gio lam bai + 5 phut an han (server tinh, xem EssayPhotoService)
+//   - Han nop anh = luc bam nop bai + 7 phut (server ghi, xem EssayPhotoService)
 //   - Toi da 3 anh / bai, nen anh tren may truoc khi gui; bam "Hoan thanh tu luan" la khoa
 //   - Chi dung modal trong trang (luat R2: khong alert / confirm)
 // Phu thuoc exam.js: currentStudent, currentExam, deadline, remainingSeconds, essayIndexes, showExamNotice...
 // =====================================================================
 
-const ESSAY_GRACE_MINUTES = 5;
+const ESSAY_PHOTO_MINUTES = 7;
 const ESSAY_REMIND_SECONDS = 10 * 60;   // con 10 phut: nhac lai
 const ESSAY_IMAGE_MAX_SIDE = 1600;      // nen anh: canh dai toi da (px)
 const ESSAY_IMAGE_QUALITY = 0.8;
@@ -30,9 +30,9 @@ function fmtCountdown(ms) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${String(m).padStart(2, "0")}:${sec}`;
 }
 
-// Han nop anh cua luot dang lam (tren may): het gio + 5 phut
+// Han nop anh tinh tren may (mat mang khong lay duoc tu server): bay gio + 7 phut
 function examPhotoDeadline() {
-  return new Date(deadline + ESSAY_GRACE_MINUTES * 60000);
+  return new Date(Date.now() + ESSAY_PHOTO_MINUTES * 60000);
 }
 
 function showEssayWarning(title, text) {
@@ -52,13 +52,13 @@ function setupEssayWarnings(resume) {
     banner.style.display = "none";
     return;
   }
-  banner.textContent = `⚠ Đề có ${count} câu tự luận: làm trên giấy, điền kết quả cuối, nộp bài SỚM để chừa thời gian chụp ảnh. Hạn nộp ảnh: ${fmtClock(examPhotoDeadline())} (hết giờ + ${ESSAY_GRACE_MINUTES} phút).`;
+  banner.textContent = `⚠ Đề có ${count} câu tự luận: làm trên giấy, điền kết quả cuối, nộp bài xong chỉ có ${ESSAY_PHOTO_MINUTES} phút để chụp và nộp ảnh.`;
   banner.style.display = "";
   if (!resume) {
     showEssayWarning("⚠ Đề có tự luận — nhớ chừa thời gian chụp ảnh",
       `Đề này có ${count} câu tự luận. Làm bài trên giấy và điền kết quả cuối vào máy. ` +
       `Sau khi nộp bài, bạn PHẢI chụp ảnh bài làm (tối đa ${ESSAY_MAX_PHOTOS} ảnh) rồi bấm "Hoàn thành tự luận". ` +
-      `Hạn nộp ảnh là ${fmtClock(examPhotoDeadline())} — tức hết giờ làm bài + ${ESSAY_GRACE_MINUTES} phút. Nếu để hết giờ mới nộp, bạn chỉ còn ${ESSAY_GRACE_MINUTES} phút để chụp.`);
+      `Bấm nộp bài xong bạn chỉ có ${ESSAY_PHOTO_MINUTES} phút để chụp và nộp ảnh — chuẩn bị sẵn bài làm trên giấy.`);
   }
 }
 
@@ -68,7 +68,7 @@ function remindEssayPhotos() {
   essayReminderShown = true;
   document.getElementById("essayBanner").classList.add("urgent");
   showEssayWarning("⏰ Còn 10 phút!",
-    `Hãy hoàn thành và nộp bài sớm để còn thời gian chụp ảnh bài tự luận. Hạn nộp ảnh: ${fmtClock(examPhotoDeadline())}.`);
+    `Hãy hoàn thành bài trên giấy. Nộp bài xong bạn chỉ có ${ESSAY_PHOTO_MINUTES} phút để chụp và nộp ảnh bài tự luận.`);
 }
 
 // ------------------------------------------------------------ Trang tong ket sau khi nop
@@ -202,7 +202,7 @@ function renderEssayModal() {
     actions.style.display = "none";
   } else if (!open) {
     state.className = "alert-box alert-danger";
-    state.textContent = "Đã hết hạn nộp ảnh (hết giờ làm bài + 5 phút).";
+    state.textContent = `Đã hết hạn nộp ảnh (${ESSAY_PHOTO_MINUTES} phút sau khi nộp bài).`;
     state.style.display = "";
     actions.style.display = "none";
   } else {
