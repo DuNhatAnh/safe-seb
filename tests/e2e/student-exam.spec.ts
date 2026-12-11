@@ -63,14 +63,19 @@ test("làm đủ mới nộp được → server chấm đúng → lưu kết qu
 
   const submit = page.locator("#btnSubmit");
   await expect(submit).toBeDisabled();
-  await expect(page.locator("#submitHint")).toContainText("Còn 5 câu chưa trả lời");
+  await expect(page.locator("#submitHint")).toContainText("Còn 6 câu chưa trả lời");
 
   // Lam thieu 1 cau van chua nop duoc
   await answerAll(page, FULL_EXAM_RIGHT.slice(0, 4));
   await expect(submit).toBeDisabled();
   await page.locator("#btnNext").click();
   await answerCurrent(page, FULL_EXAM_RIGHT[4]);
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 5 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 5 / 6");
+  // Cau tu luan: bat buoc dien ket qua cuoi moi nop duoc
+  await expect(submit).toBeDisabled();
+  await page.locator("#btnNext").click();
+  await answerCurrent(page, FULL_EXAM_RIGHT[5]);
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 6 / 6");
   await expect(submit).toBeEnabled();
 
   await submitExam(page);
@@ -108,7 +113,7 @@ test("làm lại lần 2 (mặc định): phải nhập đúng mật khẩu đ�
   acceptDialogs(page);
   await startExam(page, "hs_lam_lai");
   // Lan 1: sai cau 1, dung 4 cau con lai -> 4/5 phan tu dong
-  await answerAll(page, [{ kind: "option", index: 0 }, ...FULL_EXAM_RIGHT.slice(1, 5)]);
+  await answerAll(page, [{ kind: "option", index: 0 }, ...FULL_EXAM_RIGHT.slice(1)]);
   await submitExam(page);
   await expect(page.locator("#viewLockScreen")).toBeVisible();
   await page.getByRole("button", { name: "Xem lịch sử làm bài" }).click();
@@ -132,7 +137,7 @@ test("làm lại lần 2 (mặc định): phải nhập đúng mật khẩu đ�
 
   // Vao lan 2: bai trong, lam lai tu dau
   await expect(page.locator("#viewExamPlay")).toBeVisible();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 6");
   await answerAll(page, FULL_EXAM_RIGHT);
   await submitExam(page);
   await expect(page.locator("#finalScore")).toHaveText("5 / 5");
@@ -207,10 +212,10 @@ test("bàn phím số riêng: bấm phím nhập được dấu - , . / và số
   await expect(input).toHaveValue("-1/2");
   await press("back", "back", "back", "back", "0", ",", "5");
   await expect(input).toHaveValue("0,5");
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
   await press("clear");
   await expect(input).toHaveValue("");
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 6");
   await press("2", ".", "5");
   await expect(input).toHaveValue("2.5");
 });
@@ -234,7 +239,7 @@ test("đang làm lượt 2 thì admin tắt \"làm lại nhiều lần\": tải 
   await page.getByRole("button", { name: "Tiếp tục làm bài" }).click();
   await expect(page.locator("#viewExamPlay")).toBeVisible();
   await expect(page.locator("#viewUnlockModal")).toBeHidden();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
   for (const [i, a] of FULL_EXAM_RIGHT.entries()) {
     await page.locator(".q-nav-btn").nth(i).click();
     await answerCurrent(page, a);
@@ -248,7 +253,7 @@ test("đang làm lượt 2 thì admin tắt \"làm lại nhiều lần\": tải 
 test("cùng 1 trình duyệt: bài làm dở của thí sinh này không hiện / không mở được ở thí sinh khác", async ({ page }) => {
   await startExam(page, "hs_mot");
   await answerCurrent(page, FULL_EXAM_RIGHT[0]);
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 
   // Thi sinh khac dang nhap tren cung trinh duyet
   page.on("dialog", d => void d.accept());
@@ -256,13 +261,13 @@ test("cùng 1 trình duyệt: bài làm dở của thí sinh này không hiện 
   const card = page.locator(".card", { hasText: FULL_EXAM.title });
   await expect(card).not.toContainText("Đang làm dở");
   await card.getByRole("button", { name: "Vào làm bài" }).click();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 6");
 
   // Thi sinh dau quay lai: bai lam do van con nguyen
   await loginStudent(page, "hs_mot");
   await expect(page.locator(".card", { hasText: FULL_EXAM.title })).toContainText("Đang làm dở");
   await page.getByRole("button", { name: "Tiếp tục làm bài" }).click();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 });
 
 test("app Android báo có bong bóng chat / mất tiêu điểm → che bài thi, ghi vi phạm; đề bật khoá thì khoá bài", async ({ page }) => {
@@ -312,7 +317,7 @@ test("cửa sổ nổi trong 8 giây đầu / vừa ghim (thông báo ghim của
   expect(await page.evaluate("Lockdown.leaves")).toBe(0);
   expect(await page.evaluate("Lockdown.locked")).toBe(false);
   await answerCurrent(page, FULL_EXAM_RIGHT[0]); // van lam bai binh thuong
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 
   // Bi go ghim roi ghim lai: thong bao ghim hien lai -> 8 giay dau sau khi ghim lai cung bo qua
   await pastPinGrace(page);
@@ -507,7 +512,8 @@ test("trả lời sai được chấm 0, đúng sai chấm theo thang THPT", asy
     { kind: "option", index: 0 },                       // dung
     { kind: "tf", values: [true, true, true, true] },   // dung 2/4 y -> 0,25
     { kind: "text", value: "0,6" },                     // sai
-    { kind: "text", value: "Hà Nội" }                   // dung
+    { kind: "text", value: "Hà Nội" },                  // dung
+    { kind: "text", value: "Phản chứng" }               // tu luan: ket qua cuoi (giao vien cham)
   ]);
   await submitExam(page);
   await expect(page.locator("#finalScore")).toHaveText("2,25 / 5");
@@ -519,14 +525,14 @@ test("ô số nhập sai định dạng thì báo lỗi và không tính là đ�
   await answerCurrent(page, { kind: "text", value: "3//4" });
   await expect(page.locator(".field-error")).toBeVisible();
   await expect(page.locator(".q-nav-btn").nth(3)).toHaveClass(/invalid/);
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 0 / 6");
 });
 
 test("đề bật khoá khi rời trang: tải lại giữa chừng giữ bài làm nhưng bài bị khoá", async ({ page }) => {
   await updateRow("exams", examId, { lock_on_leave: true });
   await startExam(page, "hs_tai_lai");
   await answerCurrent(page, FULL_EXAM_RIGHT[0]);
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 
   page.on("dialog", d => void d.accept()); // hop thoai "roi trang?"
   await page.reload();
@@ -535,7 +541,7 @@ test("đề bật khoá khi rời trang: tải lại giữa chừng giữ bài l
   await page.locator("#shieldCode").fill(PROCTOR_PASSWORD);
   await page.locator("#btnShieldUnlock").click();
   await expect(page.locator("#viewShield")).toBeHidden();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 });
 
 test("thoát khẩn cấp: sai mật khẩu bị ghi log, đúng mật khẩu thì thoát và giữ bài", async ({ page }) => {
@@ -565,7 +571,7 @@ test("thoát khẩn cấp: sai mật khẩu bị ghi log, đúng mật khẩu th
   // Vao lai ngay tu danh sach de: bai lam con nguyen
   await expect(page.locator(".card", { hasText: FULL_EXAM.title })).toContainText("Đang làm dở");
   await page.getByRole("button", { name: "Tiếp tục làm bài" }).click();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 });
 
 test("đề bật khoá khi rời trang: rời bài là khoá ngay; tải lại không gỡ được; chỉ mã giám thị mở được", async ({ page }) => {
@@ -596,7 +602,7 @@ test("đề bật khoá khi rời trang: rời bài là khoá ngay; tải lại 
   await page.locator("#shieldCode").fill(PROCTOR_PASSWORD);
   await page.locator("#btnShieldUnlock").click();
   await expect(shield).toBeHidden();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 
   const { exam_events } = await dbState();
   expect(exam_events.map(e => e.type)).toEqual(["SAI_MAT_KHAU", "MO_KHOA"]);
@@ -619,7 +625,7 @@ test("mặc định (tắt khoá): rời trang chỉ cảnh báo + ghi nhật k�
   await returnToExam(page);
   await expect(page.locator("#viewShield")).toBeHidden(); // khong bao gio bi khoa
   await answerCurrent(page, FULL_EXAM_RIGHT[0]);
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 });
 
 test("nộp bài xong: không có nút thoát, chỉ xem lịch sử hoặc về trang đề thi", async ({ page }) => {
@@ -629,7 +635,7 @@ test("nộp bài xong: không có nút thoát, chỉ xem lịch sử hoặc về
   await submitExam(page);
   const done = page.locator("#viewLockScreen");
   await expect(done).toBeVisible();
-  await expect(done.getByRole("button")).toHaveText(["🏠 Về trang chủ", "Xem lịch sử làm bài"]);
+  await expect(done.getByRole("button")).toHaveText(["📷 Nộp ảnh tự luận", "🏠 Về trang chủ", "Xem lịch sử làm bài"]);
   await done.getByRole("button", { name: "Về trang chủ" }).click();
   await expect(page.locator("#viewExamList")).toBeVisible();
   await expect(page.locator(".card", { hasText: FULL_EXAM.title })).toContainText("Đã nộp");
@@ -647,7 +653,7 @@ test("nộp bài: modal \"Bạn có chắc chắn đã hoàn thành bài thi ch�
   const modal = page.locator("#submitConfirmModal");
   await expect(modal).toBeVisible();
   await expect(modal.locator("#submitConfirmTitle")).toHaveText("Bạn có chắc chắn đã hoàn thành bài thi chưa?");
-  await expect(modal.locator("#submitConfirmText")).toContainText("5 / 5 câu");
+  await expect(modal.locator("#submitConfirmText")).toContainText("6 / 6 câu");
   await modal.locator("#btnSubmitCancel").click();
   await expect(modal).toBeHidden();
   await expect(page.locator("#viewExamPlay")).toBeVisible();
@@ -664,7 +670,7 @@ test("nộp bài: modal \"Bạn có chắc chắn đã hoàn thành bài thi ch�
   await expect(done.locator("#resultExamTitle")).toHaveText(FULL_EXAM.title);
   await expect(done.locator("#resultStudent")).toContainText("hs_modal_nop");
   await expect(done.locator("#resultPoints")).toContainText("5 / 5");
-  await expect(done.locator("#resultAnswered")).toHaveText("5 / 5");
+  await expect(done.locator("#resultAnswered")).toHaveText("6 / 6");
   await expect(done.locator("#resultPendingRow")).toBeVisible();
   await expect(done.locator("#resultPending")).toHaveText("1 câu");
   await expect(done.locator("#resultDuration")).toContainText("phút");

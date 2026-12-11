@@ -39,6 +39,8 @@
 
     <!-- Man hinh 2: Giao dien lam bai -->
     <div id="viewExamPlay" style="display: none;">
+      <!-- De co tu luan: nhac suot luc thi phai chua thoi gian chup anh (han nop anh = het gio + 5 phut) -->
+      <div id="essayBanner" class="essay-banner" style="display: none;" role="status"></div>
       <div id="questionNav" class="q-nav"></div>
       <div id="partHeader" class="part-head" style="display: none;"></div>
       <div class="card" style="margin-top: 8px;">
@@ -117,7 +119,14 @@
         </tbody>
       </table>
 
-      <div class="alert-box alert-info" style="text-align: left; margin-bottom: 12px;">
+      <!-- De co tu luan: canh bao do, bat buoc chup anh bai lam truoc han -->
+      <div id="essayResultBox" class="essay-alert" style="display: none;" role="alert">
+        <div class="essay-alert-title">⚠ CHƯA XONG! Chụp ảnh bài tự luận</div>
+        <p id="essayResultText"></p>
+        <div id="essayResultCountdown" class="essay-countdown"></div>
+        <button type="button" id="btnEssayAfterSubmit" class="btn btn-danger btn-block" onclick="openEssayModal(lastEssayResultId)">📷 Nộp ảnh tự luận</button>
+      </div>
+      <div id="resultSavedNote" class="alert-box alert-info" style="text-align: left; margin-bottom: 12px;">
         Bài đã được lưu. Bạn có thể xem lịch sử làm bài hoặc về trang chủ.
       </div>
       <!-- Chi hien trong app Android: bo ghim man hinh co the bi Android hoi ma khoa may (tuy chon cua he thong) -->
@@ -137,6 +146,7 @@
     <div class="lock-screen" style="max-width: 420px;">
       <h3 id="submitConfirmTitle" style="margin-bottom: 12px;">Bạn có chắc chắn đã hoàn thành bài thi chưa?</h3>
       <p id="submitConfirmText" style="margin-bottom: 20px;"></p>
+      <p id="submitEssayWarn" class="essay-warn" style="display: none;"></p>
       <div style="display: flex; gap: 10px;">
         <button type="button" id="btnSubmitCancel" class="btn btn-outline" style="flex: 1;" onclick="closeSubmitConfirm()">Huỷ – làm tiếp</button>
         <button type="button" id="btnSubmitConfirm" class="btn btn-primary" style="flex: 1;" onclick="acceptSubmitConfirm()">Nộp bài</button>
@@ -144,12 +154,21 @@
     </div>
   </div>
 
-  <!-- Thong bao trong trang hoc sinh (thay alert() - luat R2) -->
+  <!-- Thong bao trong trang hoc sinh (thay alert() - luat R2). Canh bao tu luan: them class notice-danger -->
   <div id="examNoticeModal" class="overlay" style="display: none; z-index: 104;" role="dialog" aria-modal="true" aria-labelledby="examNoticeTitle">
-    <div class="lock-screen" style="max-width: 420px;">
+    <div id="examNoticeCard" class="lock-screen" style="max-width: 420px;">
       <h3 id="examNoticeTitle" style="margin-bottom: 12px;">Thông báo</h3>
       <p id="examNoticeText" style="margin-bottom: 20px;"></p>
       <button type="button" id="btnExamNoticeOk" class="btn btn-primary btn-block" onclick="closeModal('examNoticeModal')">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Canh bao de co tu luan: luc vao de va khi con 10 phut (modal trong trang, duoi man che roi bai 105) -->
+  <div id="essayStartModal" class="overlay" style="display: none; z-index: 104;" role="alertdialog" aria-modal="true" aria-labelledby="essayStartTitle">
+    <div class="lock-screen notice-danger" style="max-width: 440px; text-align: left;">
+      <h3 id="essayStartTitle" style="margin-bottom: 12px;">⚠ Đề có tự luận</h3>
+      <p id="essayStartText" style="margin-bottom: 20px; line-height: 1.55;"></p>
+      <button type="button" id="btnEssayStartOk" class="btn btn-danger btn-block" onclick="closeModal('essayStartModal')">Đã hiểu</button>
     </div>
   </div>
 
@@ -173,6 +192,28 @@
       </div>
       <div id="historyContainer"></div>
       <div id="historyPager"></div>
+    </div>
+  </div>
+
+  <!-- Nop anh bai tu luan (sau khi nop bai, ngoai bai thi): toi da 3 anh roi bam "Hoan thanh tu luan" -->
+  <div id="essayModal" class="overlay" style="display: none; z-index: 130;" role="dialog" aria-modal="true" aria-labelledby="essayModalTitle">
+    <div class="lock-screen modal-wide essay-modal">
+      <div class="modal-head">
+        <h3 id="essayModalTitle">📷 Ảnh bài tự luận</h3>
+        <button type="button" id="btnEssayClose" class="btn btn-outline btn-sm" onclick="closeEssayModal()">Đóng</button>
+      </div>
+      <p id="essayModalExam" class="field-hint" style="margin-bottom: 8px;"></p>
+      <div id="essayModalCountdown" class="essay-countdown"></div>
+      <div id="essayModalState" class="alert-box" style="display: none;"></div>
+      <div id="essayPhotoGrid" class="essay-grid"></div>
+      <div id="essayModalError" class="alert-box alert-danger" style="display: none;"></div>
+      <div id="essayModalActions">
+        <!-- label bao input file: cham / bam deu mo may anh hoac thu vien (app Android: chon "Chup anh" / "Thu vien") -->
+        <label id="btnEssayPick" class="btn btn-outline btn-block essay-pick" for="essayFileInput"><span id="essayPickText">📷 Chụp / chọn ảnh</span>&nbsp;(<span id="essayPhotoCount">0</span>/3)</label>
+        <input type="file" id="essayFileInput" accept="image/*" multiple style="display: none;" onchange="onEssayFilesPicked(this)">
+        <button type="button" id="btnEssayComplete" class="btn btn-primary btn-block" style="margin-top: 10px;" onclick="completeEssay()" disabled>✅ Hoàn thành tự luận</button>
+        <p class="field-hint" style="margin-top: 8px;">Bấm Hoàn thành khi đã chụp đủ. Sau đó không thêm / xoá ảnh được nữa.</p>
+      </div>
     </div>
   </div>
 
@@ -222,6 +263,7 @@
   <script src="js/question-types.js"></script>
   <script src="js/lockdown.js"></script>
   <script src="js/exam.js"></script>
+  <script src="js/essay-photos.js"></script>
   <div class="app-version"></div>
   <script src="js/version.js"></script>
 </body>

@@ -11,6 +11,8 @@ export interface DbState {
   exam_events: Row[];
   app_settings: Row[];
   app_versions: Row[];
+  essay_photos: Row[];
+  __storage: string[]; // ten file trong Storage gia lap ("essay-photos/<ngay>/<bai>/<ten>.jpg")
 }
 
 // ------------------------------------------------------------ Du lieu (Supabase gia lap)
@@ -83,6 +85,11 @@ export async function loginStudent(page: Page, name: string): Promise<void> {
   // Loi nhan sau khi dang nhap: dong lai truoc khi thao tac
   await page.locator("#btnCloseWelcome").click();
   await expect(page.locator("#welcomeModal")).toBeHidden();
+  // De co tu luan: canh bao do luc vao de / con 10 phut -> tu bam "Da hieu" (test rieng o essay-photos.spec.ts)
+  // (dispatchEvent: modal co the nam duoi man che ghim / roi bai, bam that se cho mai)
+  await page.addLocatorHandler(page.locator("#essayStartModal"), async () => {
+    await page.locator("#btnEssayStartOk").dispatchEvent("click");
+  });
 }
 
 // ------------------------------------------------------------ Admin: nhap de JSON

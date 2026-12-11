@@ -60,7 +60,7 @@ test("học sinh: nhập mật khẩu chung hoặc mật khẩu riêng của đ�
   await expect(page).toHaveURL(/exam\.html\?user=hs_mat_khau/);
   await page.getByRole("button", { name: "Tiếp tục làm bài" }).click();
   await expect(page.locator("#viewExamPlay")).toBeVisible();
-  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(page.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
 
   // Nop bai duoc (server kiem tra ve vao de)
   for (const [i, a] of FULL_EXAM_RIGHT.entries()) {

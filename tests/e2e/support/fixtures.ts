@@ -30,7 +30,7 @@ export const FULL_EXAM_RIGHT: StudentAnswer[] = [
   { kind: "tf", values: [true, false, true, false] },
   { kind: "text", value: "1/2" },        // cham theo gia tri: 1/2 = 0,5
   { kind: "text", value: "hà  nội" },    // bo hoa/thuong, khoang trang thua
-  { kind: "skip" }                       // tu luan giao vien cham: lam tren giay
+  { kind: "text", value: "Phản chứng" }  // tu luan giao vien cham: lam tren giay, dien ket qua cuoi (bat buoc)
 ];
 
 // JSON admin dan vao: khop mau co san "Trac nghiem + Tu luan ngan" (single + essay)

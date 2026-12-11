@@ -2,21 +2,28 @@ package com.safe.exam
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.content.ClipData
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.MotionEvent
 import android.view.WindowManager
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -65,12 +72,87 @@ class MainActivity : AppCompatActivity() {
 
         // BAT BUOC de hien hop thoai alert / confirm cua trang (vd: "Ban chac chan muon nop bai?").
         // Khong co -> WebView tu tra "Huy" cho moi confirm -> bam Nop bai khong co tac dung.
-        webView.webChromeClient = WebChromeClient()
+        // onShowFileChooser: o chon anh bai tu luan (nop SAU khi thi) -> chon "Chup anh" hoac anh trong may.
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView?,
+                callback: ValueCallback<Array<Uri>>?,
+                params: FileChooserParams?
+            ): Boolean = openFileChooser(callback, params)
+        }
 
         // Chi ghim / khoa man hinh khi hoc sinh bam vao de (exam.js goi KioskBridge.startLock),
         // nop bai xong tu bo ghim (KioskBridge.unlock)
 
         webView.loadUrl(examUrl)
+    }
+
+    // ---------------------------------------------------------------- Chon / chup anh bai tu luan
+    // Chi cho khi KHONG dang lam bai (da nop, da bo ghim): mo app may anh / thu vien anh luc dang thi = 1 duong thoat (luat R1).
+    // Khong khai bao quyen CAMERA: ACTION_IMAGE_CAPTURE goi app may anh cua may, anh ghi vao file tam cua app (FileProvider).
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var cameraPhotoUri: Uri? = null
+
+    private val fileChooserLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val callback = fileCallback ?: return@registerForActivityResult
+        fileCallback = null
+        val clip: ClipData? = result.data?.clipData
+        val single: Uri? = result.data?.data
+        val photo: Uri? = cameraPhotoUri
+        val uris: Array<Uri>? = when {
+            result.resultCode != RESULT_OK -> null
+            clip != null && clip.itemCount > 0 -> Array(clip.itemCount) { clip.getItemAt(it).uri }
+            single != null -> arrayOf(single)
+            // Chup anh: may anh tra RESULT_OK, anh nam o file da dua (khong co data)
+            photo != null -> arrayOf(photo)
+            else -> null
+        }
+        callback.onReceiveValue(uris)
+    }
+
+    private fun openFileChooser(callback: ValueCallback<Array<Uri>>?, params: WebChromeClient.FileChooserParams?): Boolean {
+        if (callback == null) return false
+        if (KioskManager.wasActive(this)) {
+            callback.onReceiveValue(null) // dang lam bai: khong mo may anh / thu vien
+            return true
+        }
+        fileCallback?.onReceiveValue(null)
+        fileCallback = callback
+
+        val gallery = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+        }
+        cameraPhotoUri = null
+        val extra = mutableListOf<Intent>()
+        try {
+            val dir = File(cacheDir, "essay-photos").apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() } // anh tam lan truoc (da gui len may chu)
+            val file = File(dir, "photo-${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val camera = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            if (camera.resolveActivity(packageManager) != null) {
+                cameraPhotoUri = uri
+                extra.add(camera)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace() // khong co may anh: chi chon anh trong may
+        }
+        val chooser = Intent.createChooser(gallery, "Chụp hoặc chọn ảnh bài làm").apply {
+            putExtra(Intent.EXTRA_INITIAL_INTENTS, extra.toTypedArray())
+        }
+        return try {
+            fileChooserLauncher.launch(chooser)
+            true
+        } catch (e: Exception) {
+            fileCallback = null
+            callback.onReceiveValue(null)
+            true
+        }
     }
 
     // ---------------------------------------------------------------- Giu ghim man hinh khi dang thi

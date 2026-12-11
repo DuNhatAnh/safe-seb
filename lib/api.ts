@@ -10,6 +10,8 @@ import { AdminController } from "./controllers/AdminController.ts";
 import { StudentController } from "./controllers/StudentController.ts";
 import { Router } from "./http/Router.ts";
 import { SupabaseDatabase } from "./infra/database/SupabaseDatabase.ts";
+import { SupabaseStorage } from "./infra/storage/SupabaseStorage.ts";
+import { EssayPhotoRepository } from "./repositories/EssayPhotoRepository.ts";
 import { EventRepository } from "./repositories/EventRepository.ts";
 import { ExamRepository } from "./repositories/ExamRepository.ts";
 import { ResultRepository } from "./repositories/ResultRepository.ts";
@@ -19,6 +21,7 @@ import { AppDownloadService } from "./services/AppDownloadService.ts";
 import { AttemptService } from "./services/AttemptService.ts";
 import { AuthService } from "./services/AuthService.ts";
 import { EntryPasswordService } from "./services/EntryPasswordService.ts";
+import { EssayPhotoService } from "./services/EssayPhotoService.ts";
 import { ExamService } from "./services/ExamService.ts";
 import { GradingService } from "./services/GradingService.ts";
 import { ProctorCodeService } from "./services/ProctorCodeService.ts";
@@ -55,12 +58,14 @@ export function createApi({ config = new Config(), fetchImpl }: CreateApiOptions
   const proctorCodeService = new ProctorCodeService({ config, exams });
   const authService = new AuthService({ config, limiter: new RateLimiter() });
   const adminDataService = new AdminDataService({ db });
+  // Anh bai tu luan: bang essay_photos + file o Supabase Storage (bucket rieng tu essay-photos, tao boi migration 0014)
+  const essayPhotoService = new EssayPhotoService({ photos: new EssayPhotoRepository(db), storage: new SupabaseStorage(config, "essay-photos", fetchImpl) });
 
   const router = new Router();
   const appDownloadService = new AppDownloadService({ repo: process.env.APP_RELEASE_REPO || undefined });
   const versionService = new VersionService({ db, latestApkVersion: () => appDownloadService.latestVersion() });
-  new StudentController({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService }).register(router);
-  new AdminController({ authService, adminDataService, proctorCodeService, sebConfigService, entryPasswordService }).register(router);
+  new StudentController({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService, essayPhotoService }).register(router);
+  new AdminController({ authService, adminDataService, proctorCodeService, sebConfigService, entryPasswordService, essayPhotoService }).register(router);
   return router;
 }
 

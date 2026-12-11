@@ -29,6 +29,13 @@ trang tổng kết đã báo trước điều này. Muốn không bị hỏi th�
 Thanh trạng thái / điều hướng chỉ bị ẩn **trong lúc làm bài**; ở màn đăng nhập, danh sách đề, trang tổng kết luôn có nút Home.
 Máy của trường muốn không bao giờ bị hỏi mã: đặt Device Owner (phần dưới), khi đó bỏ khoá không hỏi mã.
 
+### Chụp ảnh bài tự luận trong app
+
+Nộp bài xong (app đã bỏ ghim), đề có tự luận thì học sinh bấm **📷 Nộp ảnh tự luận** → **Chụp / chọn ảnh**:
+Android hỏi dùng **máy ảnh** hay **ảnh trong máy** (`MainActivity.openFileChooser`, ảnh chụp ghi vào file tạm của app qua `FileProvider`).
+App không xin quyền CAMERA (gọi app máy ảnh của máy). **Đang làm bài thì app từ chối mở máy ảnh / thư viện** (không thành đường thoát).
+Cần app bản có tính năng này (phiên bản mới nhất ở `/tai-app`); app cũ bấm chọn ảnh sẽ không có phản ứng.
+
 File `.apk` do GitHub tự build mỗi khi code trong `android/` thay đổi (`.github/workflows/android-apk.yml`).
 Địa chỉ hệ thống thi trong app = biến `SAFE_EXAM_URL` (GitHub › Settings › Secrets and variables › Actions › Variables), không đặt thì lấy `safeExamUrl` trong `android/gradle.properties`.
 

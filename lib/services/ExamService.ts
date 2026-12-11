@@ -1,5 +1,6 @@
 // De thi phia thi sinh: danh sach, lay de da loc dap an
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors.ts";
+import { hasEssay } from "./EssayPhotoService.ts";
 import type { Page } from "../infra/database/Database.ts";
 import type { ExamStore } from "../repositories/ExamRepository.ts";
 import type { ResultStore } from "../repositories/ResultRepository.ts";
@@ -24,7 +25,7 @@ export interface StudentExam {
 
 // 1 de trong danh sach cho thi sinh: kem lan nop gan nhat cua thi sinh (neu co)
 export interface ExamListItem extends ExamSummary {
-  my_result?: { id: number; score: number; pending: number; submitted_at: string | null };
+  my_result?: { id: number; score: number; pending: number; has_essay: boolean; submitted_at: string | null };
 }
 
 export interface ListExamsQuery {
@@ -95,7 +96,7 @@ export class ExamService {
     for (const r of mine) if (r.exam_id !== null && !latest.has(r.exam_id)) latest.set(r.exam_id, r); // da sap moi nhat truoc
     const withResult = (e: ExamSummary): ExamListItem => {
       const r = latest.get(e.id);
-      return r ? { ...e, my_result: { id: r.id, score: Number(r.score), pending: this.grading.summarize(r.answers).pending, submitted_at: r.submitted_at } } : e;
+      return r ? { ...e, my_result: { id: r.id, score: Number(r.score), pending: this.grading.summarize(r.answers).pending, has_essay: hasEssay(r), submitted_at: r.submitted_at } } : e;
     };
     return {
       items: items.map(withResult),

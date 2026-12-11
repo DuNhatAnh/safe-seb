@@ -1,5 +1,6 @@
 // API cong khai cho thi sinh: chi doi HTTP <-> service, khong chua nghiep vu
 import { RawResponse, type Router } from "../http/Router.ts";
+import type { EssayPhotoService } from "../services/EssayPhotoService.ts";
 import type { ExamService } from "../services/ExamService.ts";
 import type { ProctorService } from "../services/ProctorService.ts";
 import type { AppDownloadService } from "../services/AppDownloadService.ts";
@@ -16,6 +17,7 @@ export interface StudentControllerDeps {
   sebConfigService: SebConfigService;
   appDownloadService?: AppDownloadService;
   versionService?: VersionService;
+  essayPhotoService?: EssayPhotoService;
 }
 
 export class StudentController {
@@ -25,8 +27,10 @@ export class StudentController {
   private readonly sebConfigService: SebConfigService;
   private readonly appDownloadService?: AppDownloadService;
   private readonly versionService?: VersionService;
+  private readonly essayPhotoService?: EssayPhotoService;
 
-  constructor({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService }: StudentControllerDeps) {
+  constructor({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService, essayPhotoService }: StudentControllerDeps) {
+    this.essayPhotoService = essayPhotoService;
     this.versionService = versionService;
     this.appDownloadService = appDownloadService;
     this.sebConfigService = sebConfigService;
@@ -71,5 +75,15 @@ export class StudentController {
         { "Content-Type": "application/seb", "Content-Disposition": `attachment; filename="safe-exam-de-${Number(query.get("exam_id"))}.seb"` }
       ))
       .post("retake", ({ body, ip }) => this.proctorService.grantRetake(body, ip));
+
+    // Anh bai tu luan (sau khi nop): trang thai nhieu bai, chi tiet 1 bai, tai len / xoa 1 anh, hoan thanh
+    const essay = this.essayPhotoService;
+    if (!essay) return;
+    router
+      .get("essay-status", ({ query }) => essay.statuses(query.get("student"), query.get("ids")))
+      .get("essay-photos", ({ query }) => essay.detail(query.get("result_id"), query.get("student")))
+      .post("essay-photos/upload", ({ body }) => essay.upload(body))
+      .post("essay-photos/delete", ({ body }) => essay.removePhoto(body))
+      .post("essay-photos/complete", ({ body }) => essay.complete(body));
   }
 }

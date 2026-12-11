@@ -8,6 +8,7 @@ import { cleanLogs, cleanString, isId } from "../utils/input.ts";
 import { parsePage } from "../utils/paging.ts";
 import type { ExamService } from "./ExamService.ts";
 import type { GradingService } from "./GradingService.ts";
+import { hasEssay, photoDeadlineAtSubmit } from "./EssayPhotoService.ts";
 
 const DEFAULT_DURATION = 45;
 
@@ -15,6 +16,7 @@ export interface ResultSummary {
   id: number;
   score: number;
   pending: number;
+  has_essay: boolean; // co cau tu luan -> nop anh bai lam (ke ca khi giao vien da cham)
   duration_minutes: number | null;
   submitted_at: string | null;
 }
@@ -62,6 +64,7 @@ export class SubmissionService {
       id: row.id,
       score: Number(row.score),
       pending: this.grading.summarize(row.answers).pending,
+      has_essay: hasEssay(row),
       duration_minutes: row.duration_minutes,
       submitted_at: row.submitted_at
     };
@@ -110,6 +113,7 @@ export class SubmissionService {
 
     const { entries, earned, total, autoMax, pending, score } = this.grading.grade(questions, payload.answers);
     const duration = this.clampDuration(payload.duration_minutes, exam.duration_minutes);
+    const submittedAt = this.now();
     const saved = await this.results.create({
       exam_id: exam.id,
       student_name: student,
@@ -118,9 +122,15 @@ export class SubmissionService {
       duration_minutes: duration,
       answers: entries,
       action_logs: cleanLogs(payload.action_logs),
-      submitted_at: this.now().toISOString(),
+      submitted_at: submittedAt.toISOString(),
       submission_key: key
     });
+    // Co tu luan: ghi han nop anh = luc nop + 7 phut (loi thi bo qua - van tinh duoc tu gio nop, khong lam hong viec nop bai)
+    if (hasEssay({ answers: entries }) && saved.id !== undefined) {
+      const deadline = photoDeadlineAtSubmit(submittedAt);
+      await this.results.setPhotoDeadline(saved.id, deadline.toISOString())
+        .catch(err => console.warn("Không ghi được hạn nộp ảnh tự luận:", (err as Error).message));
+    }
     return { id: saved.id, score, earned, total, autoMax, pending, duration_minutes: duration, ...(quit ? { seb_quit_url: quit } : {}) };
   }
 

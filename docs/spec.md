@@ -44,7 +44,7 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 | `single` | Trắc nghiệm | `options: [{text, is_correct}]`, 2–6 phương án, đúng 1 đáp án đúng | Đúng = đủ điểm câu |
 | `true_false` | Trắc nghiệm đúng sai | `statements: [{text, is_true}]`, đúng 4 ý | Thang THPT: đúng 1/2/3/4 ý = 0,1 / 0,25 / 0,5 / 1 × điểm câu |
 | `fill` | Dạng điền | `answers: [...]` các đáp án chấp nhận; `max_length` (số ký tự tối đa, không có = không giới hạn); `keypad`: `number` (bàn phím số riêng) / `sci` (bàn phím số khoa học ×10ⁿ) / `chem` (bàn phím Hóa học) / `text` (bàn phím của máy) | Mọi đáp án là số: so theo giá trị (`1/2` = `0,5`). Chữ: bỏ hoa/thường, khoảng trắng thừa |
-| `essay_manual` | Tự luận (giáo viên chấm) | `solution` (tuỳ chọn) | Thí sinh làm trên giấy, giáo viên nhập điểm ở trang Kết quả |
+| `essay_manual` | Tự luận (giáo viên chấm) | `solution` (tuỳ chọn) | Thí sinh làm trên giấy, **bắt buộc điền "kết quả cuối"** vào máy (không tự chấm), nộp xong chụp tối đa 3 ảnh bài làm (mục 3.3b); giáo viên nhập điểm ở trang Kết quả |
 
 - **Dạng điền** gộp 2 dạng cũ "Trắc nghiệm trả lời ngắn" (`short_number`) và "Tự luận tự chấm" (`essay`). Đề / kết quả cũ **không phải sửa dữ liệu**: câu `short_number` được đọc là dạng điền tối đa 4 ký tự, bàn phím số, ô đáp án kiểu phiếu; câu `essay` / `short` là dạng điền, đáp án là số thì bàn phím số, chữ thì bàn phím của máy. Mở đề cũ ra sửa rồi lưu thì câu được lưu lại thành `fill`. Điểm chấm không đổi.
 - Dạng điền có `keypad: "number"` và `max_length` > 0 thì hiện ô đáp án kiểu phiếu; server gửi cho thí sinh `keypad` + `max_length` (không gửi đáp án).
@@ -157,7 +157,7 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 - Lưới điều hướng câu chia theo phần (I: 1–12, II: 1–2...), tô xanh câu đã làm, đỏ câu sai định dạng, nét đứt câu tự luận giấy. Mỗi câu hiển thị tiêu đề phần và lời dẫn như đề giấy.
 - Nút **🚩 Đánh dấu** ở mỗi câu (bấm được bằng chuột và chạm): câu đã đánh dấu có cờ ở lưới điều hướng; lưu trong bản nháp (`flags`), tải lại trang vẫn còn. Lúc nộp, hộp xác nhận nhắc "Còn N câu đang đánh dấu" — **chỉ nhắc, không chặn nộp**.
 - Ngay dưới nút **Câu trước / Câu tiếp**: "Đã trả lời: X / Y · Chưa làm: N · 🚩 Đánh dấu: M".
-- Dạng điền có bàn phím số và giới hạn ký tự (vd trả lời ngắn) dùng ô "Đáp án" kiểu phiếu thi. Câu tự luận (giáo viên chấm): chỉ hiện đề, thí sinh làm trên giấy.
+- Dạng điền có bàn phím số và giới hạn ký tự (vd trả lời ngắn) dùng ô "Đáp án" kiểu phiếu thi. Câu tự luận (giáo viên chấm): thí sinh làm trên giấy, điền **kết quả cuối** (tối đa 200 ký tự, bàn phím của máy) vào ô dưới đề — bắt buộc như mọi câu khác; khung đỏ nhắc nộp xong phải chụp ảnh.
 - Nộp bài khi còn câu tự luận: trang tổng kết hiện điểm phần chấm tự động (vd `2,25 / 7`) và báo phần chờ giáo viên chấm.
 - Nút **Đăng xuất** chỉ hiện ở màn danh sách đề, ẩn khi đang làm bài.
 - Lưu trữ nháp an toàn (Offline Draft): Mọi thao tác làm bài được lưu tự động vào `localStorage` kèm mốc thời hạn `deadline`. Nếu bị tắt nguồn hoặc tải lại trang, bài làm và thời gian còn lại sẽ được khôi phục nguyên vẹn.
@@ -165,7 +165,7 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 
 ### 3.3. Cơ chế Nộp bài và Khóa an toàn ("Lưu trước - Khóa sau")
 1. Thí sinh bấm "Nộp bài" hoặc đồng hồ đếm ngược về 00:00.
-2. Kiểm tra xác nhận: modal trong trang **"Bạn có chắc chắn đã hoàn thành bài thi chưa?"** (số câu đã trả lời, số câu tự luận làm trên giấy) với 2 nút **Huỷ – làm tiếp** / **Nộp bài**; còn câu chưa làm thì modal báo và không nộp. Không dùng `confirm()`/`alert()` của trình duyệt (luật R2). Hết giờ thì nộp luôn, không hỏi.
+2. Kiểm tra xác nhận: modal trong trang **"Bạn có chắc chắn đã hoàn thành bài thi chưa?"** (số câu đã trả lời; đề có tự luận thì thêm dòng đỏ "nộp xong PHẢI chụp ảnh bài làm... Hạn nộp ảnh: HH:MM") với 2 nút **Huỷ – làm tiếp** / **Nộp bài**; còn câu chưa làm thì modal báo và không nộp. Không dùng `confirm()`/`alert()` của trình duyệt (luật R2). Hết giờ thì nộp luôn, không hỏi.
 3. Chấm điểm tự động và gửi gói dữ liệu lên Supabase qua REST API.
 4. Kiểm tra phản hồi từ Supabase:
    - Nếu gặp lỗi kết nối hoặc mất mạng: Giữ nguyên toàn bộ bài làm, thông báo lỗi mạng (modal trong trang) và cho phép thí sinh bấm "Thử nộp lại". Tuyệt đối không khóa máy để tránh làm mất bài của thí sinh.
@@ -177,6 +177,17 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
    - App Android: nộp xong **tự bỏ ghim** màn hình và hiện lại thanh điều hướng (nút Home); trang tổng kết báo trước: *"Một số điện thoại sẽ yêu cầu nhập mã khoá máy"* (tuỳ chọn "Yêu cầu mã PIN trước khi bỏ ghim" của Android, app không tắt được, xem `docs/android-kiosk.md`). Thanh trạng thái / điều hướng chỉ bị ẩn khi đang làm bài. Đóng app: màn đăng nhập › **Thoát ứng dụng (Quản trị)** (mật khẩu quản trị).
    - Chống nộp trùng: mỗi lượt làm bài có khoá ngẫu nhiên (`submission_key`, lưu ở trình duyệt, gửi kèm khi nộp). Mất phản hồi rồi bấm "Thử nộp lại" cùng khoá → server trả lại kết quả đã lưu (409 kèm `result`), không tạo bản ghi mới.
 
+### 3.3b. Ảnh bài tự luận (nộp sau khi thi)
+Luật hiện hành (`lib/services/EssayPhotoService.ts`, giao diện `public/js/essay-photos.js`):
+- **Hạn nộp ảnh = lúc bấm nộp bài + 7 phút**, không phụ thuộc thời gian còn lại của đề (kể cả khi hết giờ tự nộp). Server ghi vào `exam_results.photo_deadline_at` lúc nhận bài; không ghi được thì tính = `submitted_at` + 7 phút.
+- **Cảnh báo chừa thời gian chụp** (đề có tự luận): modal đỏ khi vào đề (không hiện lại khi khôi phục bản nháp), dải đỏ dưới đồng hồ suốt bài kèm giờ hạn nộp ảnh, modal nhắc 1 lần khi còn 10 phút (dải đỏ nhấp nháy), dòng đỏ trong modal nộp bài.
+- Trang tổng kết: khung đỏ **"⚠ CHƯA XONG! Chụp ảnh bài tự luận"** + đếm ngược hạn + nút **📷 Nộp ảnh tự luận**. Thẻ đề / lịch sử làm bài: nhãn đỏ "Chưa nộp ảnh tự luận · hạn HH:MM" + nút **📷 Nộp ảnh**; xanh "Đã nộp ảnh tự luận"; xám "Hết hạn nộp ảnh tự luận". Học sinh thi trên máy tính / SEB có thể đăng nhập cùng tên trên app điện thoại để nộp ảnh trong hạn.
+- Màn nộp ảnh: **tối đa 3 ảnh / bài**, chụp hoặc chọn ảnh (app Android: chọn máy ảnh hoặc thư viện — chỉ mở khi không đang thi), ảnh được nén trên máy (cạnh dài ≤ 1600px, JPEG 80%), xoá ảnh để chụp lại. Bấm **Hoàn thành tự luận** (cần ≥ 1 ảnh) thì khoá: không thêm / xoá được nữa (`exam_results.essay_completed_at`).
+- Server kiểm tra: đúng thí sinh của bài, bài có câu tự luận, chưa hoàn thành, chưa quá hạn (403), ≤ 3 ảnh (409), file là ảnh thật (JPEG / PNG / WEBP theo byte đầu file), ≤ 3 MB (413).
+- Lưu trữ: file ở **Supabase Storage**, bucket riêng tư `essay-photos` (tạo bởi migration `0014`), đường dẫn `<ngày VN>/<mã bài>/<thời điểm>-<ngẫu nhiên>.jpg`; bảng `essay_photos` ghi ảnh nào của bài nào. Trình duyệt chỉ xem qua link ký sẵn hạn 1 giờ.
+- **Chỉ giữ ảnh của 5 ngày gần nhất có ảnh** (ngày theo giờ Việt Nam): khi có ngày thứ 6 có ảnh thì xoá toàn bộ ảnh của ngày xa nhất (file + dòng). Nghỉ nhiều ngày không thi thì ảnh cũ vẫn còn. Dọn chạy kèm lúc tải ảnh lên / admin mở ảnh, tối đa 1 lần / giờ mỗi máy chủ.
+- Admin: ô chấm câu tự luận hiện **kết quả cuối**; dưới danh sách câu có mục **📷 Ảnh bài tự luận (n/3)** (bấm ảnh mở cỡ lớn ở tab mới) + trạng thái: đã hoàn thành lúc..., đang nộp (hạn), hoặc không bấm Hoàn thành. Đã hoàn thành mà không còn ảnh = ảnh đã tự xoá do quá hạn lưu.
+
 ### 3.4. Lịch sử làm bài và điều kiện nộp
 - Màn danh sách đề có mục **Lịch sử làm bài** (đề, điểm, chờ chấm tự luận, thời lượng, thời điểm nộp) lấy từ `exam_results` theo tên thí sinh.
 - Mặc định mỗi đề 1 lượt (làm lại cần mật khẩu đề, xem 3.4b; đề bật "Cho làm lại nhiều lần" thì không cần): đề đã nộp hiện "Đã nộp · điểm" + nút "Làm lại", đề làm dở hiện "Tiếp tục làm bài", bản nháp quá hạn hiện "Nộp bài" và tự nộp khi mở.
@@ -186,7 +197,7 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 - Công thức Hóa trong đề / phương án viết `$\ce{...}$` (KaTeX + `mhchem`). Trang học sinh chỉ tải `vendor/katex/contrib/mhchem.min.js` (~33 KB) khi đề có `\ce` (`needsMhchem` / `loadMhchem` trong `app.js`, chờ tối đa 5 giây; lỗi / mất mạng thì vẫn vào bài, công thức hiện dạng lỗi). Trang admin nạp sẵn.
 - Thanh tiêu đề trang thí sinh có nút **Tải lại** (chỉ hiện ở danh sách đề): tải lại danh sách, giữ trang và ô tìm kiếm đang dùng.
 - Sau mỗi lần đăng nhập, trang đề thi hiện 1 lời nhắn (modal có nút **Đóng**); trang đăng nhập đặt cờ `sessionStorage.welcomePending`, trang đề thi hiện 1 lần rồi xoá cờ (tải lại trang không hiện lại).
-- Nút **Nộp bài** chỉ bật khi đã trả lời đủ mọi câu (trừ câu tự luận làm trên giấy). Hết giờ thì tự nộp bất kể.
+- Nút **Nộp bài** chỉ bật khi đã trả lời đủ mọi câu (câu tự luận: đã điền kết quả cuối). Hết giờ thì tự nộp bất kể.
 
 ### 3.4b. Mật khẩu đề và làm lại
 - Ô nhập mật khẩu **vào đề (nếu bật), cho làm lại, mở khoá bài** nhận **một trong hai** (`lib/security/examPassword.ts`). Thoát khẩn cấp cũng nhận cả hai, **trừ khi đang làm lượt thứ 4 trở đi** (`FREE_RETAKE_ATTEMPTS + 1`): lúc đó chỉ nhận mật khẩu chung:
@@ -271,7 +282,11 @@ create table if not exists exam_results (
   submitted_at timestamp with time zone default now()
 );
 ```
-- `answers`: mảng `{question_index, part, type, answer, points, max, pending}`. Câu giáo viên chấm có `points: null, pending: true` cho tới khi giáo viên nhập điểm (server sửa qua khoá service_role).
+- `answers`: mảng `{question_index, part, type, answer, points, max, pending}`. Câu giáo viên chấm có `points: null, pending: true` cho tới khi giáo viên nhập điểm (server sửa qua khoá service_role); `answer` của câu tự luận là kết quả cuối thí sinh điền.
+- `essay_completed_at` (migration `0014`): lúc thí sinh bấm "Hoàn thành tự luận" (null = chưa).
+
+### 4.2b. Bảng `essay_photos` (Ảnh bài tự luận, migration `0014`)
+- `id, result_id, exam_id, student_name, storage_path` (trong bucket `essay-photos`), `size_bytes, day` (`YYYY-MM-DD` giờ VN, dùng để xoá theo ngày), `created_at`. Bật RLS, thu hồi quyền `anon` / `authenticated` như các bảng khác.
 
 ### 4.3. Bảng `app_settings` (Cấu hình hệ thống)
 ```sql

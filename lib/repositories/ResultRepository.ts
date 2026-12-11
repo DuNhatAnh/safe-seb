@@ -17,6 +17,8 @@ export interface ResultStore {
   // Lan nop da luu cua 1 luot lam bai (khoa chong nop trung)
   findBySubmissionKey(examId: number, studentName: string, key: string): Promise<ResultSummaryRow | null>;
   create(result: NewResult): Promise<ResultRow>;
+  // Bai co tu luan: han nop anh (exam_results.photo_deadline_at, migration 0014)
+  setPhotoDeadline(id: number, deadline: string): Promise<void>;
 }
 
 export class ResultRepository implements ResultStore {
@@ -68,5 +70,9 @@ export class ResultRepository implements ResultStore {
 
   create(result: NewResult): Promise<ResultRow> {
     return this.db.insert<ResultRow>("exam_results", result);
+  }
+
+  async setPhotoDeadline(id: number, deadline: string): Promise<void> {
+    await this.db.update("exam_results", { id }, { photo_deadline_at: deadline });
   }
 }

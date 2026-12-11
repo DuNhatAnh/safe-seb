@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider: chi chia se thu muc anh tam chup bai tu luan (MainActivity.openFileChooser) -->
+<paths>
+    <cache-path name="essay_photos" path="essay-photos/" />
+</paths>

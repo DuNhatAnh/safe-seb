@@ -77,7 +77,7 @@ test("ẩn đề: học sinh không thấy, ai đang làm dở vẫn làm tiếp
   await expect(card).toContainText("Đề đã đóng");
   await card.getByRole("button", { name: "Tiếp tục làm bài" }).click();
   await expect(studentA.locator("#viewExamPlay")).toBeVisible();
-  await expect(studentA.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 5");
+  await expect(studentA.locator("#answeredStatus")).toHaveText("Đã trả lời: 1 / 6");
   for (const [i, a] of FULL_EXAM_RIGHT.entries()) {
     await studentA.locator(".q-nav-btn").nth(i).click();
     await answerCurrent(studentA, a);

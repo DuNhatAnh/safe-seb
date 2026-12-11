@@ -20,6 +20,7 @@
     "public/js/log-summary.js",
     "public/js/lockdown.js",
     "public/js/exam.js",
+    "public/js/essay-photos.js",
     "public/js/admin.js",
     "public/js/version.js"
   ]
