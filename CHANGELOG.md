@@ -21,7 +21,10 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
-- **Tự luận: điền kết quả cuối (bắt buộc), nộp xong chụp tối đa 3 ảnh bài làm** rồi bấm "Hoàn thành tự luận" (hạn: 7 phút sau khi bấm nộp bài; cảnh báo đỏ lúc vào đề, khi còn 10 phút và khi nộp). Admin xem kết quả cuối + ảnh khi chấm. Ảnh lưu 5 ngày gần nhất có ảnh. **App Android: cần cài bản mới** để chụp ảnh trong app.
+## 2.1 · 2026-12-11
+
+- **Tự luận: điền kết quả cuối (bắt buộc), nộp xong chụp tối đa 3 ảnh bài làm** rồi bấm "Hoàn thành tự luận" (hạn: 7 phút sau khi bấm nộp bài; cảnh báo đỏ lúc vào đề, khi còn 10 phút và khi nộp). Admin xem kết quả cuối + ảnh khi chấm. Ảnh lưu 5 ngày gần nhất có ảnh. Chụp ảnh ngay trong app.
+- **App Android: cần gỡ app cũ, cài lại.** (chụp ảnh bài tự luận trong app)
 - Tải nhanh hơn: API chạy ở Tokyo cạnh cơ sở dữ liệu, trình duyệt giữ sẵn file js/css/ảnh, logo nhẹ hơn 10 lần.
 - Giao diện theo màu logo (xanh đậm + kem), font Be Vietnam Pro, bỏ các dòng chú thích thừa.
 - Sửa lỗi giao diện vặt: bảng admin trên điện thoại không còn vỡ chữ (cuộn ngang), bộ lọc kết quả gọn 1 hàng, phím "Dấu cách" không tràn, trang tổng kết ghi rõ điểm chưa gồm tự luận.
