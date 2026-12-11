@@ -784,6 +784,8 @@ async function doSubmitExam() {
 
   const minutes = result.duration_minutes || durationSpent;
   showResultSummary(result, minutes);
+  // So to "5 / 5" khi con tu luan de doc nham la diem ca bai -> ghi chu ngay duoi
+  document.getElementById("finalScoreNote").style.display = result.pending ? "" : "none";
   if (result.pending) {
     // Con cau tu luan cho cham: chi bao diem phan tu dong
     document.getElementById("finalScore").textContent = `${fmtNum(result.earned)} / ${fmtNum(result.autoMax)}`;

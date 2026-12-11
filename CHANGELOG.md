@@ -23,6 +23,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 - Tải nhanh hơn: API chạy ở Tokyo cạnh cơ sở dữ liệu, trình duyệt giữ sẵn file js/css/ảnh, logo nhẹ hơn 10 lần.
 - Giao diện theo màu logo (xanh đậm + kem), font Be Vietnam Pro, bỏ các dòng chú thích thừa.
+- Sửa lỗi giao diện vặt: bảng admin trên điện thoại không còn vỡ chữ (cuộn ngang), bộ lọc kết quả gọn 1 hàng, phím "Dấu cách" không tràn, trang tổng kết ghi rõ điểm chưa gồm tự luận.
 
 ## 2.0 · 2026-12-04
 

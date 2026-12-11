@@ -182,8 +182,8 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="setFilterRange(-1, -1)">Hôm qua</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="setFilterRange(1 - RESULT_FILTER_DEFAULT_DAYS, 0)">3 ngày gần nhất</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="setFilterRange(null, null)">Tất cả ngày</button>
-            <label>Thí sinh <input type="search" id="filterStudent" class="form-control" placeholder="Tên thí sinh..." oninput="onResultFilterInput()"></label>
-            <label>Mã đề <input type="search" id="filterExam" class="form-control" inputmode="numeric" placeholder="vd: 94582" oninput="onResultFilterInput()"></label>
+            <label>Thí sinh <input type="search" id="filterStudent" class="form-control filter-short" placeholder="Tên..." oninput="onResultFilterInput()"></label>
+            <label>Mã đề <input type="search" id="filterExam" class="form-control filter-short" inputmode="numeric" placeholder="vd: 94582" oninput="onResultFilterInput()"></label>
           </div>
           <div class="table-responsive">
             <table class="wrap-table">

@@ -78,6 +78,7 @@ test("làm đủ mới nộp được → server chấm đúng → lưu kết qu
   // Man ket qua: diem phan tu dong 5/5, 1 cau tu luan cho giao vien cham
   await expect(page.locator("#viewLockScreen")).toBeVisible();
   await expect(page.locator("#finalScore")).toHaveText("5 / 5");
+  await expect(page.locator("#finalScoreNote")).toBeVisible();
   await expect(page.locator("#finalSummary")).toContainText("1 câu tự luận");
 
   // DB: diem do server cham (5/6 * 10), nhat ky co bat dau + nop bai
