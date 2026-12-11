@@ -2,6 +2,16 @@
 
 Hệ thống thi trực tuyến an toàn tích hợp Kiosk Mode, giám sát thao tác (Action Logs) và đồng bộ kết quả trực tiếp với Supabase.
 
+## Link truy cập (bản đang chạy)
+
+| Trang | Link |
+|---|---|
+| Học sinh đăng nhập | https://safe-seb.vercel.app/ |
+| Quản trị (admin) | https://safe-seb.vercel.app/admin.html |
+| Tải app Android (OWL SEB) | https://safe-seb.vercel.app/tai-app |
+
+Học sinh làm bài bằng app Android hoặc Safe Exam Browser; trình duyệt web thường chỉ cho tài khoản thử (`WEB_STUDENT_ACCOUNTS`).
+
 ---
 
 ## 1. Khởi chạy hệ thống
