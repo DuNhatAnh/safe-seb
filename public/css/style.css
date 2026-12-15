@@ -441,6 +441,7 @@ textarea.form-control {
 .badge-muted { background: #f4efe2; color: var(--text-muted); }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.student-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .radio-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 0.85rem; }
 .radio-row label { cursor: pointer; }
 

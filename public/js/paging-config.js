@@ -10,6 +10,7 @@ const PAGING = Object.freeze({
   adminExams: 10,     // "Cac de thi da tao" (admin)
   adminResults: 20,   // bang Ket qua (admin)
   adminEvents: 10,    // bang Su co phong thi (admin)
+  adminStudents: 20,  // trang Hoc sinh (admin)
   actionLogs: 30      // nhat ky thao tac trong cua so Xem chi tiet (admin)
 });
 

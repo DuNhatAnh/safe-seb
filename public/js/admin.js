@@ -49,6 +49,124 @@ function showPage(pageId) {
   if (pageId === "pageKinds") renderKindsPage();
   if (pageId === "pageResults") loadResults();
   if (pageId === "pageVersions") loadVersions();
+  if (pageId === "pageStudents") loadStudentAccounts(1);
+}
+
+// =================================================== TAI KHOAN HOC SINH (phan trang o server)
+let studentPage = 1;
+let studentRows = [];
+let studentSearchTimer = null;
+let studentPasswordId = null;
+
+function showStudentMsg(text, ok = true) {
+  const box = document.getElementById("studentMsg");
+  box.className = `alert-box ${ok ? "alert-info" : "alert-danger"}`;
+  box.textContent = text;
+  box.style.display = text ? "block" : "none";
+}
+
+async function loadStudentAccounts(page = studentPage) {
+  studentPage = page;
+  const tbody = document.getElementById("studentTableBody");
+  const q = document.getElementById("studentSearch").value.trim();
+  try {
+    const data = await apiRequest("admin/students", { method: "POST", body: { q, page, size: PAGING.adminStudents } });
+    studentRows = data.items;
+    document.getElementById("studentPager").innerHTML = pagerHtml(data, "loadStudentAccounts");
+    tbody.innerHTML = studentRows.length
+      ? studentRows.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.display_name)}</strong></td>
+          <td>${s.is_locked ? '<span class="badge badge-red">Đã khoá</span>' : '<span class="badge badge-green">Đang dùng</span>'}</td>
+          <td>${s.created_at ? new Date(s.created_at).toLocaleDateString("vi-VN") : "--"}</td>
+          <td><div class="student-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openStudentPassword(${s.id})">Đặt lại mật khẩu</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setStudentLocked(${s.id}, ${!s.is_locked})">${s.is_locked ? "Mở khoá" : "Khoá"}</button>
+            <button type="button" class="btn btn-outline btn-sm btn-danger-outline" onclick="deleteStudentAccount(${s.id})">Xoá</button>
+          </div></td>
+        </tr>`).join("")
+      : `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">${q ? "Không có tài khoản khớp." : "Chưa có tài khoản học sinh nào."}</td></tr>`;
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--danger);">Không tải được tài khoản: ${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+function onStudentSearch() {
+  clearTimeout(studentSearchTimer);
+  studentSearchTimer = setTimeout(() => loadStudentAccounts(1), 350);
+}
+
+async function createStudentAccount(e) {
+  e.preventDefault();
+  const name = document.getElementById("newStudentName");
+  const password = document.getElementById("newStudentPassword");
+  try {
+    const acc = await apiRequest("admin/students/create", { method: "POST", body: { name: name.value, password: password.value } });
+    showStudentMsg(`Đã thêm tài khoản "${acc.display_name}".`);
+    name.value = "";
+    password.value = "";
+    loadStudentAccounts(1);
+  } catch (err) {
+    showStudentMsg(err.message, false);
+  }
+}
+
+async function importStudentAccounts(e) {
+  e.preventDefault();
+  const text = document.getElementById("studentImportText");
+  try {
+    const r = await apiRequest("admin/students/import", { method: "POST", body: { text: text.value } });
+    showStudentMsg(`Thêm mới ${r.created}, đặt lại mật khẩu ${r.updated} tài khoản.${r.errors.length ? `\nBỏ qua ${r.errors.length} dòng lỗi:\n${r.errors.join("\n")}` : ""}`, !r.errors.length);
+    if (!r.errors.length) text.value = "";
+    loadStudentAccounts(1);
+  } catch (err) {
+    showStudentMsg(err.message, false);
+  }
+}
+
+function openStudentPassword(id) {
+  const s = studentRows.find(r => r.id === id);
+  if (!s) return;
+  studentPasswordId = id;
+  document.getElementById("studentPasswordTitle").textContent = `Đặt lại mật khẩu · ${s.display_name}`;
+  document.getElementById("studentNewPassword").value = "";
+  document.getElementById("studentPasswordError").style.display = "none";
+  openModal("studentPasswordModal");
+  document.getElementById("studentNewPassword").focus();
+}
+
+async function saveStudentPassword(e) {
+  e.preventDefault();
+  const err = document.getElementById("studentPasswordError");
+  try {
+    const acc = await apiRequest("admin/students/reset-password", { method: "POST", body: { id: studentPasswordId, password: document.getElementById("studentNewPassword").value } });
+    closeModal("studentPasswordModal");
+    showStudentMsg(`Đã đặt mật khẩu mới cho "${acc.display_name}".`);
+  } catch (ex) {
+    err.textContent = ex.message;
+    err.style.display = "block";
+  }
+}
+
+async function setStudentLocked(id, locked) {
+  try {
+    await apiRequest("admin/students/lock", { method: "POST", body: { id, locked } });
+    loadStudentAccounts();
+  } catch (err) {
+    showStudentMsg(err.message, false);
+  }
+}
+
+async function deleteStudentAccount(id) {
+  const s = studentRows.find(r => r.id === id);
+  if (!s || !confirm(`Xoá tài khoản "${s.display_name}"? Bài làm cũ vẫn giữ.`)) return;
+  try {
+    await apiRequest("admin/students/delete", { method: "POST", body: { id } });
+    showStudentMsg(`Đã xoá tài khoản "${s.display_name}".`);
+    loadStudentAccounts();
+  } catch (err) {
+    showStudentMsg(err.message, false);
+  }
 }
 
 // =================================================== LICH SU PHIEN BAN (bang app_versions)

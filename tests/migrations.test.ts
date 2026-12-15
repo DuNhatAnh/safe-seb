@@ -156,3 +156,18 @@ test("mã đề 5 chữ số ngẫu nhiên: đề cũ được đổi mã, kết
   await assert.rejects(sql.exec("insert into exams (id, title) values (7, 'sai')"), /exams_id_five_digits/);
   await sql.close();
 });
+
+test("tài khoản học sinh (0015): có 2 tài khoản mặc định đăng nhập được, tên không trùng, đóng quyền anon", async () => {
+  const { verifyStudentPassword } = await import("../lib/security/studentPassword.ts");
+  const { sql } = await supabaseLike();
+  await new MigrationRunner(sql, MIGRATIONS).migrate();
+  const rows = await sql.query<{ username_key: string; display_name: string; password_hash: string; is_locked: boolean }>(
+    "select username_key, display_name, password_hash, is_locked from student_accounts order by id");
+  assert.deepEqual(rows.map(r => [r.username_key, r.display_name, r.is_locked]), [["nguyên nguyền", "Nguyên Nguyền", false], ["anh123", "anh123", false]]);
+  assert.equal(verifyStudentPassword("1201", rows[0].password_hash), true);
+  assert.equal(verifyStudentPassword("123456", rows[1].password_hash), true);
+  await assert.rejects(sql.exec("insert into student_accounts (username_key, display_name, password_hash) values ('anh123', 'x', 'y')"));
+  const [{ allowed }] = await sql.query<{ allowed: boolean }>("select has_table_privilege('anon', 'student_accounts', 'select') as allowed");
+  assert.equal(allowed, false);
+  await sql.close();
+});

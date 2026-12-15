@@ -15,6 +15,7 @@ import { EssayPhotoRepository } from "./repositories/EssayPhotoRepository.ts";
 import { EventRepository } from "./repositories/EventRepository.ts";
 import { ExamRepository } from "./repositories/ExamRepository.ts";
 import { ResultRepository } from "./repositories/ResultRepository.ts";
+import { StudentAccountRepository } from "./repositories/StudentAccountRepository.ts";
 import { RateLimiter } from "./security/RateLimiter.ts";
 import { AdminDataService } from "./services/AdminDataService.ts";
 import { AppDownloadService } from "./services/AppDownloadService.ts";
@@ -28,6 +29,7 @@ import { ProctorCodeService } from "./services/ProctorCodeService.ts";
 import { VersionService } from "./services/VersionService.ts";
 import { ProctorService } from "./services/ProctorService.ts";
 import { SebConfigService } from "./services/SebConfigService.ts";
+import { StudentAccountService } from "./services/StudentAccountService.ts";
 import { SubmissionService } from "./services/SubmissionService.ts";
 
 export interface CreateApiOptions {
@@ -61,11 +63,14 @@ export function createApi({ config = new Config(), fetchImpl }: CreateApiOptions
   // Anh bai tu luan: bang essay_photos + file o Supabase Storage (bucket rieng tu essay-photos, tao boi migration 0014)
   const essayPhotoService = new EssayPhotoService({ photos: new EssayPhotoRepository(db), storage: new SupabaseStorage(config, "essay-photos", fetchImpl) });
 
+  // Tai khoan hoc sinh (migration 0015): sai mat khau 5 lan / tai khoan khoa 5 phut + gioi han chung theo may
+  const studentAccountService = new StudentAccountService({ accounts: new StudentAccountRepository(db), limiter: new RateLimiter(), ipLimiter: passwordIpLimiter });
+
   const router = new Router();
   const appDownloadService = new AppDownloadService({ repo: process.env.APP_RELEASE_REPO || undefined });
   const versionService = new VersionService({ db, latestApkVersion: () => appDownloadService.latestVersion() });
   new StudentController({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService, essayPhotoService }).register(router);
-  new AdminController({ authService, adminDataService, proctorCodeService, sebConfigService, entryPasswordService, essayPhotoService }).register(router);
+  new AdminController({ authService, adminDataService, proctorCodeService, sebConfigService, entryPasswordService, essayPhotoService, studentAccountService }).register(router);
   return router;
 }
 

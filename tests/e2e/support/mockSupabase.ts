@@ -13,7 +13,7 @@ export const SERVICE_KEY = "e2e-service-key";
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
 
-const TABLES = ["exams", "exam_results", "exam_events", "app_settings", "app_versions", "essay_photos"] as const;
+const TABLES = ["exams", "exam_results", "exam_events", "app_settings", "app_versions", "essay_photos", "student_accounts"] as const;
 
 export function createMockSupabase(): http.Server {
   let tables: Tables = {};
@@ -35,7 +35,7 @@ export function createMockSupabase(): http.Server {
 
   const insert = (table: string, row: Row): Row => {
     // Cot co "default" trong migration (exams.is_hidden, exams.subject) -> dong moi khong ghi thi lay mac dinh
-    const defaults: Row = table === "exams" ? { is_hidden: false, subject: "toan" } : {};
+    const defaults: Row = table === "exams" ? { is_hidden: false, subject: "toan" } : table === "student_accounts" ? { is_locked: false } : {};
     const saved: Row = { id: nextId++, created_at: new Date(Date.now() + clock++).toISOString(), ...defaults, ...row };
     if (table === "app_settings") delete saved.id;
     tables[table].push(saved);

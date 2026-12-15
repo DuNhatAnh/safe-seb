@@ -21,6 +21,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- Admin: trang **Học sinh** quản lý tài khoản học sinh (thêm, nhập danh sách, đặt lại mật khẩu, khoá, xoá). Có sẵn tài khoản Nguyên Nguyền và anh123.
 - Admin: modal chi tiết bài làm to hơn, **kéo thanh giữa để đổi độ rộng 2 cột**, nút **Phóng to nhật ký** để xem nhật ký thao tác cả màn hình.
 - Admin: menu ⋮ của đề có **Xem lượt làm bài** → mở trang Kết quả chỉ của đề đó (mọi ngày).
 

@@ -1,0 +1,360 @@
+{
+  "title": "Kiểm tra cuối kì I - Toán 11 - Khung Thanh Hóa (2026-2027) - Mã đề 302 (nâng cao)",
+  "subject": "toan",
+  "duration_minutes": 90,
+  "parts": [
+    {
+      "type": "single",
+      "points": 0.25,
+      "questions": [
+        {
+          "question": "Cho $\\sin\\alpha = \\frac{3}{5}$ với $\\frac{\\pi}{2} < \\alpha < \\pi$. Giá trị của $\\tan\\left(\\alpha + \\frac{\\pi}{4}\\right)$ bằng",
+          "options": [
+            {
+              "text": "$-\\frac{1}{7}$",
+              "is_correct": false
+            },
+            {
+              "text": "$7$",
+              "is_correct": false
+            },
+            {
+              "text": "$-7$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{1}{7}$",
+              "is_correct": true
+            }
+          ]
+        },
+        {
+          "question": "Hàm số nào sau đây là hàm số chẵn?",
+          "options": [
+            {
+              "text": "$y = \\tan x + \\cos x$",
+              "is_correct": false
+            },
+            {
+              "text": "$y = x\\cos x$",
+              "is_correct": false
+            },
+            {
+              "text": "$y = x\\sin x$",
+              "is_correct": true
+            },
+            {
+              "text": "$y = \\sin x + \\cos x$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Chu kì tuần hoàn của hàm số $y = 3\\cos\\left(\\frac{2x}{3} + 1\\right)$ là",
+          "options": [
+            {
+              "text": "$\\frac{3\\pi}{2}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{2\\pi}{3}$",
+              "is_correct": false
+            },
+            {
+              "text": "$3\\pi$",
+              "is_correct": true
+            },
+            {
+              "text": "$6\\pi$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Hình bên là đồ thị hàm số $y = \\cos x$ và đường thẳng $y = \\frac{1}{2}$. Số nghiệm của phương trình $2\\cos x = 1$ trên đoạn $[-\\pi; 2\\pi]$ là",
+          "options": [
+            {
+              "text": "$5$",
+              "is_correct": false
+            },
+            {
+              "text": "$3$",
+              "is_correct": true
+            },
+            {
+              "text": "$4$",
+              "is_correct": false
+            },
+            {
+              "text": "$2$",
+              "is_correct": false
+            }
+          ],
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc1NjAnIGhlaWdodD0nMzAwJyB2aWV3Qm94PScwIDAgNTYwIDMwMCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxsaW5lIHgxPSczMC4wJyB5MT0nMTUxLjMnIHgyPSc1NTIuMCcgeTI9JzE1MS4zJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNCcgbWFya2VyLWVuZD0ndXJsKCNhciknLz48bGluZSB4MT0nMjAzLjMnIHkxPScyOTQuMCcgeDI9JzIwMy4zJyB5Mj0nNi4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNCcgbWFya2VyLWVuZD0ndXJsKCNhciknLz48dGV4dCB4PSc1NDguMCcgeT0nMTQzLjMnIGZvbnQtc2l6ZT0nMTYnIHRleHQtYW5jaG9yPSdlbmQnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+eDwvdGV4dD48dGV4dCB4PScyMTEuMycgeT0nMTYuMCcgZm9udC1zaXplPScxNicgdGV4dC1hbmNob3I9J3N0YXJ0JyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPnk8L3RleHQ+PHRleHQgeD0nMTk1LjMnIHk9JzE2Ny4zJyBmb250LXNpemU9JzE0JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPk88L3RleHQ+PGxpbmUgeDE9JzYxLjMnIHkxPScxNDcuMycgeDI9JzYxLjMnIHkyPScxNTUuMycgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48dGV4dCB4PSc2MS4zJyB5PScxNjkuMycgZm9udC1zaXplPScxNCcgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+4oiSz4A8L3RleHQ+PGxpbmUgeDE9JzEzMi4zJyB5MT0nMTQ3LjMnIHgyPScxMzIuMycgeTI9JzE1NS4zJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzEzMi4zJyB5PScxNjkuMycgZm9udC1zaXplPScxNCcgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+4oiSz4AvMjwvdGV4dD48bGluZSB4MT0nMjc0LjMnIHkxPScxNDcuMycgeDI9JzI3NC4zJyB5Mj0nMTU1LjMnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PHRleHQgeD0nMjc0LjMnIHk9JzE2OS4zJyBmb250LXNpemU9JzE0JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJz7PgC8yPC90ZXh0PjxsaW5lIHgxPSczNDUuNCcgeTE9JzE0Ny4zJyB4Mj0nMzQ1LjQnIHkyPScxNTUuMycgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48dGV4dCB4PSczNDUuNCcgeT0nMTY5LjMnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPs+APC90ZXh0PjxsaW5lIHgxPSc0MTYuNCcgeTE9JzE0Ny4zJyB4Mj0nNDE2LjQnIHkyPScxNTUuMycgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48dGV4dCB4PSc0MTYuNCcgeT0nMTY5LjMnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjPPgC8yPC90ZXh0PjxsaW5lIHgxPSc0ODcuNCcgeTE9JzE0Ny4zJyB4Mj0nNDg3LjQnIHkyPScxNTUuMycgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48dGV4dCB4PSc0ODcuNCcgeT0nMTY5LjMnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjLPgDwvdGV4dD48bGluZSB4MT0nMTk5LjMnIHkxPSc2NS4xJyB4Mj0nMjA3LjMnIHkyPSc2NS4xJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzE5NS4zJyB5PSc3MC4xJyBmb250LXNpemU9JzE0JyB0ZXh0LWFuY2hvcj0nZW5kJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJz4xPC90ZXh0PjxsaW5lIHgxPScxOTkuMycgeTE9JzIzNy41JyB4Mj0nMjA3LjMnIHkyPScyMzcuNScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48dGV4dCB4PScxOTUuMycgeT0nMjQyLjUnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdlbmQnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPuKIkjE8L3RleHQ+PHBvbHlsaW5lIHBvaW50cz0nNDAuMCwyMjguMSA0MC44LDIyOC44IDQxLjYsMjI5LjUgNDIuNSwyMzAuMSA0My4zLDIzMC43IDQ0LjEsMjMxLjMgNDQuOSwyMzEuOSA0NS43LDIzMi40IDQ2LjUsMjMzLjAgNDcuNCwyMzMuNCA0OC4yLDIzMy45IDQ5LjAsMjM0LjMgNDkuOCwyMzQuNyA1MC42LDIzNS4xIDUxLjQsMjM1LjUgNTIuMiwyMzUuOCA1My4xLDIzNi4xIDUzLjksMjM2LjQgNTQuNywyMzYuNiA1NS41LDIzNi44IDU2LjMsMjM3LjAgNTcuMSwyMzcuMiA1OC4wLDIzNy4zIDU4LjgsMjM3LjQgNTkuNiwyMzcuNSA2MC40LDIzNy41IDYxLjIsMjM3LjUgNjIuMCwyMzcuNSA2Mi45LDIzNy41IDYzLjcsMjM3LjQgNjQuNSwyMzcuMyA2NS4zLDIzNy4yIDY2LjEsMjM3LjAgNjcuMCwyMzYuOCA2Ny44LDIzNi42IDY4LjYsMjM2LjQgNjkuNCwyMzYuMSA3MC4yLDIzNS44IDcxLjAsMjM1LjUgNzEuOCwyMzUuMiA3Mi43LDIzNC44IDczLjUsMjM0LjQgNzQuMywyMzQuMCA3NS4xLDIzMy41IDc1LjksMjMzLjAgNzYuOCwyMzIuNSA3Ny42LDIzMi4wIDc4LjQsMjMxLjQgNzkuMiwyMzAuOSA4MC4wLDIzMC4yIDgwLjgsMjI5LjYgODEuNywyMjguOSA4Mi41LDIyOC4yIDgzLjMsMjI3LjUgODQuMSwyMjYuOCA4NC45LDIyNi4wIDg1LjcsMjI1LjIgODYuNSwyMjQuNCA4Ny40LDIyMy42IDg4LjIsMjIyLjcgODkuMCwyMjEuOCA4OS44LDIyMC45IDkwLjYsMjIwLjAgOTEuNCwyMTkuMSA5Mi4zLDIxOC4xIDkzLjEsMjE3LjEgOTMuOSwyMTYuMSA5NC43LDIxNS4wIDk1LjUsMjE0LjAgOTYuMywyMTIuOSA5Ny4yLDIxMS44IDk4LjAsMjEwLjcgOTguOCwyMDkuNSA5OS42LDIwOC40IDEwMC40LDIwNy4yIDEwMS4zLDIwNi4wIDEwMi4xLDIwNC44IDEwMi45LDIwMy42IDEwMy43LDIwMi4zIDEwNC41LDIwMS4wIDEwNS4zLDE5OS44IDEwNi4xLDE5OC41IDEwNy4wLDE5Ny4yIDEwNy44LDE5NS44IDEwOC42LDE5NC41IDEwOS40LDE5My4xIDExMC4yLDE5MS44IDExMS4xLDE5MC40IDExMS45LDE4OS4wIDExMi43LDE4Ny42IDExMy41LDE4Ni4yIDExNC4zLDE4NC43IDExNS4xLDE4My4zIDExNi4wLDE4MS44IDExNi44LDE4MC40IDExNy42LDE3OC45IDExOC40LDE3Ny40IDExOS4yLDE3NS45IDEyMC4wLDE3NC40IDEyMC45LDE3Mi45IDEyMS43LDE3MS40IDEyMi41LDE2OS45IDEyMy4zLDE2OC40IDEyNC4xLDE2Ni45IDEyNC45LDE2NS4zIDEyNS44LDE2My44IDEyNi42LDE2Mi4yIDEyNy40LDE2MC43IDEyOC4yLDE1OS4yIDEyOS4wLDE1Ny42IDEyOS44LDE1Ni4wIDEzMC42LDE1NC41IDEzMS41LDE1Mi45IDEzMi4zLDE1MS40IDEzMy4xLDE0OS44IDEzMy45LDE0OC4zIDEzNC43LDE0Ni43IDEzNS42LDE0NS4yIDEzNi40LDE0My42IDEzNy4yLDE0Mi4xIDEzOC4wLDE0MC41IDEzOC44LDEzOS4wIDEzOS42LDEzNy40IDE0MC40LDEzNS45IDE0MS4zLDEzNC40IDE0Mi4xLDEzMi44IDE0Mi45LDEzMS4zIDE0My43LDEyOS44IDE0NC41LDEyOC4zIDE0NS4zLDEyNi44IDE0Ni4yLDEyNS4zIDE0Ny4wLDEyMy44IDE0Ny44LDEyMi40IDE0OC42LDEyMC45IDE0OS40LDExOS40IDE1MC4yLDExOC4wIDE1MS4xLDExNi42IDE1MS45LDExNS4yIDE1Mi43LDExMy43IDE1My41LDExMi40IDE1NC4zLDExMS4wIDE1NS4xLDEwOS42IDE1Ni4wLDEwOC4yIDE1Ni44LDEwNi45IDE1Ny42LDEwNS42IDE1OC40LDEwNC4zIDE1OS4yLDEwMy4wIDE2MC4xLDEwMS43IDE2MC45LDEwMC40IDE2MS43LDk5LjIgMTYyLjUsOTcuOSAxNjMuMyw5Ni43IDE2NC4xLDk1LjUgMTY0LjksOTQuNCAxNjUuOCw5My4yIDE2Ni42LDkyLjEgMTY3LjQsOTAuOSAxNjguMiw4OS44IDE2OS4wLDg4LjcgMTY5LjgsODcuNyAxNzAuNyw4Ni42IDE3MS41LDg1LjYgMTcyLjMsODQuNiAxNzMuMSw4My43IDE3My45LDgyLjcgMTc0LjgsODEuOCAxNzUuNiw4MC45IDE3Ni40LDgwLjAgMTc3LjIsNzkuMSAxNzguMCw3OC4zIDE3OC44LDc3LjUgMTc5LjYsNzYuNyAxODAuNSw3NS45IDE4MS4zLDc1LjIgMTgyLjEsNzQuNCAxODIuOSw3My43IDE4My43LDczLjEgMTg0LjUsNzIuNCAxODUuNCw3MS44IDE4Ni4yLDcxLjIgMTg3LjAsNzAuNyAxODcuOCw3MC4xIDE4OC42LDY5LjYgMTg5LjQsNjkuMSAxOTAuMyw2OC43IDE5MS4xLDY4LjIgMTkxLjksNjcuOCAxOTIuNyw2Ny41IDE5My41LDY3LjEgMTk0LjMsNjYuOCAxOTUuMiw2Ni41IDE5Ni4wLDY2LjIgMTk2LjgsNjYuMCAxOTcuNiw2NS44IDE5OC40LDY1LjYgMTk5LjIsNjUuNSAyMDAuMSw2NS4zIDIwMC45LDY1LjIgMjAxLjcsNjUuMiAyMDIuNSw2NS4xIDIwMy4zLDY1LjEgMjA0LjIsNjUuMSAyMDUuMCw2NS4yIDIwNS44LDY1LjIgMjA2LjYsNjUuMyAyMDcuNCw2NS41IDIwOC4yLDY1LjYgMjA5LjAsNjUuOCAyMDkuOSw2Ni4wIDIxMC43LDY2LjIgMjExLjUsNjYuNSAyMTIuMyw2Ni44IDIxMy4xLDY3LjEgMjEzLjksNjcuNSAyMTQuOCw2Ny44IDIxNS42LDY4LjIgMjE2LjQsNjguNyAyMTcuMiw2OS4xIDIxOC4wLDY5LjYgMjE4LjgsNzAuMSAyMTkuNyw3MC43IDIyMC41LDcxLjIgMjIxLjMsNzEuOCAyMjIuMSw3Mi40IDIyMi45LDczLjEgMjIzLjgsNzMuNyAyMjQuNiw3NC40IDIyNS40LDc1LjIgMjI2LjIsNzUuOSAyMjcuMCw3Ni43IDIyNy44LDc3LjUgMjI4LjcsNzguMyAyMjkuNSw3OS4xIDIzMC4zLDgwLjAgMjMxLjEsODAuOSAyMzEuOSw4MS44IDIzMi43LDgyLjcgMjMzLjYsODMuNyAyMzQuNCw4NC42IDIzNS4yLDg1LjYgMjM2LjAsODYuNiAyMzYuOCw4Ny43IDIzNy42LDg4LjcgMjM4LjQsODkuOCAyMzkuMyw5MC45IDI0MC4xLDkyLjEgMjQwLjksOTMuMiAyNDEuNyw5NC40IDI0Mi41LDk1LjUgMjQzLjMsOTYuNyAyNDQuMiw5Ny45IDI0NS4wLDk5LjIgMjQ1LjgsMTAwLjQgMjQ2LjYsMTAxLjcgMjQ3LjQsMTAzLjAgMjQ4LjIsMTA0LjMgMjQ5LjEsMTA1LjYgMjQ5LjksMTA2LjkgMjUwLjcsMTA4LjIgMjUxLjUsMTA5LjYgMjUyLjMsMTExLjAgMjUzLjIsMTEyLjQgMjU0LjAsMTEzLjcgMjU0LjgsMTE1LjIgMjU1LjYsMTE2LjYgMjU2LjQsMTE4LjAgMjU3LjIsMTE5LjQgMjU4LjEsMTIwLjkgMjU4LjksMTIyLjQgMjU5LjcsMTIzLjggMjYwLjUsMTI1LjMgMjYxLjMsMTI2LjggMjYyLjEsMTI4LjMgMjYzLjAsMTI5LjggMjYzLjgsMTMxLjMgMjY0LjYsMTMyLjggMjY1LjQsMTM0LjQgMjY2LjIsMTM1LjkgMjY3LjAsMTM3LjQgMjY3LjksMTM5LjAgMjY4LjcsMTQwLjUgMjY5LjUsMTQyLjEgMjcwLjMsMTQzLjYgMjcxLjEsMTQ1LjIgMjcxLjksMTQ2LjcgMjcyLjgsMTQ4LjMgMjczLjYsMTQ5LjggMjc0LjQsMTUxLjQgMjc1LjIsMTUyLjkgMjc2LjAsMTU0LjUgMjc2LjgsMTU2LjAgMjc3LjYsMTU3LjYgMjc4LjUsMTU5LjIgMjc5LjMsMTYwLjcgMjgwLjEsMTYyLjIgMjgwLjksMTYzLjggMjgxLjcsMTY1LjMgMjgyLjUsMTY2LjkgMjgzLjQsMTY4LjQgMjg0LjIsMTY5LjkgMjg1LjAsMTcxLjQgMjg1LjgsMTcyLjkgMjg2LjYsMTc0LjQgMjg3LjQsMTc1LjkgMjg4LjMsMTc3LjQgMjg5LjEsMTc4LjkgMjg5LjksMTgwLjQgMjkwLjcsMTgxLjggMjkxLjUsMTgzLjMgMjkyLjQsMTg0LjcgMjkzLjIsMTg2LjIgMjk0LjAsMTg3LjYgMjk0LjgsMTg5LjAgMjk1LjYsMTkwLjQgMjk2LjQsMTkxLjggMjk3LjIsMTkzLjEgMjk4LjEsMTk0LjUgMjk4LjksMTk1LjggMjk5LjcsMTk3LjIgMzAwLjUsMTk4LjUgMzAxLjMsMTk5LjggMzAyLjIsMjAxLjAgMzAzLjAsMjAyLjMgMzAzLjgsMjAzLjYgMzA0LjYsMjA0LjggMzA1LjQsMjA2LjAgMzA2LjIsMjA3LjIgMzA3LjEsMjA4LjQgMzA3LjksMjA5LjUgMzA4LjcsMjEwLjcgMzA5LjUsMjExLjggMzEwLjMsMjEyLjkgMzExLjEsMjE0LjAgMzExLjksMjE1LjAgMzEyLjgsMjE2LjEgMzEzLjYsMjE3LjEgMzE0LjQsMjE4LjEgMzE1LjIsMjE5LjEgMzE2LjAsMjIwLjAgMzE2LjgsMjIwLjkgMzE3LjcsMjIxLjggMzE4LjUsMjIyLjcgMzE5LjMsMjIzLjYgMzIwLjEsMjI0LjQgMzIwLjksMjI1LjIgMzIxLjgsMjI2LjAgMzIyLjYsMjI2LjggMzIzLjQsMjI3LjUgMzI0LjIsMjI4LjIgMzI1LjAsMjI4LjkgMzI1LjgsMjI5LjYgMzI2LjYsMjMwLjIgMzI3LjUsMjMwLjkgMzI4LjMsMjMxLjQgMzI5LjEsMjMyLjAgMzI5LjksMjMyLjUgMzMwLjcsMjMzLjAgMzMxLjYsMjMzLjUgMzMyLjQsMjM0LjAgMzMzLjIsMjM0LjQgMzM0LjAsMjM0LjggMzM0LjgsMjM1LjIgMzM1LjYsMjM1LjUgMzM2LjQsMjM1LjggMzM3LjMsMjM2LjEgMzM4LjEsMjM2LjQgMzM4LjksMjM2LjYgMzM5LjcsMjM2LjggMzQwLjUsMjM3LjAgMzQxLjQsMjM3LjIgMzQyLjIsMjM3LjMgMzQzLjAsMjM3LjQgMzQzLjgsMjM3LjUgMzQ0LjYsMjM3LjUgMzQ1LjQsMjM3LjUgMzQ2LjIsMjM3LjUgMzQ3LjEsMjM3LjUgMzQ3LjksMjM3LjQgMzQ4LjcsMjM3LjMgMzQ5LjUsMjM3LjIgMzUwLjMsMjM3LjAgMzUxLjEsMjM2LjggMzUyLjAsMjM2LjYgMzUyLjgsMjM2LjQgMzUzLjYsMjM2LjEgMzU0LjQsMjM1LjggMzU1LjIsMjM1LjUgMzU2LjEsMjM1LjEgMzU2LjksMjM0LjcgMzU3LjcsMjM0LjMgMzU4LjUsMjMzLjkgMzU5LjMsMjMzLjQgMzYwLjEsMjMzLjAgMzYwLjksMjMyLjQgMzYxLjgsMjMxLjkgMzYyLjYsMjMxLjMgMzYzLjQsMjMwLjcgMzY0LjIsMjMwLjEgMzY1LjAsMjI5LjUgMzY1LjgsMjI4LjggMzY2LjcsMjI4LjEgMzY3LjUsMjI3LjQgMzY4LjMsMjI2LjcgMzY5LjEsMjI1LjkgMzY5LjksMjI1LjEgMzcwLjgsMjI0LjMgMzcxLjYsMjIzLjQgMzcyLjQsMjIyLjYgMzczLjIsMjIxLjcgMzc0LjAsMjIwLjggMzc0LjgsMjE5LjggMzc1LjcsMjE4LjkgMzc2LjUsMjE3LjkgMzc3LjMsMjE2LjkgMzc4LjEsMjE1LjkgMzc4LjksMjE0LjggMzc5LjcsMjEzLjggMzgwLjYsMjEyLjcgMzgxLjQsMjExLjYgMzgyLjIsMjEwLjUgMzgzLjAsMjA5LjMgMzgzLjgsMjA4LjIgMzg0LjYsMjA3LjAgMzg1LjQsMjA1LjggMzg2LjMsMjA0LjYgMzg3LjEsMjAzLjMgMzg3LjksMjAyLjEgMzg4LjcsMjAwLjggMzg5LjUsMTk5LjUgMzkwLjMsMTk4LjIgMzkxLjIsMTk2LjkgMzkyLjAsMTk1LjYgMzkyLjgsMTk0LjMgMzkzLjYsMTkyLjkgMzk0LjQsMTkxLjUgMzk1LjIsMTkwLjEgMzk2LjEsMTg4LjcgMzk2LjksMTg3LjMgMzk3LjcsMTg1LjkgMzk4LjUsMTg0LjUgMzk5LjMsMTgzLjAgNDAwLjEsMTgxLjYgNDAxLjAsMTgwLjEgNDAxLjgsMTc4LjcgNDAyLjYsMTc3LjIgNDAzLjQsMTc1LjcgNDA0LjIsMTc0LjIgNDA1LjEsMTcyLjcgNDA1LjksMTcxLjIgNDA2LjcsMTY5LjcgNDA3LjUsMTY4LjEgNDA4LjMsMTY2LjYgNDA5LjEsMTY1LjEgNDA5LjksMTYzLjUgNDEwLjgsMTYyLjAgNDExLjYsMTYwLjQgNDEyLjQsMTU4LjkgNDEzLjIsMTU3LjMgNDE0LjAsMTU1LjggNDE0LjksMTU0LjIgNDE1LjcsMTUyLjcgNDE2LjUsMTUxLjEgNDE3LjMsMTQ5LjYgNDE4LjEsMTQ4LjAgNDE4LjksMTQ2LjQgNDE5LjgsMTQ0LjkgNDIwLjYsMTQzLjMgNDIxLjQsMTQxLjggNDIyLjIsMTQwLjIgNDIzLjAsMTM4LjcgNDIzLjgsMTM3LjIgNDI0LjYsMTM1LjYgNDI1LjUsMTM0LjEgNDI2LjMsMTMyLjYgNDI3LjEsMTMxLjEgNDI3LjksMTI5LjUgNDI4LjcsMTI4LjAgNDI5LjUsMTI2LjUgNDMwLjQsMTI1LjEgNDMxLjIsMTIzLjYgNDMyLjAsMTIyLjEgNDMyLjgsMTIwLjYgNDMzLjYsMTE5LjIgNDM0LjQsMTE3LjggNDM1LjMsMTE2LjMgNDM2LjEsMTE0LjkgNDM2LjksMTEzLjUgNDM3LjcsMTEyLjEgNDM4LjUsMTEwLjcgNDM5LjQsMTA5LjQgNDQwLjIsMTA4LjAgNDQxLjAsMTA2LjcgNDQxLjgsMTA1LjMgNDQyLjYsMTA0LjAgNDQzLjQsMTAyLjcgNDQ0LjMsMTAxLjUgNDQ1LjEsMTAwLjIgNDQ1LjksOTkuMCA0NDYuNyw5Ny43IDQ0Ny41LDk2LjUgNDQ4LjMsOTUuMyA0NDkuMiw5NC4xIDQ1MC4wLDkzLjAgNDUwLjgsOTEuOSA0NTEuNiw5MC43IDQ1Mi40LDg5LjYgNDUzLjIsODguNiA0NTQuMSw4Ny41IDQ1NC45LDg2LjUgNDU1LjcsODUuNSA0NTYuNSw4NC41IDQ1Ny4zLDgzLjUgNDU4LjEsODIuNSA0NTguOSw4MS42IDQ1OS44LDgwLjcgNDYwLjYsNzkuOCA0NjEuNCw3OS4wIDQ2Mi4yLDc4LjEgNDYzLjAsNzcuMyA0NjMuOSw3Ni41IDQ2NC43LDc1LjggNDY1LjUsNzUuMCA0NjYuMyw3NC4zIDQ2Ny4xLDczLjYgNDY3LjksNzMuMCA0NjguOCw3Mi4zIDQ2OS42LDcxLjcgNDcwLjQsNzEuMSA0NzEuMiw3MC42IDQ3Mi4wLDcwLjAgNDcyLjgsNjkuNSA0NzMuNiw2OS4xIDQ3NC41LDY4LjYgNDc1LjMsNjguMiA0NzYuMSw2Ny44IDQ3Ni45LDY3LjQgNDc3LjcsNjcuMSA0NzguNSw2Ni43IDQ3OS40LDY2LjUgNDgwLjIsNjYuMiA0ODEuMCw2Ni4wIDQ4MS44LDY1LjggNDgyLjYsNjUuNiA0ODMuNCw2NS40IDQ4NC4zLDY1LjMgNDg1LjEsNjUuMiA0ODUuOSw2NS4yIDQ4Ni43LDY1LjEgNDg3LjUsNjUuMSA0ODguNCw2NS4xIDQ4OS4yLDY1LjIgNDkwLjAsNjUuMiA0OTAuOCw2NS4zIDQ5MS42LDY1LjUgNDkyLjQsNjUuNiA0OTMuMiw2NS44IDQ5NC4xLDY2LjAgNDk0LjksNjYuMyA0OTUuNyw2Ni42IDQ5Ni41LDY2LjkgNDk3LjMsNjcuMiA0OTguMSw2Ny41IDQ5OS4wLDY3LjkgNDk5LjgsNjguMyA1MDAuNiw2OC44IDUwMS40LDY5LjIgNTAyLjIsNjkuNyA1MDMuMSw3MC4yIDUwMy45LDcwLjggNTA0LjcsNzEuMyA1MDUuNSw3MS45IDUwNi4zLDcyLjUgNTA3LjEsNzMuMiA1MDguMCw3My45IDUwOC44LDc0LjYgNTA5LjYsNzUuMyA1MTAuNCw3Ni4wIDUxMS4yLDc2LjggNTEyLjAsNzcuNiA1MTIuOSw3OC40IDUxMy43LDc5LjMgNTE0LjUsODAuMSA1MTUuMyw4MS4wIDUxNi4xLDgxLjkgNTE2LjksODIuOSA1MTcuOCw4My44IDUxOC42LDg0LjggNTE5LjQsODUuOCA1MjAuMiw4Ni44IDUyMS4wLDg3LjkgNTIxLjgsODguOSA1MjIuNiw5MC4wIDUyMy41LDkxLjEgNTI0LjMsOTIuMiA1MjUuMSw5My40IDUyNS45LDk0LjYgNTI2LjcsOTUuNyA1MjcuNSw5Ni45IDUyOC40LDk4LjIgNTI5LjIsOTkuNCA1MzAuMCwxMDAuNicgZmlsbD0nbm9uZScgc3Ryb2tlPScjMWE0ZmEwJyBzdHJva2Utd2lkdGg9JzIuMicvPjxwb2x5bGluZSBwb2ludHM9JzQwLjAsMTA4LjIgNDAuOCwxMDguMiA0MS42LDEwOC4yIDQyLjUsMTA4LjIgNDMuMywxMDguMiA0NC4xLDEwOC4yIDQ0LjksMTA4LjIgNDUuNywxMDguMiA0Ni41LDEwOC4yIDQ3LjQsMTA4LjIgNDguMiwxMDguMiA0OS4wLDEwOC4yIDQ5LjgsMTA4LjIgNTAuNiwxMDguMiA1MS40LDEwOC4yIDUyLjIsMTA4LjIgNTMuMSwxMDguMiA1My45LDEwOC4yIDU0LjcsMTA4LjIgNTUuNSwxMDguMiA1Ni4zLDEwOC4yIDU3LjEsMTA4LjIgNTguMCwxMDguMiA1OC44LDEwOC4yIDU5LjYsMTA4LjIgNjAuNCwxMDguMiA2MS4yLDEwOC4yIDYyLjAsMTA4LjIgNjIuOSwxMDguMiA2My43LDEwOC4yIDY0LjUsMTA4LjIgNjUuMywxMDguMiA2Ni4xLDEwOC4yIDY3LjAsMTA4LjIgNjcuOCwxMDguMiA2OC42LDEwOC4yIDY5LjQsMTA4LjIgNzAuMiwxMDguMiA3MS4wLDEwOC4yIDcxLjgsMTA4LjIgNzIuNywxMDguMiA3My41LDEwOC4yIDc0LjMsMTA4LjIgNzUuMSwxMDguMiA3NS45LDEwOC4yIDc2LjgsMTA4LjIgNzcuNiwxMDguMiA3OC40LDEwOC4yIDc5LjIsMTA4LjIgODAuMCwxMDguMiA4MC44LDEwOC4yIDgxLjcsMTA4LjIgODIuNSwxMDguMiA4My4zLDEwOC4yIDg0LjEsMTA4LjIgODQuOSwxMDguMiA4NS43LDEwOC4yIDg2LjUsMTA4LjIgODcuNCwxMDguMiA4OC4yLDEwOC4yIDg5LjAsMTA4LjIgODkuOCwxMDguMiA5MC42LDEwOC4yIDkxLjQsMTA4LjIgOTIuMywxMDguMiA5My4xLDEwOC4yIDkzLjksMTA4LjIgOTQuNywxMDguMiA5NS41LDEwOC4yIDk2LjMsMTA4LjIgOTcuMiwxMDguMiA5OC4wLDEwOC4yIDk4LjgsMTA4LjIgOTkuNiwxMDguMiAxMDAuNCwxMDguMiAxMDEuMywxMDguMiAxMDIuMSwxMDguMiAxMDIuOSwxMDguMiAxMDMuNywxMDguMiAxMDQuNSwxMDguMiAxMDUuMywxMDguMiAxMDYuMSwxMDguMiAxMDcuMCwxMDguMiAxMDcuOCwxMDguMiAxMDguNiwxMDguMiAxMDkuNCwxMDguMiAxMTAuMiwxMDguMiAxMTEuMSwxMDguMiAxMTEuOSwxMDguMiAxMTIuNywxMDguMiAxMTMuNSwxMDguMiAxMTQuMywxMDguMiAxMTUuMSwxMDguMiAxMTYuMCwxMDguMiAxMTYuOCwxMDguMiAxMTcuNiwxMDguMiAxMTguNCwxMDguMiAxMTkuMiwxMDguMiAxMjAuMCwxMDguMiAxMjAuOSwxMDguMiAxMjEuNywxMDguMiAxMjIuNSwxMDguMiAxMjMuMywxMDguMiAxMjQuMSwxMDguMiAxMjQuOSwxMDguMiAxMjUuOCwxMDguMiAxMjYuNiwxMDguMiAxMjcuNCwxMDguMiAxMjguMiwxMDguMiAxMjkuMCwxMDguMiAxMjkuOCwxMDguMiAxMzAuNiwxMDguMiAxMzEuNSwxMDguMiAxMzIuMywxMDguMiAxMzMuMSwxMDguMiAxMzMuOSwxMDguMiAxMzQuNywxMDguMiAxMzUuNiwxMDguMiAxMzYuNCwxMDguMiAxMzcuMiwxMDguMiAxMzguMCwxMDguMiAxMzguOCwxMDguMiAxMzkuNiwxMDguMiAxNDAuNCwxMDguMiAxNDEuMywxMDguMiAxNDIuMSwxMDguMiAxNDIuOSwxMDguMiAxNDMuNywxMDguMiAxNDQuNSwxMDguMiAxNDUuMywxMDguMiAxNDYuMiwxMDguMiAxNDcuMCwxMDguMiAxNDcuOCwxMDguMiAxNDguNiwxMDguMiAxNDkuNCwxMDguMiAxNTAuMiwxMDguMiAxNTEuMSwxMDguMiAxNTEuOSwxMDguMiAxNTIuNywxMDguMiAxNTMuNSwxMDguMiAxNTQuMywxMDguMiAxNTUuMSwxMDguMiAxNTYuMCwxMDguMiAxNTYuOCwxMDguMiAxNTcuNiwxMDguMiAxNTguNCwxMDguMiAxNTkuMiwxMDguMiAxNjAuMSwxMDguMiAxNjAuOSwxMDguMiAxNjEuNywxMDguMiAxNjIuNSwxMDguMiAxNjMuMywxMDguMiAxNjQuMSwxMDguMiAxNjQuOSwxMDguMiAxNjUuOCwxMDguMiAxNjYuNiwxMDguMiAxNjcuNCwxMDguMiAxNjguMiwxMDguMiAxNjkuMCwxMDguMiAxNjkuOCwxMDguMiAxNzAuNywxMDguMiAxNzEuNSwxMDguMiAxNzIuMywxMDguMiAxNzMuMSwxMDguMiAxNzMuOSwxMDguMiAxNzQuOCwxMDguMiAxNzUuNiwxMDguMiAxNzYuNCwxMDguMiAxNzcuMiwxMDguMiAxNzguMCwxMDguMiAxNzguOCwxMDguMiAxNzkuNiwxMDguMiAxODAuNSwxMDguMiAxODEuMywxMDguMiAxODIuMSwxMDguMiAxODIuOSwxMDguMiAxODMuNywxMDguMiAxODQuNSwxMDguMiAxODUuNCwxMDguMiAxODYuMiwxMDguMiAxODcuMCwxMDguMiAxODcuOCwxMDguMiAxODguNiwxMDguMiAxODkuNCwxMDguMiAxOTAuMywxMDguMiAxOTEuMSwxMDguMiAxOTEuOSwxMDguMiAxOTIuNywxMDguMiAxOTMuNSwxMDguMiAxOTQuMywxMDguMiAxOTUuMiwxMDguMiAxOTYuMCwxMDguMiAxOTYuOCwxMDguMiAxOTcuNiwxMDguMiAxOTguNCwxMDguMiAxOTkuMiwxMDguMiAyMDAuMSwxMDguMiAyMDAuOSwxMDguMiAyMDEuNywxMDguMiAyMDIuNSwxMDguMiAyMDMuMywxMDguMiAyMDQuMiwxMDguMiAyMDUuMCwxMDguMiAyMDUuOCwxMDguMiAyMDYuNiwxMDguMiAyMDcuNCwxMDguMiAyMDguMiwxMDguMiAyMDkuMCwxMDguMiAyMDkuOSwxMDguMiAyMTAuNywxMDguMiAyMTEuNSwxMDguMiAyMTIuMywxMDguMiAyMTMuMSwxMDguMiAyMTMuOSwxMDguMiAyMTQuOCwxMDguMiAyMTUuNiwxMDguMiAyMTYuNCwxMDguMiAyMTcuMiwxMDguMiAyMTguMCwxMDguMiAyMTguOCwxMDguMiAyMTkuNywxMDguMiAyMjAuNSwxMDguMiAyMjEuMywxMDguMiAyMjIuMSwxMDguMiAyMjIuOSwxMDguMiAyMjMuOCwxMDguMiAyMjQuNiwxMDguMiAyMjUuNCwxMDguMiAyMjYuMiwxMDguMiAyMjcuMCwxMDguMiAyMjcuOCwxMDguMiAyMjguNywxMDguMiAyMjkuNSwxMDguMiAyMzAuMywxMDguMiAyMzEuMSwxMDguMiAyMzEuOSwxMDguMiAyMzIuNywxMDguMiAyMzMuNiwxMDguMiAyMzQuNCwxMDguMiAyMzUuMiwxMDguMiAyMzYuMCwxMDguMiAyMzYuOCwxMDguMiAyMzcuNiwxMDguMiAyMzguNCwxMDguMiAyMzkuMywxMDguMiAyNDAuMSwxMDguMiAyNDAuOSwxMDguMiAyNDEuNywxMDguMiAyNDIuNSwxMDguMiAyNDMuMywxMDguMiAyNDQuMiwxMDguMiAyNDUuMCwxMDguMiAyNDUuOCwxMDguMiAyNDYuNiwxMDguMiAyNDcuNCwxMDguMiAyNDguMiwxMDguMiAyNDkuMSwxMDguMiAyNDkuOSwxMDguMiAyNTAuNywxMDguMiAyNTEuNSwxMDguMiAyNTIuMywxMDguMiAyNTMuMiwxMDguMiAyNTQuMCwxMDguMiAyNTQuOCwxMDguMiAyNTUuNiwxMDguMiAyNTYuNCwxMDguMiAyNTcuMiwxMDguMiAyNTguMSwxMDguMiAyNTguOSwxMDguMiAyNTkuNywxMDguMiAyNjAuNSwxMDguMiAyNjEuMywxMDguMiAyNjIuMSwxMDguMiAyNjMuMCwxMDguMiAyNjMuOCwxMDguMiAyNjQuNiwxMDguMiAyNjUuNCwxMDguMiAyNjYuMiwxMDguMiAyNjcuMCwxMDguMiAyNjcuOSwxMDguMiAyNjguNywxMDguMiAyNjkuNSwxMDguMiAyNzAuMywxMDguMiAyNzEuMSwxMDguMiAyNzEuOSwxMDguMiAyNzIuOCwxMDguMiAyNzMuNiwxMDguMiAyNzQuNCwxMDguMiAyNzUuMiwxMDguMiAyNzYuMCwxMDguMiAyNzYuOCwxMDguMiAyNzcuNiwxMDguMiAyNzguNSwxMDguMiAyNzkuMywxMDguMiAyODAuMSwxMDguMiAyODAuOSwxMDguMiAyODEuNywxMDguMiAyODIuNSwxMDguMiAyODMuNCwxMDguMiAyODQuMiwxMDguMiAyODUuMCwxMDguMiAyODUuOCwxMDguMiAyODYuNiwxMDguMiAyODcuNCwxMDguMiAyODguMywxMDguMiAyODkuMSwxMDguMiAyODkuOSwxMDguMiAyOTAuNywxMDguMiAyOTEuNSwxMDguMiAyOTIuNCwxMDguMiAyOTMuMiwxMDguMiAyOTQuMCwxMDguMiAyOTQuOCwxMDguMiAyOTUuNiwxMDguMiAyOTYuNCwxMDguMiAyOTcuMiwxMDguMiAyOTguMSwxMDguMiAyOTguOSwxMDguMiAyOTkuNywxMDguMiAzMDAuNSwxMDguMiAzMDEuMywxMDguMiAzMDIuMiwxMDguMiAzMDMuMCwxMDguMiAzMDMuOCwxMDguMiAzMDQuNiwxMDguMiAzMDUuNCwxMDguMiAzMDYuMiwxMDguMiAzMDcuMSwxMDguMiAzMDcuOSwxMDguMiAzMDguNywxMDguMiAzMDkuNSwxMDguMiAzMTAuMywxMDguMiAzMTEuMSwxMDguMiAzMTEuOSwxMDguMiAzMTIuOCwxMDguMiAzMTMuNiwxMDguMiAzMTQuNCwxMDguMiAzMTUuMiwxMDguMiAzMTYuMCwxMDguMiAzMTYuOCwxMDguMiAzMTcuNywxMDguMiAzMTguNSwxMDguMiAzMTkuMywxMDguMiAzMjAuMSwxMDguMiAzMjAuOSwxMDguMiAzMjEuOCwxMDguMiAzMjIuNiwxMDguMiAzMjMuNCwxMDguMiAzMjQuMiwxMDguMiAzMjUuMCwxMDguMiAzMjUuOCwxMDguMiAzMjYuNiwxMDguMiAzMjcuNSwxMDguMiAzMjguMywxMDguMiAzMjkuMSwxMDguMiAzMjkuOSwxMDguMiAzMzAuNywxMDguMiAzMzEuNiwxMDguMiAzMzIuNCwxMDguMiAzMzMuMiwxMDguMiAzMzQuMCwxMDguMiAzMzQuOCwxMDguMiAzMzUuNiwxMDguMiAzMzYuNCwxMDguMiAzMzcuMywxMDguMiAzMzguMSwxMDguMiAzMzguOSwxMDguMiAzMzkuNywxMDguMiAzNDAuNSwxMDguMiAzNDEuNCwxMDguMiAzNDIuMiwxMDguMiAzNDMuMCwxMDguMiAzNDMuOCwxMDguMiAzNDQuNiwxMDguMiAzNDUuNCwxMDguMiAzNDYuMiwxMDguMiAzNDcuMSwxMDguMiAzNDcuOSwxMDguMiAzNDguNywxMDguMiAzNDkuNSwxMDguMiAzNTAuMywxMDguMiAzNTEuMSwxMDguMiAzNTIuMCwxMDguMiAzNTIuOCwxMDguMiAzNTMuNiwxMDguMiAzNTQuNCwxMDguMiAzNTUuMiwxMDguMiAzNTYuMSwxMDguMiAzNTYuOSwxMDguMiAzNTcuNywxMDguMiAzNTguNSwxMDguMiAzNTkuMywxMDguMiAzNjAuMSwxMDguMiAzNjAuOSwxMDguMiAzNjEuOCwxMDguMiAzNjIuNiwxMDguMiAzNjMuNCwxMDguMiAzNjQuMiwxMDguMiAzNjUuMCwxMDguMiAzNjUuOCwxMDguMiAzNjYuNywxMDguMiAzNjcuNSwxMDguMiAzNjguMywxMDguMiAzNjkuMSwxMDguMiAzNjkuOSwxMDguMiAzNzAuOCwxMDguMiAzNzEuNiwxMDguMiAzNzIuNCwxMDguMiAzNzMuMiwxMDguMiAzNzQuMCwxMDguMiAzNzQuOCwxMDguMiAzNzUuNywxMDguMiAzNzYuNSwxMDguMiAzNzcuMywxMDguMiAzNzguMSwxMDguMiAzNzguOSwxMDguMiAzNzkuNywxMDguMiAzODAuNiwxMDguMiAzODEuNCwxMDguMiAzODIuMiwxMDguMiAzODMuMCwxMDguMiAzODMuOCwxMDguMiAzODQuNiwxMDguMiAzODUuNCwxMDguMiAzODYuMywxMDguMiAzODcuMSwxMDguMiAzODcuOSwxMDguMiAzODguNywxMDguMiAzODkuNSwxMDguMiAzOTAuMywxMDguMiAzOTEuMiwxMDguMiAzOTIuMCwxMDguMiAzOTIuOCwxMDguMiAzOTMuNiwxMDguMiAzOTQuNCwxMDguMiAzOTUuMiwxMDguMiAzOTYuMSwxMDguMiAzOTYuOSwxMDguMiAzOTcuNywxMDguMiAzOTguNSwxMDguMiAzOTkuMywxMDguMiA0MDAuMSwxMDguMiA0MDEuMCwxMDguMiA0MDEuOCwxMDguMiA0MDIuNiwxMDguMiA0MDMuNCwxMDguMiA0MDQuMiwxMDguMiA0MDUuMSwxMDguMiA0MDUuOSwxMDguMiA0MDYuNywxMDguMiA0MDcuNSwxMDguMiA0MDguMywxMDguMiA0MDkuMSwxMDguMiA0MDkuOSwxMDguMiA0MTAuOCwxMDguMiA0MTEuNiwxMDguMiA0MTIuNCwxMDguMiA0MTMuMiwxMDguMiA0MTQuMCwxMDguMiA0MTQuOSwxMDguMiA0MTUuNywxMDguMiA0MTYuNSwxMDguMiA0MTcuMywxMDguMiA0MTguMSwxMDguMiA0MTguOSwxMDguMiA0MTkuOCwxMDguMiA0MjAuNiwxMDguMiA0MjEuNCwxMDguMiA0MjIuMiwxMDguMiA0MjMuMCwxMDguMiA0MjMuOCwxMDguMiA0MjQuNiwxMDguMiA0MjUuNSwxMDguMiA0MjYuMywxMDguMiA0MjcuMSwxMDguMiA0MjcuOSwxMDguMiA0MjguNywxMDguMiA0MjkuNSwxMDguMiA0MzAuNCwxMDguMiA0MzEuMiwxMDguMiA0MzIuMCwxMDguMiA0MzIuOCwxMDguMiA0MzMuNiwxMDguMiA0MzQuNCwxMDguMiA0MzUuMywxMDguMiA0MzYuMSwxMDguMiA0MzYuOSwxMDguMiA0MzcuNywxMDguMiA0MzguNSwxMDguMiA0MzkuNCwxMDguMiA0NDAuMiwxMDguMiA0NDEuMCwxMDguMiA0NDEuOCwxMDguMiA0NDIuNiwxMDguMiA0NDMuNCwxMDguMiA0NDQuMywxMDguMiA0NDUuMSwxMDguMiA0NDUuOSwxMDguMiA0NDYuNywxMDguMiA0NDcuNSwxMDguMiA0NDguMywxMDguMiA0NDkuMiwxMDguMiA0NTAuMCwxMDguMiA0NTAuOCwxMDguMiA0NTEuNiwxMDguMiA0NTIuNCwxMDguMiA0NTMuMiwxMDguMiA0NTQuMSwxMDguMiA0NTQuOSwxMDguMiA0NTUuNywxMDguMiA0NTYuNSwxMDguMiA0NTcuMywxMDguMiA0NTguMSwxMDguMiA0NTguOSwxMDguMiA0NTkuOCwxMDguMiA0NjAuNiwxMDguMiA0NjEuNCwxMDguMiA0NjIuMiwxMDguMiA0NjMuMCwxMDguMiA0NjMuOSwxMDguMiA0NjQuNywxMDguMiA0NjUuNSwxMDguMiA0NjYuMywxMDguMiA0NjcuMSwxMDguMiA0NjcuOSwxMDguMiA0NjguOCwxMDguMiA0NjkuNiwxMDguMiA0NzAuNCwxMDguMiA0NzEuMiwxMDguMiA0NzIuMCwxMDguMiA0NzIuOCwxMDguMiA0NzMuNiwxMDguMiA0NzQuNSwxMDguMiA0NzUuMywxMDguMiA0NzYuMSwxMDguMiA0NzYuOSwxMDguMiA0NzcuNywxMDguMiA0NzguNSwxMDguMiA0NzkuNCwxMDguMiA0ODAuMiwxMDguMiA0ODEuMCwxMDguMiA0ODEuOCwxMDguMiA0ODIuNiwxMDguMiA0ODMuNCwxMDguMiA0ODQuMywxMDguMiA0ODUuMSwxMDguMiA0ODUuOSwxMDguMiA0ODYuNywxMDguMiA0ODcuNSwxMDguMiA0ODguNCwxMDguMiA0ODkuMiwxMDguMiA0OTAuMCwxMDguMiA0OTAuOCwxMDguMiA0OTEuNiwxMDguMiA0OTIuNCwxMDguMiA0OTMuMiwxMDguMiA0OTQuMSwxMDguMiA0OTQuOSwxMDguMiA0OTUuNywxMDguMiA0OTYuNSwxMDguMiA0OTcuMywxMDguMiA0OTguMSwxMDguMiA0OTkuMCwxMDguMiA0OTkuOCwxMDguMiA1MDAuNiwxMDguMiA1MDEuNCwxMDguMiA1MDIuMiwxMDguMiA1MDMuMSwxMDguMiA1MDMuOSwxMDguMiA1MDQuNywxMDguMiA1MDUuNSwxMDguMiA1MDYuMywxMDguMiA1MDcuMSwxMDguMiA1MDguMCwxMDguMiA1MDguOCwxMDguMiA1MDkuNiwxMDguMiA1MTAuNCwxMDguMiA1MTEuMiwxMDguMiA1MTIuMCwxMDguMiA1MTIuOSwxMDguMiA1MTMuNywxMDguMiA1MTQuNSwxMDguMiA1MTUuMywxMDguMiA1MTYuMSwxMDguMiA1MTYuOSwxMDguMiA1MTcuOCwxMDguMiA1MTguNiwxMDguMiA1MTkuNCwxMDguMiA1MjAuMiwxMDguMiA1MjEuMCwxMDguMiA1MjEuOCwxMDguMiA1MjIuNiwxMDguMiA1MjMuNSwxMDguMiA1MjQuMywxMDguMiA1MjUuMSwxMDguMiA1MjUuOSwxMDguMiA1MjYuNywxMDguMiA1MjcuNSwxMDguMiA1MjguNCwxMDguMiA1MjkuMiwxMDguMiA1MzAuMCwxMDguMicgZmlsbD0nbm9uZScgc3Ryb2tlPScjYzAzOTJiJyBzdHJva2Utd2lkdGg9JzIuMicgc3Ryb2tlLWRhc2hhcnJheT0nNiw0Jy8+PHRleHQgeD0nNDk0LjUnIHk9Jzk3LjknIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdzdGFydCcgZmlsbD0nI2MwMzkyYicgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPnkgPSAxLzI8L3RleHQ+PC9zdmc+"
+        },
+        {
+          "question": "Cho cấp số cộng $(u_n)$ có $u_2 = 4$ và $u_3 + u_7 = 20$. Giá trị của $u_{10}$ bằng",
+          "options": [
+            {
+              "text": "$20$",
+              "is_correct": true
+            },
+            {
+              "text": "$18$",
+              "is_correct": false
+            },
+            {
+              "text": "$22$",
+              "is_correct": false
+            },
+            {
+              "text": "$24$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Ba số dương $a, b, c$ theo thứ tự lập thành cấp số cộng có tổng bằng $15$; đồng thời $a$, $b + 1$, $c + 5$ theo thứ tự lập thành cấp số nhân. Giá trị của $c$ là",
+          "options": [
+            {
+              "text": "$9$",
+              "is_correct": false
+            },
+            {
+              "text": "$3$",
+              "is_correct": false
+            },
+            {
+              "text": "$7$",
+              "is_correct": true
+            },
+            {
+              "text": "$12$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Tổng $S = 1 + \\frac{1}{3} + \\frac{1}{9} + \\dots + \\frac{1}{3^{n-1}} + \\dots$ bằng",
+          "options": [
+            {
+              "text": "$2$",
+              "is_correct": false
+            },
+            {
+              "text": "$3$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{3}{2}$",
+              "is_correct": true
+            },
+            {
+              "text": "$\\frac{4}{3}$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Giá trị của $\\lim\\dfrac{2n^3 - n + 1}{1 - 4n^3}$ bằng",
+          "options": [
+            {
+              "text": "$-\\frac{1}{2}$",
+              "is_correct": true
+            },
+            {
+              "text": "$-\\infty$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\frac{1}{2}$",
+              "is_correct": false
+            },
+            {
+              "text": "$2$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Giá trị của $\\displaystyle\\lim_{x \\to -\\infty}\\left(\\sqrt{x^2 + 2x} + x\\right)$ bằng",
+          "options": [
+            {
+              "text": "$-\\infty$",
+              "is_correct": false
+            },
+            {
+              "text": "$0$",
+              "is_correct": false
+            },
+            {
+              "text": "$1$",
+              "is_correct": false
+            },
+            {
+              "text": "$-1$",
+              "is_correct": true
+            }
+          ]
+        },
+        {
+          "question": "Giá trị của $\\displaystyle\\lim_{x \\to 1^-}\\frac{2x + 1}{x - 1}$ bằng",
+          "options": [
+            {
+              "text": "$+\\infty$",
+              "is_correct": false
+            },
+            {
+              "text": "$3$",
+              "is_correct": false
+            },
+            {
+              "text": "$0$",
+              "is_correct": false
+            },
+            {
+              "text": "$-\\infty$",
+              "is_correct": true
+            }
+          ]
+        },
+        {
+          "question": "Cho tứ diện $ABCD$. Gọi $M$, $N$ lần lượt là trung điểm của $AB$, $AC$ và $G$ là trọng tâm tam giác $BCD$ (hình bên). Giao tuyến của hai mặt phẳng $(MNG)$ và $(BCD)$ là",
+          "options": [
+            {
+              "text": "đường thẳng $DG$",
+              "is_correct": false
+            },
+            {
+              "text": "đường thẳng đi qua $G$ và song song với $BC$",
+              "is_correct": true
+            },
+            {
+              "text": "đường thẳng đi qua $G$ và song song với $CD$",
+              "is_correct": false
+            },
+            {
+              "text": "đường thẳng đi qua $G$ và trung điểm của $BC$",
+              "is_correct": false
+            }
+          ],
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MDAnIGhlaWdodD0nMzEwJyB2aWV3Qm94PScwIDAgNDAwIDMxMCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxsaW5lIHgxPSc1NS4wJyB5MT0nMjMwLjAnIHgyPSczNDUuMCcgeTI9JzE5NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLWRhc2hhcnJheT0nNiw0Jy8+PGxpbmUgeDE9JzEyMi41JyB5MT0nMTMwLjAnIHgyPScyMTAuMCcgeTI9JzIzNi43JyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLWRhc2hhcnJheT0nNiw0Jy8+PGxpbmUgeDE9JzIxMC4wJyB5MT0nMTU3LjUnIHgyPScyMTAuMCcgeTI9JzIzNi43JyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLWRhc2hhcnJheT0nNiw0Jy8+PGxpbmUgeDE9JzE5MC4wJyB5MT0nMzAuMCcgeDI9JzU1LjAnIHkyPScyMzAuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PGxpbmUgeDE9JzE5MC4wJyB5MT0nMzAuMCcgeDI9JzIzMC4wJyB5Mj0nMjg1LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxsaW5lIHgxPScxOTAuMCcgeTE9JzMwLjAnIHgyPSczNDUuMCcgeTI9JzE5NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48bGluZSB4MT0nNTUuMCcgeTE9JzIzMC4wJyB4Mj0nMjMwLjAnIHkyPScyODUuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PGxpbmUgeDE9JzIzMC4wJyB5MT0nMjg1LjAnIHgyPSczNDUuMCcgeTI9JzE5NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48bGluZSB4MT0nMTIyLjUnIHkxPScxMzAuMCcgeDI9JzIxMC4wJyB5Mj0nMTU3LjUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxjaXJjbGUgY3g9JzEyMi41JyBjeT0nMTMwLjAnIHI9JzMnIGZpbGw9J2JsYWNrJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjxjaXJjbGUgY3g9JzIxMC4wJyBjeT0nMTU3LjUnIHI9JzMnIGZpbGw9J2JsYWNrJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjxjaXJjbGUgY3g9JzIxMC4wJyBjeT0nMjM2LjcnIHI9JzMnIGZpbGw9J2JsYWNrJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzE5MC4wJyB5PScyMi4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPkE8L3RleHQ+PHRleHQgeD0nNDMuMCcgeT0nMjM2LjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+QjwvdGV4dD48dGV4dCB4PScyMzQuMCcgeT0nMzA3LjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+QzwvdGV4dD48dGV4dCB4PSczNTkuMCcgeT0nMTk5LjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+RDwvdGV4dD48dGV4dCB4PScxMDguNScgeT0nMTI4LjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+TTwvdGV4dD48dGV4dCB4PScyMjIuMCcgeT0nMTU1LjUnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+TjwvdGV4dD48dGV4dCB4PScyMTIuMCcgeT0nMjU2LjcnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+RzwvdGV4dD48L3N2Zz4="
+        },
+        {
+          "question": "Thời gian tự học ở nhà của $50$ học sinh được cho trong bảng bên. Trung vị của mẫu số liệu ghép nhóm (làm tròn đến hàng phần trăm) là",
+          "options": [
+            {
+              "text": "$24{,}67$",
+              "is_correct": false
+            },
+            {
+              "text": "$26{,}00$",
+              "is_correct": false
+            },
+            {
+              "text": "$25{,}33$",
+              "is_correct": true
+            },
+            {
+              "text": "$25{,}00$",
+              "is_correct": false
+            }
+          ],
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2MTQnIGhlaWdodD0nODAnIHZpZXdCb3g9JzAgMCA2MTQgODAnPjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbGw9J3doaXRlJy8+PGRlZnM+PG1hcmtlciBpZD0nYXInIG1hcmtlcldpZHRoPScxMCcgbWFya2VySGVpZ2h0PSc4JyByZWZYPSc5JyByZWZZPSc0JyBvcmllbnQ9J2F1dG8nPjxwYXRoIGQ9J00wLDAgTDEwLDQgTDAsOCB6JyBmaWxsPSdibGFjaycvPjwvbWFya2VyPjwvZGVmcz48cmVjdCB4PScyLjAnIHk9JzIuMCcgd2lkdGg9JzYxMC4wJyBoZWlnaHQ9Jzc2LjAnIHJ4PScwJyBmaWxsPSdub25lJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNCcvPjxsaW5lIHgxPScyLjAnIHkxPSc0MC4wJyB4Mj0nNjEyLjAnIHkyPSc0MC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjxsaW5lIHgxPScxNTIuMCcgeTE9JzIuMCcgeDI9JzE1Mi4wJyB5Mj0nNzguMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48bGluZSB4MT0nMjQ0LjAnIHkxPScyLjAnIHgyPScyNDQuMCcgeTI9Jzc4LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PGxpbmUgeDE9JzMzNi4wJyB5MT0nMi4wJyB4Mj0nMzM2LjAnIHkyPSc3OC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjxsaW5lIHgxPSc0MjguMCcgeTE9JzIuMCcgeDI9JzQyOC4wJyB5Mj0nNzguMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48bGluZSB4MT0nNTIwLjAnIHkxPScyLjAnIHgyPSc1MjAuMCcgeTI9Jzc4LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PHRleHQgeD0nNzcuMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgZm9udC13ZWlnaHQ9J2JvbGQnPlRo4budaSBnaWFuIChwaMO6dCk8L3RleHQ+PHRleHQgeD0nNzcuMCcgeT0nNjYuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgZm9udC13ZWlnaHQ9J2JvbGQnPlPhu5EgaOG7jWMgc2luaDwvdGV4dD48dGV4dCB4PScxOTguMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+WzA7IDEwKTwvdGV4dD48dGV4dCB4PScxOTguMCcgeT0nNjYuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+NTwvdGV4dD48dGV4dCB4PScyOTAuMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+WzEwOyAyMCk8L3RleHQ+PHRleHQgeD0nMjkwLjAnIHk9JzY2LjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjEyPC90ZXh0Pjx0ZXh0IHg9JzM4Mi4wJyB5PScyNy4wJyBmb250LXNpemU9JzE1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJz5bMjA7IDMwKTwvdGV4dD48dGV4dCB4PSczODIuMCcgeT0nNjYuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+MTU8L3RleHQ+PHRleHQgeD0nNDc0LjAnIHk9JzI3LjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPlszMDsgNDApPC90ZXh0Pjx0ZXh0IHg9JzQ3NC4wJyB5PSc2Ni4wJyBmb250LXNpemU9JzE1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJz4xMDwvdGV4dD48dGV4dCB4PSc1NjYuMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+WzQwOyA1MCk8L3RleHQ+PHRleHQgeD0nNTY2LjAnIHk9JzY2LjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjg8L3RleHQ+PC9zdmc+"
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "points": 1,
+      "questions": [
+        {
+          "question": "Cho hàm số $f(x) = \\begin{cases} \\dfrac{x^2 + x - 6}{x - 2} & \\text{khi } x > 2 \\\\ ax + 1 & \\text{khi } x \\le 2 \\end{cases}$ ($a$ là tham số). Xét tính đúng, sai của các khẳng định sau:",
+          "statements": [
+            {
+              "text": "$\\displaystyle\\lim_{x \\to 2^+} f(x) = 5$.",
+              "is_true": true
+            },
+            {
+              "text": "$\\displaystyle\\lim_{x \\to 2^-} f(x) = 2a + 1$.",
+              "is_true": true
+            },
+            {
+              "text": "Khi $a = 3$ thì hàm số liên tục tại $x = 2$.",
+              "is_true": false
+            },
+            {
+              "text": "Khi $a = 2$ thì hàm số liên tục trên $\\mathbb{R}$.",
+              "is_true": true
+            }
+          ]
+        },
+        {
+          "question": "Cho hình lăng trụ tam giác $ABC.A'B'C'$. Gọi $M$, $M'$ lần lượt là trung điểm của $BC$, $B'C'$ (hình bên). Xét tính đúng, sai của các khẳng định sau:",
+          "statements": [
+            {
+              "text": "$AA' \\parallel MM'$.",
+              "is_true": true
+            },
+            {
+              "text": "Mặt phẳng $(ABC)$ song song với mặt phẳng $(A'B'C')$.",
+              "is_true": true
+            },
+            {
+              "text": "Đường thẳng $A'M'$ song song với mặt phẳng $(ABC)$.",
+              "is_true": true
+            },
+            {
+              "text": "Giao tuyến của mặt phẳng $(AMM')$ và mặt phẳng $(A'B'C')$ là đường thẳng song song với $BC$.",
+              "is_true": false
+            }
+          ],
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MDAnIGhlaWdodD0nMzIwJyB2aWV3Qm94PScwIDAgNDAwIDMyMCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxsaW5lIHgxPSc2MC4wJyB5MT0nMjU1LjAnIHgyPSczMzAuMCcgeTI9JzI1NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLWRhc2hhcnJheT0nNiw0Jy8+PGxpbmUgeDE9JzYwLjAnIHkxPScyNTUuMCcgeDI9JzI2MC4wJyB5Mj0nMjc1LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS42JyBzdHJva2UtZGFzaGFycmF5PSc2LDQnLz48bGluZSB4MT0nNjAuMCcgeTE9JzYwLjAnIHgyPScyNjAuMCcgeTI9JzgwLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS42JyBzdHJva2UtZGFzaGFycmF5PSc2LDQnLz48bGluZSB4MT0nNjAuMCcgeTE9JzYwLjAnIHgyPScxOTAuMCcgeTI9JzEwMC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48bGluZSB4MT0nMTkwLjAnIHkxPScxMDAuMCcgeDI9JzMzMC4wJyB5Mj0nNjAuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PGxpbmUgeDE9JzMzMC4wJyB5MT0nNjAuMCcgeDI9JzYwLjAnIHkyPSc2MC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48bGluZSB4MT0nNjAuMCcgeTE9JzI1NS4wJyB4Mj0nMTkwLjAnIHkyPScyOTUuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PGxpbmUgeDE9JzE5MC4wJyB5MT0nMjk1LjAnIHgyPSczMzAuMCcgeTI9JzI1NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48bGluZSB4MT0nNjAuMCcgeTE9JzI1NS4wJyB4Mj0nNjAuMCcgeTI9JzYwLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxsaW5lIHgxPScxOTAuMCcgeTE9JzI5NS4wJyB4Mj0nMTkwLjAnIHkyPScxMDAuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PGxpbmUgeDE9JzMzMC4wJyB5MT0nMjU1LjAnIHgyPSczMzAuMCcgeTI9JzYwLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxsaW5lIHgxPScyNjAuMCcgeTE9JzI3NS4wJyB4Mj0nMjYwLjAnIHkyPSc4MC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48Y2lyY2xlIGN4PScyNjAuMCcgY3k9JzI3NS4wJyByPSczJyBmaWxsPSdibGFjaycgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48Y2lyY2xlIGN4PScyNjAuMCcgY3k9JzgwLjAnIHI9JzMnIGZpbGw9J2JsYWNrJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzQ2LjAnIHk9JzI2MS4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPkE8L3RleHQ+PHRleHQgeD0nMTkwLjAnIHk9JzMxNy4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPkI8L3RleHQ+PHRleHQgeD0nMzQ0LjAnIHk9JzI2MS4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPkM8L3RleHQ+PHRleHQgeD0nNDQuMCcgeT0nNjAuMCcgZm9udC1zaXplPScxOCcgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgZm9udC1zdHlsZT0naXRhbGljJz5BJzwvdGV4dD48dGV4dCB4PScxOTAuMCcgeT0nMTIyLjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+Qic8L3RleHQ+PHRleHQgeD0nMzQ2LjAnIHk9JzYwLjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+Qyc8L3RleHQ+PHRleHQgeD0nMjcyLjAnIHk9JzI5My4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPk08L3RleHQ+PHRleHQgeD0nMjc0LjAnIHk9Jzc0LjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+TSc8L3RleHQ+PC9zdmc+"
+        }
+      ]
+    },
+    {
+      "type": "short_number",
+      "points": 0.5,
+      "questions": [
+        {
+          "question": "Phương trình $\\sin x + \\sqrt{3}\\cos x = 1$ có bao nhiêu nghiệm thuộc đoạn $[0; 4\\pi]$?",
+          "answer": "4"
+        },
+        {
+          "question": "Một công ty trả lương năm thứ nhất cho kĩ sư là $120$ triệu đồng, mỗi năm sau tăng 8% so với năm liền trước. Tổng số tiền lương kĩ sư đó nhận được sau $5$ năm làm việc là bao nhiêu triệu đồng (làm tròn đến hàng đơn vị)?",
+          "answer": "704"
+        },
+        {
+          "question": "Tính $\\lim\\dfrac{1 + 2 + 3 + \\dots + n}{3n^2 + n}$ (làm tròn kết quả đến hàng phần trăm).",
+          "answer": "0,17"
+        },
+        {
+          "question": "Với mẫu số liệu ghép nhóm ở bảng bên, tính tứ phân vị thứ nhất $Q_1$ (làm tròn đến hàng phần mười).",
+          "answer": "16,3",
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2MTQnIGhlaWdodD0nODAnIHZpZXdCb3g9JzAgMCA2MTQgODAnPjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbGw9J3doaXRlJy8+PGRlZnM+PG1hcmtlciBpZD0nYXInIG1hcmtlcldpZHRoPScxMCcgbWFya2VySGVpZ2h0PSc4JyByZWZYPSc5JyByZWZZPSc0JyBvcmllbnQ9J2F1dG8nPjxwYXRoIGQ9J00wLDAgTDEwLDQgTDAsOCB6JyBmaWxsPSdibGFjaycvPjwvbWFya2VyPjwvZGVmcz48cmVjdCB4PScyLjAnIHk9JzIuMCcgd2lkdGg9JzYxMC4wJyBoZWlnaHQ9Jzc2LjAnIHJ4PScwJyBmaWxsPSdub25lJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNCcvPjxsaW5lIHgxPScyLjAnIHkxPSc0MC4wJyB4Mj0nNjEyLjAnIHkyPSc0MC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjxsaW5lIHgxPScxNTIuMCcgeTE9JzIuMCcgeDI9JzE1Mi4wJyB5Mj0nNzguMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48bGluZSB4MT0nMjQ0LjAnIHkxPScyLjAnIHgyPScyNDQuMCcgeTI9Jzc4LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PGxpbmUgeDE9JzMzNi4wJyB5MT0nMi4wJyB4Mj0nMzM2LjAnIHkyPSc3OC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjxsaW5lIHgxPSc0MjguMCcgeTE9JzIuMCcgeDI9JzQyOC4wJyB5Mj0nNzguMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48bGluZSB4MT0nNTIwLjAnIHkxPScyLjAnIHgyPSc1MjAuMCcgeTI9Jzc4LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PHRleHQgeD0nNzcuMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgZm9udC13ZWlnaHQ9J2JvbGQnPlRo4budaSBnaWFuIChwaMO6dCk8L3RleHQ+PHRleHQgeD0nNzcuMCcgeT0nNjYuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgZm9udC13ZWlnaHQ9J2JvbGQnPlPhu5EgaOG7jWMgc2luaDwvdGV4dD48dGV4dCB4PScxOTguMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+WzA7IDEwKTwvdGV4dD48dGV4dCB4PScxOTguMCcgeT0nNjYuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+NTwvdGV4dD48dGV4dCB4PScyOTAuMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+WzEwOyAyMCk8L3RleHQ+PHRleHQgeD0nMjkwLjAnIHk9JzY2LjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjEyPC90ZXh0Pjx0ZXh0IHg9JzM4Mi4wJyB5PScyNy4wJyBmb250LXNpemU9JzE1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJz5bMjA7IDMwKTwvdGV4dD48dGV4dCB4PSczODIuMCcgeT0nNjYuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+MTU8L3RleHQ+PHRleHQgeD0nNDc0LjAnIHk9JzI3LjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPlszMDsgNDApPC90ZXh0Pjx0ZXh0IHg9JzQ3NC4wJyB5PSc2Ni4wJyBmb250LXNpemU9JzE1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJz4xMDwvdGV4dD48dGV4dCB4PSc1NjYuMCcgeT0nMjcuMCcgZm9udC1zaXplPScxNScgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+WzQwOyA1MCk8L3RleHQ+PHRleHQgeD0nNTY2LjAnIHk9JzY2LjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjg8L3RleHQ+PC9zdmc+"
+        }
+      ]
+    },
+    {
+      "type": "essay_manual",
+      "points": 1,
+      "questions": [
+        {
+          "question": "Tìm các nghiệm thuộc khoảng $(0; 3\\pi)$ của phương trình $\\cos 2x + 5\\sin x - 3 = 0$.",
+          "solution": "$\\Leftrightarrow 2\\sin^2 x - 5\\sin x + 2 = 0 \\Leftrightarrow \\sin x = \\frac{1}{2}$ (loại $\\sin x = 2$) (0,5đ).\n$x = \\frac{\\pi}{6} + k2\\pi$ hoặc $x = \\frac{5\\pi}{6} + k2\\pi$. Trên $(0; 3\\pi)$: $x \\in \\left\\{\\frac{\\pi}{6}; \\frac{5\\pi}{6}; \\frac{13\\pi}{6}; \\frac{17\\pi}{6}\\right\\}$ (0,5đ)."
+        },
+        {
+          "question": "Cho hình vuông thứ nhất có cạnh bằng $4$. Nối trung điểm các cạnh của hình vuông thứ nhất ta được hình vuông thứ hai; tiếp tục nối trung điểm các cạnh của hình vuông thứ hai ta được hình vuông thứ ba, cứ thế mãi (hình bên).\na) Tính cạnh của hình vuông thứ sáu.\nb) Tính tổng diện tích của tất cả các hình vuông được tạo thành.",
+          "solution": "a) Cạnh các hình vuông lập thành CSN có $u_1 = 4$, $q = \\frac{1}{\\sqrt{2}}$ nên $u_6 = 4\\cdot\\left(\\frac{1}{\\sqrt 2}\\right)^5 = \\frac{\\sqrt{2}}{2}$ (0,5đ).\nb) Diện tích lập thành CSN lùi vô hạn $S_1 = 16$, $q = \\frac{1}{2}$: tổng $= \\frac{16}{1 - \\frac{1}{2}} = 32$ (0,5đ).",
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSczMjAnIGhlaWdodD0nMzEwJyB2aWV3Qm94PScwIDAgMzIwIDMxMCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxwb2x5Z29uIHBvaW50cz0nNDAuMCw0MC4wIDI4MC4wLDQwLjAgMjgwLjAsMjgwLjAgNDAuMCwyODAuMCcgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjgnLz48cG9seWdvbiBwb2ludHM9JzE2MC4wLDQwLjAgMjgwLjAsMTYwLjAgMTYwLjAsMjgwLjAgNDAuMCwxNjAuMCcgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjgnLz48cG9seWdvbiBwb2ludHM9JzIyMC4wLDEwMC4wIDIyMC4wLDIyMC4wIDEwMC4wLDIyMC4wIDEwMC4wLDEwMC4wJyBmaWxsPSdub25lJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuOCcvPjxwb2x5Z29uIHBvaW50cz0nMjIwLjAsMTYwLjAgMTYwLjAsMjIwLjAgMTAwLjAsMTYwLjAgMTYwLjAsMTAwLjAnIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS44Jy8+PHBvbHlnb24gcG9pbnRzPScxOTAuMCwxOTAuMCAxMzAuMCwxOTAuMCAxMzAuMCwxMzAuMCAxOTAuMCwxMzAuMCcgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjgnLz48dGV4dCB4PScxNjAuMCcgeT0nMzAwLjAnIGZvbnQtc2l6ZT0nMTYnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjQ8L3RleHQ+PC9zdmc+"
+        },
+        {
+          "question": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang với $AD \\parallel BC$ và $AD = 2BC$. Gọi $M$ là trung điểm của $SD$ (hình bên).\na) Xác định giao tuyến của hai mặt phẳng $(SAB)$ và $(SCD)$.\nb) Chứng minh rằng $CM \\parallel (SAB)$.",
+          "solution": "a) Gọi $I = AB \\cap CD$ thì $I$ là điểm chung thứ hai (khác $S$), giao tuyến là $SI$ (0,5đ).\nb) Gọi $N$ là trung điểm $SA$: $MN \\parallel AD$, $MN = \\frac{1}{2}AD = BC$ và $MN \\parallel BC$ nên $BCMN$ là hình bình hành $\\Rightarrow CM \\parallel BN \\subset (SAB)$, mà $CM \\not\\subset (SAB)$ nên $CM \\parallel (SAB)$ (0,5đ).",
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MDAnIGhlaWdodD0nMjkwJyB2aWV3Qm94PScwIDAgNDAwIDI5MCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxsaW5lIHgxPScxNDAuMCcgeTE9JzM1LjAnIHgyPScxMTAuMCcgeTI9JzE4NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLWRhc2hhcnJheT0nNiw0Jy8+PGxpbmUgeDE9JzE0MC4wJyB5MT0nMzUuMCcgeDI9JzI1MC4wJyB5Mj0nMTg1LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS42JyBzdHJva2UtZGFzaGFycmF5PSc2LDQnLz48bGluZSB4MT0nNDAuMCcgeTE9JzI1NS4wJyB4Mj0nMTEwLjAnIHkyPScxODUuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjYnIHN0cm9rZS1kYXNoYXJyYXk9JzYsNCcvPjxsaW5lIHgxPScxMTAuMCcgeTE9JzE4NS4wJyB4Mj0nMjUwLjAnIHkyPScxODUuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjYnIHN0cm9rZS1kYXNoYXJyYXk9JzYsNCcvPjxsaW5lIHgxPScyNTAuMCcgeTE9JzE4NS4wJyB4Mj0nMzMwLjAnIHkyPScyNTUuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjYnIHN0cm9rZS1kYXNoYXJyYXk9JzYsNCcvPjxsaW5lIHgxPScyNTAuMCcgeTE9JzE4NS4wJyB4Mj0nMjM1LjAnIHkyPScxNDUuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjYnIHN0cm9rZS1kYXNoYXJyYXk9JzYsNCcvPjxsaW5lIHgxPScxNDAuMCcgeTE9JzM1LjAnIHgyPSc0MC4wJyB5Mj0nMjU1LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxsaW5lIHgxPScxNDAuMCcgeTE9JzM1LjAnIHgyPSczMzAuMCcgeTI9JzI1NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48bGluZSB4MT0nNDAuMCcgeTE9JzI1NS4wJyB4Mj0nMzMwLjAnIHkyPScyNTUuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PGNpcmNsZSBjeD0nMjM1LjAnIGN5PScxNDUuMCcgcj0nMycgZmlsbD0nYmxhY2snIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PHRleHQgeD0nMTQwLjAnIHk9JzI3LjAnIGZvbnQtc2l6ZT0nMTgnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnIGZvbnQtc3R5bGU9J2l0YWxpYyc+UzwvdGV4dD48dGV4dCB4PScyOC4wJyB5PScyNjcuMCcgZm9udC1zaXplPScxOCcgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgZm9udC1zdHlsZT0naXRhbGljJz5BPC90ZXh0Pjx0ZXh0IHg9JzM0Mi4wJyB5PScyNjcuMCcgZm9udC1zaXplPScxOCcgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgZm9udC1zdHlsZT0naXRhbGljJz5EPC90ZXh0Pjx0ZXh0IHg9Jzk4LjAnIHk9JzE4MS4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPkI8L3RleHQ+PHRleHQgeD0nMjYyLjAnIHk9JzE4MS4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPkM8L3RleHQ+PHRleHQgeD0nMjQ5LjAnIHk9JzE0My4wJyBmb250LXNpemU9JzE4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPk08L3RleHQ+PC9zdmc+"
+        }
+      ]
+    }
+  ]
+}

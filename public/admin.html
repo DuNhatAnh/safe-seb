@@ -22,6 +22,7 @@
     <nav class="sidebar">
       <button class="sidebar-item active" data-page="pageCreate" onclick="showPage('pageCreate')">Tạo đề thi</button>
       <button class="sidebar-item" data-page="pageKinds" onclick="showPage('pageKinds')">Dạng câu hỏi</button>
+      <button class="sidebar-item" data-page="pageStudents" onclick="showPage('pageStudents')">Học sinh</button>
       <button class="sidebar-item" data-page="pageVersions" onclick="showPage('pageVersions')">Phiên bản</button>
       <button class="sidebar-item" data-page="pageResults" onclick="showPage('pageResults')">Kết quả &amp; nhật
         ký</button>
@@ -147,6 +148,40 @@
         <div class="card">
           <h3 style="margin-bottom: 12px;">Các dạng gốc</h3>
           <div id="typeCards" class="type-grid"></div>
+        </div>
+      </section>
+
+      <!-- Tai khoan hoc sinh: hoc sinh dang nhap bang ten + mat khau admin cap (mat khau chi luu dang bam) -->
+      <section id="pageStudents" class="page" hidden>
+        <div class="card">
+          <h2 style="margin-bottom: 6px;">Tài khoản học sinh</h2>
+          <p class="field-hint" style="margin-bottom: 14px;">Học sinh đăng nhập bằng <strong>tên + mật khẩu</strong> ở đây. Tên không phân biệt hoa / thường; tên ghi vào bài làm và lịch sử. Mật khẩu chỉ lưu dạng mã hoá: quên thì bấm <strong>Đặt lại mật khẩu</strong>.</p>
+          <div class="grid-2">
+            <form id="studentCreateForm" onsubmit="createStudentAccount(event)">
+              <h3 style="margin-bottom: 8px;">Thêm 1 học sinh</h3>
+              <input type="text" id="newStudentName" class="form-control" placeholder="Tên đăng nhập (vd: Nguyễn Văn An)" maxlength="60" autocomplete="off">
+              <input type="text" id="newStudentPassword" class="form-control" style="margin-top: 8px;" placeholder="Mật khẩu (4–50 ký tự)" maxlength="50" autocomplete="off">
+              <button type="submit" class="btn btn-primary btn-sm" style="margin-top: 8px;">Thêm tài khoản</button>
+            </form>
+            <form id="studentImportForm" onsubmit="importStudentAccounts(event)">
+              <h3 style="margin-bottom: 8px;">Nhập danh sách</h3>
+              <textarea id="studentImportText" class="form-control" rows="4" spellcheck="false" placeholder="Mỗi dòng: Tên, mật khẩu&#10;Nguyễn Văn An, 1234&#10;Trần Thị Bình, 5678"></textarea>
+              <button type="submit" class="btn btn-primary btn-sm" style="margin-top: 8px;">Nhập danh sách</button>
+              <span class="field-hint">Tên đã có → đặt lại mật khẩu.</span>
+            </form>
+          </div>
+          <div id="studentMsg" class="alert-box" style="display: none; margin-top: 12px; white-space: pre-line;"></div>
+          <div class="preview-head" style="margin-top: 18px;">
+            <h3>Danh sách</h3>
+            <input type="search" id="studentSearch" class="form-control" style="width: 240px;" placeholder="Tìm theo tên..." oninput="onStudentSearch()">
+          </div>
+          <div class="table-responsive">
+            <table class="wrap-table">
+              <thead><tr><th>Tên</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
+              <tbody id="studentTableBody"><tr><td colspan="4">Đang tải...</td></tr></tbody>
+            </table>
+          </div>
+          <div id="studentPager"></div>
         </div>
       </section>
 
@@ -451,6 +486,18 @@
       </div>
       <p class="field-hint">Bình thường giám thị thoát bằng <strong>mật khẩu đề</strong> trong bài thi (SEB tự đóng). Mật khẩu này chỉ dùng cho nút thoát của chính SEB khi không vào được bài thi.</p>
     </div>
+  </div>
+
+  <div id="studentPasswordModal" class="overlay" style="display: none; z-index: 130;">
+    <form class="lock-screen" style="max-width: 420px; text-align: left;" onsubmit="saveStudentPassword(event)">
+      <h3 id="studentPasswordTitle" style="margin-bottom: 10px;">Đặt lại mật khẩu</h3>
+      <input type="text" id="studentNewPassword" class="form-control" placeholder="Mật khẩu mới (4–50 ký tự)" maxlength="50" autocomplete="off">
+      <div id="studentPasswordError" class="alert-box alert-danger" style="display: none; margin-top: 8px;"></div>
+      <div class="modal-foot" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('studentPasswordModal')">Huỷ</button>
+        <button type="submit" class="btn btn-primary btn-sm">Lưu mật khẩu</button>
+      </div>
+    </form>
   </div>
 
   <div id="detailModal" class="overlay" style="display: none;">

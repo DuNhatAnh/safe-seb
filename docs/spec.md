@@ -32,8 +32,20 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
   - Nhập tên tài khoản: Nếu nhập `admin`, hệ thống mới hiển thị ô nhập mật khẩu quản trị.
   - Mật khẩu kiểm tra trên server (`ADMIN_PASSWORD`). Đúng thì server trả token ký HMAC hạn 12 giờ, lưu ở `sessionStorage`; mọi thao tác admin gửi kèm token qua proxy `/api/admin/rest` (chỉ các bảng `exams`, `exam_results`, `exam_events`, `app_settings`). Sai 5 lần tạm khoá 5 phút.
 
+### 2.1b. Phân quyền và tài khoản học sinh
+| Vai trò | Đăng nhập | Được làm |
+|---|---|---|
+| Quản trị (`admin`) | `admin` + `ADMIN_PASSWORD` | Mọi chức năng trang quản trị, kể cả quản lý tài khoản học sinh |
+| Học sinh | Tên + mật khẩu do admin cấp (bảng `student_accounts`, migration `0015`) | Chỉ đề, bài làm, lịch sử, ảnh tự luận của chính mình |
+
+- Trang **Học sinh** (admin): danh sách phân trang ở server (`PAGING.adminStudents` = 20), tìm theo tên; **thêm 1 học sinh**; **nhập danh sách** (mỗi dòng `Tên, mật khẩu`, ngăn cách bằng dấu phẩy / tab / `;`, tối đa 500 dòng; tên đã có → đặt lại mật khẩu; dòng lỗi được báo lại); **đặt lại mật khẩu** (modal trong trang); **khoá / mở khoá**; **xoá** (bài làm cũ giữ nguyên).
+- Tên: 1–60 ký tự, không phân biệt hoa / thường và bỏ khoảng trắng thừa khi so khớp (`username_key`); tên hiển thị (`display_name`) là tên ghi vào bài làm / lịch sử. Không dùng được tên `admin`.
+- Mật khẩu: 4–50 ký tự, chỉ lưu dạng băm scrypt có salt (`lib/security/studentPassword.ts`); admin không xem được mật khẩu cũ.
+- Tài khoản mặc định (tạo bởi migration `0015`): **Nguyên Nguyền** / `1201`, **anh123** / `123456`.
+- API: `POST /api/admin/students` (danh sách), `.../create`, `.../import`, `.../reset-password`, `.../lock`, `.../delete` — đều cần token admin. Bảng `student_accounts` không đi qua proxy `/api/admin/rest` (không lộ mật khẩu băm).
+
 ### 2.2. Bố cục Sidebar
-- Trang quản trị dùng sidebar trái gồm 3 mục: **Tạo đề thi**, **Dạng câu hỏi**, **Phiên bản**, **Kết quả & nhật ký**. Dưới 768px sidebar chuyển thành thanh ngang ở đầu trang.
+- Trang quản trị dùng sidebar trái gồm các mục: **Tạo đề thi**, **Dạng câu hỏi**, **Học sinh**, **Phiên bản**, **Kết quả & nhật ký**. Dưới 768px sidebar chuyển thành thanh ngang ở đầu trang.
 
 ### 2.3. Dạng câu hỏi
 - Toàn bộ logic theo dạng câu (kiểm tra JSON, xem trước, form thêm/sửa, giao diện thí sinh, đọc đáp án, chấm điểm, hiển thị kết quả, quy tắc định dạng) nằm tập trung ở `public/js/question-types.js` (registry `QUESTION_TYPES`). Thêm dạng gốc mới chỉ cần thêm 1 entry.
@@ -91,7 +103,7 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
 ### 2.7. Theo dõi kết quả và Nhật ký thao tác (Audit Logs)
 - Danh sách kết quả nộp bài: Hiển thị tên thí sinh, điểm số (/10), tổng số câu hỏi, thời lượng làm bài thực tế, thời điểm nộp bài. Dưới tên thí sinh: nhãn **App / Web / SEB** + đời máy (từ log `THIET_BI`, bài từ bản 1.13).
 - Bộ lọc dùng chung cho Kết quả + Sự cố: **Từ ngày – Đến ngày**, thí sinh, mã đề; nút Hôm nay / Hôm qua / 3 ngày gần nhất / Tất cả ngày. **Mặc định: 3 ngày gần nhất** (tính cả hôm nay, `RESULT_FILTER_DEFAULT_DAYS`). Lọc + phân trang ở server.
-- Số mục / trang của mọi danh sách đặt ở **một file**: `public/js/paging-config.js` (`PAGING`: đề học sinh 3, lịch sử 3, đề admin 10, kết quả 20, sự cố 10, nhật ký thao tác 30). Server vẫn giới hạn tối đa 50 / lần.
+- Số mục / trang của mọi danh sách đặt ở **một file**: `public/js/paging-config.js` (`PAGING`: đề học sinh 3, lịch sử 3, đề admin 10, kết quả 20, sự cố 10, tài khoản học sinh 20, nhật ký thao tác 30). Server vẫn giới hạn tối đa 50 / lần.
 - Modal xem chi tiết kết quả:
   1. Chi tiết từng câu trả lời của thí sinh kèm đánh giá Đúng/Sai, chấm tự luận.
   2. **Thời gian làm bài** (`public/js/log-summary.js`, chỉ đọc log, không cần dữ liệu mới):

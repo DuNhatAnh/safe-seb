@@ -12,6 +12,7 @@ export interface DbState {
   app_settings: Row[];
   app_versions: Row[];
   essay_photos: Row[];
+  student_accounts: Row[];
   __storage: string[]; // ten file trong Storage gia lap ("essay-photos/<ngay>/<bai>/<ten>.jpg")
 }
 
