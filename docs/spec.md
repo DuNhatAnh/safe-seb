@@ -196,7 +196,7 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 
 ### 3.3b. Ảnh bài tự luận (nộp sau khi thi)
 Luật hiện hành (`lib/services/EssayPhotoService.ts`, giao diện `public/js/essay-photos.js`):
-- **Hạn nộp ảnh = lúc bấm nộp bài + 7 phút**, không phụ thuộc thời gian còn lại của đề (kể cả khi hết giờ tự nộp). Server ghi vào `exam_results.photo_deadline_at` lúc nhận bài; không ghi được thì tính = `submitted_at` + 7 phút.
+- **Hạn nộp ảnh = lúc bấm nộp bài + 10 phút** (`PHOTO_WINDOW_MINUTES` ở server, `ESSAY_PHOTO_MINUTES` ở trang học sinh), không phụ thuộc thời gian còn lại của đề (kể cả khi hết giờ tự nộp). Server ghi vào `exam_results.photo_deadline_at` lúc nhận bài; không ghi được thì tính = `submitted_at` + 10 phút. Bài nộp trước khi đổi 7 → 10 phút giữ hạn đã ghi.
 - **Cảnh báo chừa thời gian chụp** (đề có tự luận): modal đỏ khi vào đề (không hiện lại khi khôi phục bản nháp), dải đỏ dưới đồng hồ suốt bài kèm giờ hạn nộp ảnh, modal nhắc 1 lần khi còn 10 phút (dải đỏ nhấp nháy), dòng đỏ trong modal nộp bài.
 - Trang tổng kết: khung đỏ **"⚠ CHƯA XONG! Chụp ảnh bài tự luận"** + đếm ngược hạn + nút **📷 Nộp ảnh tự luận**. Thẻ đề / lịch sử làm bài: nhãn đỏ "Chưa nộp ảnh tự luận · hạn HH:MM" + nút **📷 Nộp ảnh**; xanh "Đã nộp ảnh tự luận"; xám "Hết hạn nộp ảnh tự luận". Học sinh thi trên máy tính / SEB có thể đăng nhập cùng tên trên app điện thoại để nộp ảnh trong hạn.
 - Màn nộp ảnh: **tối đa 3 ảnh / bài**, chụp hoặc chọn ảnh (app Android: chọn máy ảnh hoặc thư viện — chỉ mở khi không đang thi), ảnh được nén trên máy (cạnh dài ≤ 1600px, JPEG 80%), xoá ảnh để chụp lại. Bấm **Hoàn thành tự luận** (cần ≥ 1 ảnh) thì khoá: không thêm / xoá được nữa (`exam_results.essay_completed_at`).

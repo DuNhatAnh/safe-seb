@@ -14,6 +14,7 @@ const TF_SCALE = [0, 0.1, 0.25, 0.5, 1]; // Thang THPT 2025: dung 0/1/2/3/4 y
 const SHORT_MAX_LEN = 4;
 const ESSAY_FINAL_MAX_LEN = 200; // o "ket qua cuoi" cua cau tu luan
 const ESSAY_MAX_PHOTOS = 3;      // anh bai tu luan nop sau khi thi (trung MAX_ESSAY_PHOTOS o server)
+const ESSAY_PHOTO_MINUTES = 10;  // han nop anh = luc nop bai + so phut nay (trung PHOTO_WINDOW_MINUTES o server)
 const NUMBER_HINT = "Ví dụ: 0,75 · -12 · 1/2 · 2 1/3";
 const FILL_KEYPADS = { number: "Bàn phím số", sci: "Bàn phím số khoa học (×10ⁿ)", chem: "Bàn phím Hóa học", text: "Bàn phím của máy" };
 const SCI_HINT = "Ví dụ: 1,6×10^-19 · 3×10^8 · 0,25 (bấm ×10ⁿ rồi nhập số mũ).";
@@ -490,7 +491,7 @@ const QUESTION_TYPES = {
     rule: [
       `Không cần đáp án. "solution" (tuỳ chọn): lời giải / đáp án tham khảo cho giáo viên.`,
       `Câu có nhiều ý a), b) thì viết chung trong "question", mỗi ý một dòng (dùng \\n để xuống dòng).`,
-      `Thí sinh làm trên giấy, điền "kết quả cuối" vào máy (bắt buộc), nộp bài xong chụp tối đa 3 ảnh bài làm (trong 7 phút sau khi nộp bài).`
+      `Thí sinh làm trên giấy, điền "kết quả cuối" vào máy (bắt buộc), nộp bài xong chụp tối đa 3 ảnh bài làm (trong ${ESSAY_PHOTO_MINUTES} phút sau khi nộp bài).`
     ],
     example: {
       type: "essay_manual",

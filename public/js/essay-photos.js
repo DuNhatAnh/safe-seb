@@ -1,12 +1,11 @@
 // =====================================================================
 // Tu luan: canh bao chua thoi gian chup anh (luc thi) + nop anh bai lam (sau khi nop, ngoai bai thi).
-//   - Han nop anh = luc bam nop bai + 7 phut (server ghi, xem EssayPhotoService)
+//   - Han nop anh = luc bam nop bai + 10 phut (server ghi, xem EssayPhotoService)
 //   - Toi da 3 anh / bai, nen anh tren may truoc khi gui; bam "Hoan thanh tu luan" la khoa
 //   - Chi dung modal trong trang (luat R2: khong alert / confirm)
 // Phu thuoc exam.js: currentStudent, currentExam, deadline, remainingSeconds, essayIndexes, showExamNotice...
 // =====================================================================
 
-const ESSAY_PHOTO_MINUTES = 7;
 const ESSAY_REMIND_SECONDS = 10 * 60;   // con 10 phut: nhac lai
 const ESSAY_IMAGE_MAX_SIDE = 1600;      // nen anh: canh dai toi da (px)
 const ESSAY_IMAGE_QUALITY = 0.8;
@@ -30,7 +29,7 @@ function fmtCountdown(ms) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${String(m).padStart(2, "0")}:${sec}`;
 }
 
-// Han nop anh tinh tren may (mat mang khong lay duoc tu server): bay gio + 7 phut
+// Han nop anh tinh tren may (mat mang khong lay duoc tu server): bay gio + ESSAY_PHOTO_MINUTES
 function examPhotoDeadline() {
   return new Date(Date.now() + ESSAY_PHOTO_MINUTES * 60000);
 }

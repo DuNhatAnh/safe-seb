@@ -1,5 +1,5 @@
 // Tu luan: dien ket qua cuoi (bat buoc) -> canh bao do chua thoi gian chup anh -> nop xong chup toi da 3 anh
-// -> "Hoan thanh tu luan" -> admin thay ket qua cuoi + anh. Han nop anh = het gio + 5 phut.
+// -> "Hoan thanh tu luan" -> admin thay ket qua cuoi + anh. Han nop anh = luc nop + 10 phut.
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_EXAM, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
 import { answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, studentHeaders } from "./support/helpers.ts";
@@ -43,11 +43,11 @@ test("đề có tự luận: cảnh báo đỏ lúc vào đề, bắt buộc đi
   const warn = page.locator("#essayStartModal");
   await expect(warn).toBeVisible();
   await expect(warn).toContainText("chừa thời gian chụp ảnh");
-  await expect(warn).toContainText("chỉ có 7 phút");
+  await expect(warn).toContainText("chỉ có 10 phút");
   await page.locator("#btnEssayStartOk").click();
   await expect(warn).toBeHidden();
   await expect(page.locator("#essayBanner")).toBeVisible();
-  await expect(page.locator("#essayBanner")).toContainText("7 phút để chụp và nộp ảnh");
+  await expect(page.locator("#essayBanner")).toContainText("10 phút để chụp và nộp ảnh");
 
   // Cau tu luan: o ket qua cuoi; chua dien thi chua nop duoc
   for (const [i, a] of FULL_EXAM_RIGHT.slice(0, 5).entries()) {
@@ -65,7 +65,7 @@ test("đề có tự luận: cảnh báo đỏ lúc vào đề, bắt buộc đi
   await expect(box).toBeVisible();
   await expect(box).toContainText("CHƯA XONG");
   await expect(page.locator("#essayResultCountdown")).toContainText("để nộp ảnh");
-  await expect(page.locator("#essayResultCountdown")).toContainText(/Còn 0[67]:\d\d để nộp ảnh/); // nop xong chi con 7 phut
+  await expect(page.locator("#essayResultCountdown")).toContainText(/Còn (09|10):\d\d để nộp ảnh/); // nop xong con 10 phut
   await expect(page.locator("#resultSavedNote")).toBeHidden();
 
   // Nop 3 anh (chon 4 -> chi lay 3), xoa 1, chup lai, hoan thanh

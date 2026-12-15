@@ -125,7 +125,7 @@ export class SubmissionService {
       submitted_at: submittedAt.toISOString(),
       submission_key: key
     });
-    // Co tu luan: ghi han nop anh = luc nop + 7 phut (loi thi bo qua - van tinh duoc tu gio nop, khong lam hong viec nop bai)
+    // Co tu luan: ghi han nop anh = luc nop + PHOTO_WINDOW_MINUTES (10 phut) (loi thi bo qua - van tinh duoc tu gio nop, khong lam hong viec nop bai)
     if (hasEssay({ answers: entries }) && saved.id !== undefined) {
       const deadline = photoDeadlineAtSubmit(submittedAt);
       await this.results.setPhotoDeadline(saved.id, deadline.toISOString())

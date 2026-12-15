@@ -40,10 +40,10 @@ async function rejects(p: Promise<unknown>, status: number, text?: RegExp): Prom
   });
 }
 
-test("hạn nộp ảnh = lúc nộp bài + 7 phút, không phụ thuộc thời gian còn lại của đề", () => {
-  // Nop luc 9:00 -> han 9:07 (bai cu chua ghi photo_deadline_at cung tinh nhu vay)
-  assert.equal(photoDeadline({ submitted_at: SUBMITTED }).toISOString(), "2026-12-11T02:07:00.000Z");
-  assert.equal(photoDeadlineAtSubmit(new Date(SUBMITTED)).toISOString(), "2026-12-11T02:07:00.000Z");
+test("hạn nộp ảnh = lúc nộp bài + 10 phút, không phụ thuộc thời gian còn lại của đề", () => {
+  // Nop luc 9:00 -> han 9:10 (bai cu chua ghi photo_deadline_at cung tinh nhu vay)
+  assert.equal(photoDeadline({ submitted_at: SUBMITTED }).toISOString(), "2026-12-11T02:10:00.000Z");
+  assert.equal(photoDeadlineAtSubmit(new Date(SUBMITTED)).toISOString(), "2026-12-11T02:10:00.000Z");
   // Da ghi han luc nop -> uu tien
   assert.equal(photoDeadline({ submitted_at: SUBMITTED, photo_deadline_at: "2026-12-11T02:30:00.000Z" }).toISOString(), "2026-12-11T02:30:00.000Z");
 });
@@ -86,11 +86,11 @@ test("chỉ chủ bài nộp được; bài không có tự luận thì không n
   await rejects(service.upload({ result_id: "1 or 1=1", student: "an", image: JPEG }), 400);
 });
 
-test("quá hạn (nộp bài + 7 phút) thì không nộp / xoá / hoàn thành được", async () => {
+test("quá hạn (nộp bài + 10 phút) thì không nộp / xoá / hoàn thành được", async () => {
   const { service, clock } = setup();
-  clock.now = minutesAfter(SUBMITTED, 7); // dung han: van nop duoc
+  clock.now = minutesAfter(SUBMITTED, 10); // dung han: van nop duoc
   await service.upload({ result_id: 1, student: "an", image: JPEG });
-  clock.now = minutesAfter(SUBMITTED, 7.1);
+  clock.now = minutesAfter(SUBMITTED, 10.1);
   await rejects(service.upload({ result_id: 1, student: "an", image: JPEG }), 403, /hết hạn/);
   await rejects(service.complete({ result_id: 1, student: "an" }), 403);
   const status = (await service.statuses("an", "1"))["1"];
@@ -114,7 +114,7 @@ test("trạng thái nhiều bài: bỏ bài không có tự luận và bài củ
   const { service } = setup();
   const map = await service.statuses("an", "1,2,abc");
   assert.deepEqual(Object.keys(map), ["1"]);
-  assert.equal(map["1"].deadline, "2026-12-11T02:07:00.000Z");
+  assert.equal(map["1"].deadline, "2026-12-11T02:10:00.000Z");
   assert.equal(map["1"].can_upload, true);
   assert.deepEqual(await service.statuses("binh", "1"), {});
 });
@@ -192,4 +192,15 @@ test("ghi dòng ảnh lỗi thì xoá file vừa tải lên (không để file m
   const service = new EssayPhotoService({ photos: broken, storage, now: () => new Date(SUBMITTED) });
   await assert.rejects(service.upload({ result_id: 1, student: "an", image: JPEG }), /Supabase lỗi/);
   assert.equal(storage.files.size, 0);
+});
+
+test("số phút nộp ảnh ở trang học sinh (question-types.js) trùng server (PHOTO_WINDOW_MINUTES) = 10", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { PROJECT_ROOT } = await import("../lib/paths.ts");
+  const { PHOTO_WINDOW_MINUTES } = await import("../lib/services/EssayPhotoService.ts");
+  const src = fs.readFileSync(path.join(PROJECT_ROOT, "public", "js", "question-types.js"), "utf8");
+  const m = /const ESSAY_PHOTO_MINUTES = (\d+);/.exec(src);
+  assert.equal(PHOTO_WINDOW_MINUTES, 10);
+  assert.equal(Number(m?.[1]), PHOTO_WINDOW_MINUTES);
 });

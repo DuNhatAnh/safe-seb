@@ -1,5 +1,5 @@
 // Anh bai tu luan: sau khi nop, hoc sinh chup toi da 3 anh bai lam tren giay roi bam "Hoan thanh tu luan".
-//   - Han nop anh = luc bam nop bai + 7 phut (khong phu thuoc thoi gian con lai cua de)
+//   - Han nop anh = luc bam nop bai + 10 phut (PHOTO_WINDOW_MINUTES) (khong phu thuoc thoi gian con lai cua de)
 //   - Chi chu bai (dung ten thi sinh) moi nop / xoa / hoan thanh; hoan thanh roi hoac het han thi khoa
 //   - Chi giu anh cua 5 NGAY GAN NHAT CO ANH (gio Viet Nam): co ngay thu 6 thi xoa het anh ngay xa nhat (file + dong)
 // File anh o PhotoStorage (Supabase Storage, bucket rieng tu); trinh duyet chi xem qua link ky san co han.
@@ -11,7 +11,7 @@ import type { UntrustedBody } from "../types.ts";
 import { cleanString, isId } from "../utils/input.ts";
 
 export const MAX_ESSAY_PHOTOS = 3;
-export const PHOTO_WINDOW_MINUTES = 7;
+export const PHOTO_WINDOW_MINUTES = 10;
 export const PHOTO_KEEP_DAYS = 5;
 export const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 const SIGNED_URL_SECONDS = 3600;
@@ -61,14 +61,14 @@ export function hasEssay(result: Pick<EssayResultRow, "answers">): boolean {
   return (Array.isArray(result.answers) ? result.answers : []).some(e => e && e.type === "essay_manual");
 }
 
-// Han nop anh: da ghi luc nop bai (photo_deadline_at) thi dung; khong co (loi ghi) thi = gio nop + 7 phut
+// Han nop anh: da ghi luc nop bai (photo_deadline_at) thi dung; khong co (loi ghi) thi = gio nop + PHOTO_WINDOW_MINUTES
 export function photoDeadline(result: Pick<EssayResultRow, "submitted_at" | "photo_deadline_at">): Date {
   if (result.photo_deadline_at) return new Date(result.photo_deadline_at);
   const submitted = result.submitted_at ? Date.parse(result.submitted_at) : 0;
   return photoDeadlineAtSubmit(new Date(submitted));
 }
 
-// Han nop anh tinh luc nop bai: gio nop + 7 phut
+// Han nop anh tinh luc nop bai: gio nop + PHOTO_WINDOW_MINUTES
 export function photoDeadlineAtSubmit(submittedAt: Date): Date {
   return new Date(submittedAt.getTime() + PHOTO_WINDOW_MINUTES * 60000);
 }
@@ -224,7 +224,7 @@ export class EssayPhotoService {
 
   private assertOpen(result: EssayResultRow): void {
     if (result.essay_completed_at) throw new ConflictError("Bạn đã bấm Hoàn thành tự luận, không sửa ảnh được nữa.");
-    if (this.now() > photoDeadline(result)) throw new ForbiddenError("Đã hết hạn nộp ảnh tự luận (7 phút sau khi nộp bài).");
+    if (this.now() > photoDeadline(result)) throw new ForbiddenError(`Đã hết hạn nộp ảnh tự luận (${PHOTO_WINDOW_MINUTES} phút sau khi nộp bài).`);
   }
 
   private statusOf(result: EssayResultRow, photoCount: number): EssayStatus {
