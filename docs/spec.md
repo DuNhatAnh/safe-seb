@@ -101,6 +101,7 @@ Giao diện quản trị hoạt động trên máy tính của giám thị (`adm
      - Cảnh báo tự động: ≥ 5 câu liên tiếp trả lời dưới 5 giây mà không đổi đáp án; khoảng > 5 phút không thao tác; câu còn đánh dấu lúc nộp.
      - Bài có log `CHUYEN_CAU` (từ bản 1.13): tính **chính xác**. Bài cũ: chỉ **ước lượng** từ khoảng cách giữa các lần trả lời (ghi rõ trên màn hình).
   3. Nhật ký thao tác (Action Logs) **phân trang** (`PAGING.actionLogs`), lọc nhóm Tất cả / Trả lời / Chuyển câu – đánh dấu / Vi phạm; mỗi dòng có số thứ tự, giờ, thời điểm tính từ lúc bắt đầu, khoảng cách với dòng trước.
+  - Bố cục modal: cột phải (thời gian + nhật ký) mặc định rộng hơn; **thanh kéo giữa 2 cột** (chuột / chạm / phím ←→, cột trái 20–75%, nhớ ở `localStorage`); nút **Phóng to nhật ký** ẩn cột trái + phần thời gian để nhật ký chiếm cả modal. Màn hẹp (≤ 900px): 2 cột xếp dọc, không có thanh kéo.
 
 ---
 

@@ -876,7 +876,60 @@ function logRowClass(log) {
 }
 
 // Mo nhat ky moi (bai lam / su co): ve trang 1, nhom "Tat ca"
+// Thanh keo giua 2 cot cua modal chi tiet: cot trai 20%–75%, nho o localStorage. Pointer events = chuot + cham.
+const DETAIL_SPLIT_KEY = "adminDetailSplit";
+const clampSplit = v => Math.min(75, Math.max(20, v));
+function setDetailSplit(pct, save = true) {
+  const v = clampSplit(Number(pct) || 40);
+  document.querySelector("#detailModal .detail-split").style.setProperty("--detail-left", `${v}%`);
+  document.getElementById("detailResizer").setAttribute("aria-valuenow", String(Math.round(v)));
+  if (save) try { localStorage.setItem(DETAIL_SPLIT_KEY, String(Math.round(v))); } catch (e) { /* bo qua */ }
+}
+function initDetailResizer() {
+  const bar = document.getElementById("detailResizer");
+  if (!bar) return;
+  const split = bar.parentElement;
+  let saved = null;
+  try { saved = localStorage.getItem(DETAIL_SPLIT_KEY); } catch (e) { /* bo qua */ }
+  if (saved) setDetailSplit(saved, false);
+  const current = () => parseFloat(split.style.getPropertyValue("--detail-left")) || 40;
+  bar.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add("dragging");
+  });
+  bar.addEventListener("pointermove", e => {
+    if (!bar.hasPointerCapture(e.pointerId)) return;
+    const r = split.getBoundingClientRect();
+    setDetailSplit(((e.clientX - r.left) / r.width) * 100, false);
+  });
+  const end = e => {
+    if (!bar.hasPointerCapture(e.pointerId)) return;
+    bar.releasePointerCapture(e.pointerId);
+    bar.classList.remove("dragging");
+    setDetailSplit(current());
+  };
+  bar.addEventListener("pointerup", end);
+  bar.addEventListener("pointercancel", end);
+  bar.addEventListener("keydown", e => {
+    const step = e.key === "ArrowLeft" ? -5 : e.key === "ArrowRight" ? 5 : 0;
+    if (!step) return;
+    e.preventDefault();
+    setDetailSplit(current() + step);
+  });
+}
+document.addEventListener("DOMContentLoaded", initDetailResizer);
+
+function toggleLogsExpanded(force) {
+  const split = document.querySelector("#detailModal .detail-split");
+  const on = split.classList.toggle("logs-expanded", force);
+  const btn = document.getElementById("btnExpandLogs");
+  btn.textContent = on ? "⤡ Thu nhỏ" : "⤢ Phóng to nhật ký";
+  btn.setAttribute("aria-pressed", String(on));
+}
+
 function showLogs(logs) {
+  toggleLogsExpanded(false); // moi lan mo bai / su co: ve bo cuc 2 cot
   const list = Array.isArray(logs) ? logs : [];
   const t0 = Date.parse(list[0]?.timestamp);
   // Danh so + khoang cach voi dong truoc tinh 1 lan tren toan bo nhat ky (loc / sang trang van dung)

@@ -470,12 +470,18 @@
             <button class="btn btn-primary btn-sm" onclick="saveManualGrades()">Lưu điểm tự luận</button>
           </div>
         </div>
+        <!-- Thanh keo doi do rong 2 cot (chuot + cham + phim mui ten), nho do rong o localStorage -->
+        <div id="detailResizer" class="detail-resizer" role="separator" aria-orientation="vertical" tabindex="0"
+          aria-label="Kéo để đổi độ rộng 2 cột"></div>
         <div class="detail-col">
-          <div id="modalTimeSection" style="margin-bottom: 12px;">
+          <div id="modalTimeSection" class="detail-time">
             <h4 class="detail-col-title">2. Thời gian làm bài</h4>
             <div id="modalTimeSummary"></div>
           </div>
-          <h4 id="modalLogsHeading" class="detail-col-title">3. Nhật ký thao tác (Action Logs)</h4>
+          <div class="detail-logs-head">
+            <h4 id="modalLogsHeading" class="detail-col-title">3. Nhật ký thao tác (Action Logs)</h4>
+            <button type="button" id="btnExpandLogs" class="btn btn-outline btn-sm" onclick="toggleLogsExpanded()" aria-pressed="false">⤢ Phóng to nhật ký</button>
+          </div>
           <div id="modalLogsPager"></div>
           <div id="modalLogsList" class="scroll-box detail-scroll" style="background: #f8fafc;"></div>
         </div>

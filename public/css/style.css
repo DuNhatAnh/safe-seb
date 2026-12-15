@@ -510,15 +510,28 @@ textarea.form-control {
 .ed-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .ed-row .ed-text { flex: 1; }
 .scroll-box { overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; font-size: 0.85rem; }
-.modal-split { max-width: min(1200px, 96vw); height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
-.detail-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+.modal-split { max-width: min(1600px, 98vw); height: 94vh; display: flex; flex-direction: column; overflow: hidden; }
+/* Cot trai (ket qua) / thanh keo / cot phai (thoi gian + nhat ky). Mac dinh cot phai rong hon; keo de doi (--detail-left) */
+.detail-split { display: grid; grid-template-columns: var(--detail-left, 40%) 12px minmax(0, 1fr); gap: 6px; flex: 1; min-height: 0; }
 .detail-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .detail-col-title { margin-bottom: 8px; flex-shrink: 0; }
 .detail-scroll { flex: 1; min-height: 180px; }
+/* Thoi gian lam bai cuon rieng, khong chiem cho cua nhat ky */
+.detail-time { flex-shrink: 0; max-height: 32%; overflow-y: auto; margin-bottom: 12px; }
+.detail-resizer { cursor: col-resize; touch-action: none; border-radius: 6px; background: linear-gradient(to right, transparent 5px, var(--border) 5px, var(--border) 7px, transparent 7px); }
+.detail-resizer:hover, .detail-resizer:focus-visible, .detail-resizer.dragging { background: linear-gradient(to right, transparent 4px, var(--primary) 4px, var(--primary) 8px, transparent 8px); outline: none; }
+.detail-logs-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; }
+.detail-logs-head .detail-col-title { margin-bottom: 8px; }
+/* Phong to nhat ky: an cot trai, thanh keo, phan thoi gian -> nhat ky chiem ca modal */
+.detail-split.logs-expanded { grid-template-columns: minmax(0, 1fr); }
+.detail-split.logs-expanded > .detail-col:first-child, .detail-split.logs-expanded > .detail-resizer, .detail-split.logs-expanded .detail-time { display: none; }
 @media (max-width: 900px) {
-  .modal-split { height: auto; max-height: 90vh; overflow-y: auto; }
+  .detail-split.logs-expanded .detail-scroll { max-height: none; }
+  .modal-split { height: auto; max-height: 94vh; overflow-y: auto; }
   .detail-split { grid-template-columns: 1fr; flex: none; }
-  .detail-scroll { max-height: 320px; }
+  .detail-resizer { display: none; }
+  .detail-time { max-height: none; }
+  .detail-scroll { max-height: 70vh; }
 }
 .result-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f4efe2; }
 .log-row { padding: 5px 0; border-bottom: 1px solid var(--border); font-family: ui-monospace, Menlo, monospace; }

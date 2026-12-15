@@ -21,6 +21,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- Admin: modal chi tiết bài làm to hơn, **kéo thanh giữa để đổi độ rộng 2 cột**, nút **Phóng to nhật ký** để xem nhật ký thao tác cả màn hình.
 - Admin: menu ⋮ của đề có **Xem lượt làm bài** → mở trang Kết quả chỉ của đề đó (mọi ngày).
 
 ## 2.1 · 2026-12-11
