@@ -1,0 +1,353 @@
+{
+  "title": "Kiểm tra cuối kì I - Hóa học 11 - Khung Thanh Hóa (2026-2027) - Mã đề 302 (nâng cao)",
+  "subject": "hoa_hoc",
+  "duration_minutes": 45,
+  "parts": [
+    {
+      "type": "single",
+      "points": 0.25,
+      "questions": [
+        {
+          "question": "Cho cân bằng $\\ce{2NO2(g) <=> N2O4(g)}$, $\\Delta_r H^\\circ_{298} < 0$; $\\ce{NO2}$ có màu nâu đỏ, $\\ce{N2O4}$ không màu. Ngâm bình chứa hỗn hợp khí trên vào cốc nước đá, hiện tượng quan sát được là",
+          "options": [
+            {
+              "text": "màu sắc không đổi vì nhiệt độ không ảnh hưởng đến cân bằng",
+              "is_correct": false
+            },
+            {
+              "text": "màu nâu đỏ nhạt dần do cân bằng chuyển dịch theo chiều thuận",
+              "is_correct": true
+            },
+            {
+              "text": "màu nâu đỏ đậm dần do cân bằng chuyển dịch theo chiều thuận",
+              "is_correct": false
+            },
+            {
+              "text": "màu nâu đỏ đậm dần do cân bằng chuyển dịch theo chiều nghịch",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Biểu thức hằng số cân bằng $K_C$ của phản ứng $\\ce{CaCO3(s) <=> CaO(s) + CO2(g)}$ là",
+          "options": [
+            {
+              "text": "$K_C = \\dfrac{[\\ce{CaCO3}]}{[\\ce{CaO}][\\ce{CO2}]}$",
+              "is_correct": false
+            },
+            {
+              "text": "$K_C = [\\ce{CO2}]$",
+              "is_correct": true
+            },
+            {
+              "text": "$K_C = \\dfrac{1}{[\\ce{CO2}]}$",
+              "is_correct": false
+            },
+            {
+              "text": "$K_C = \\dfrac{[\\ce{CaO}][\\ce{CO2}]}{[\\ce{CaCO3}]}$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Pha loãng dung dịch $\\ce{HCl}$ có pH $= 3$ bằng nước cất thành thể tích gấp $100$ lần. Dung dịch thu được có pH bằng",
+          "options": [
+            {
+              "text": "$6$",
+              "is_correct": false
+            },
+            {
+              "text": "$5$",
+              "is_correct": true
+            },
+            {
+              "text": "$1$",
+              "is_correct": false
+            },
+            {
+              "text": "$3$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Trong phản ứng $\\ce{NH3 + H2O <=> NH4+ + OH-}$, theo thuyết Brønsted – Lowry, nước đóng vai trò",
+          "options": [
+            {
+              "text": "base",
+              "is_correct": false
+            },
+            {
+              "text": "acid",
+              "is_correct": true
+            },
+            {
+              "text": "chất lưỡng tính nhưng không phản ứng",
+              "is_correct": false
+            },
+            {
+              "text": "chất trung tính",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Nhỏ vài giọt phenolphthalein vào dung dịch có pH $= 12$, dung dịch có màu",
+          "options": [
+            {
+              "text": "hồng",
+              "is_correct": true
+            },
+            {
+              "text": "vàng",
+              "is_correct": false
+            },
+            {
+              "text": "không màu",
+              "is_correct": false
+            },
+            {
+              "text": "xanh",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Nhiệt phân muối nào sau đây thu được khí $\\ce{N2}$?",
+          "options": [
+            {
+              "text": "$\\ce{NH4HCO3}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\ce{NH4NO2}$",
+              "is_correct": true
+            },
+            {
+              "text": "$\\ce{NH4Cl}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\ce{(NH4)2CO3}$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Hiện tượng phú dưỡng ở ao hồ chủ yếu là do nguồn nước bị dư thừa các nguyên tố dinh dưỡng nào?",
+          "options": [
+            {
+              "text": "carbon và oxygen",
+              "is_correct": false
+            },
+            {
+              "text": "sulfur và chlorine",
+              "is_correct": false
+            },
+            {
+              "text": "nitrogen và phosphorus",
+              "is_correct": true
+            },
+            {
+              "text": "calcium và magnesium",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Mưa acid chủ yếu do những khí thải nào sau đây gây ra?",
+          "options": [
+            {
+              "text": "$\\ce{CO}$ và $\\ce{H2}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\ce{N2}$ và $\\ce{O2}$",
+              "is_correct": false
+            },
+            {
+              "text": "$\\ce{SO2}$ và $\\ce{NO2}$",
+              "is_correct": true
+            },
+            {
+              "text": "$\\ce{CO2}$ và $\\ce{CH4}$",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Cho $\\ce{H2SO4}$ đặc vào cốc đựng đường saccharose ($\\ce{C12H22O11}$), đường chuyển dần sang màu đen rồi trào bọt lên. Hiện tượng trên chứng tỏ $\\ce{H2SO4}$ đặc có",
+          "options": [
+            {
+              "text": "tính base và tính háo nước",
+              "is_correct": false
+            },
+            {
+              "text": "tính háo nước và tính oxi hóa mạnh",
+              "is_correct": true
+            },
+            {
+              "text": "tính khử mạnh và dễ bay hơi",
+              "is_correct": false
+            },
+            {
+              "text": "tính acid mạnh và tính khử",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Thí nghiệm ở hình bên dùng để chứng minh tính tan của khí $\\ce{NH3}$ trong nước. Hiện tượng quan sát được là",
+          "options": [
+            {
+              "text": "nước phun mạnh vào bình thành tia có màu hồng",
+              "is_correct": true
+            },
+            {
+              "text": "không có hiện tượng gì xảy ra",
+              "is_correct": false
+            },
+            {
+              "text": "có kết tủa trắng xuất hiện trong bình",
+              "is_correct": false
+            },
+            {
+              "text": "nước phun vào bình thành tia không màu",
+              "is_correct": false
+            }
+          ],
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MjAnIGhlaWdodD0nMzMwJyB2aWV3Qm94PScwIDAgNDIwIDMzMCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxjaXJjbGUgY3g9JzE4MC4wJyBjeT0nMTEwLjAnIHI9JzgwJyBmaWxsPScjZjRmOWZmJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48cmVjdCB4PScxNzIuMCcgeT0nMTg1LjAnIHdpZHRoPScxNi4wJyBoZWlnaHQ9JzE1LjAnIHJ4PScwJyBmaWxsPSd3aGl0ZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMTgwLjAnIHkxPSc2MC4wJyB4Mj0nMTgwLjAnIHkyPScyOTAuMCcgc3Ryb2tlPScjNTU1JyBzdHJva2Utd2lkdGg9JzIuNScvPjxwYXRoIGQ9J00xODAsNjIgUTE2MCw0MCAxNTAsNzAgTTE4MCw2MiBRMjAwLDQwIDIxMCw3MCBNMTgwLDYyIFExNzUsMzAgMTY4LDUyIE0xODAsNjIgUTE4NSwzMCAxOTIsNTInIGZpbGw9J25vbmUnIHN0cm9rZT0nI2UwNDc5ZScgc3Ryb2tlLXdpZHRoPScyLjUnLz48cGF0aCBkPSdNODAsMjMwIEw4MCwzMTAgTDI4MCwzMTAgTDI4MCwyMzAnIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxyZWN0IHg9JzgyLjAnIHk9JzI1MC4wJyB3aWR0aD0nMTk2LjAnIGhlaWdodD0nNTguMCcgcng9JzAnIGZpbGw9JyNjZmU1ZmInIHN0cm9rZT0nbm9uZScgc3Ryb2tlLXdpZHRoPScxLjYnLz48dGV4dCB4PScxODAuMCcgeT0nOTIuMCcgZm9udC1zaXplPScxNicgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+a2jDrSBOSOKCgzwvdGV4dD48dGV4dCB4PSczMDAuMCcgeT0nMjg1LjAnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdzdGFydCcgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+bsaw4bubYyBjw7MgcGhhPC90ZXh0Pjx0ZXh0IHg9JzMwMC4wJyB5PSczMDMuMCcgZm9udC1zaXplPScxNCcgdGV4dC1hbmNob3I9J3N0YXJ0JyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJz5waGVub2xwaHRoYWxlaW48L3RleHQ+PC9zdmc+"
+        },
+        {
+          "question": "Để tách các chất lỏng tan lẫn vào nhau và có nhiệt độ sôi khác nhau khá nhiều, người ta thường dùng phương pháp",
+          "options": [
+            {
+              "text": "chưng cất",
+              "is_correct": true
+            },
+            {
+              "text": "chiết",
+              "is_correct": false
+            },
+            {
+              "text": "lọc",
+              "is_correct": false
+            },
+            {
+              "text": "kết tinh",
+              "is_correct": false
+            }
+          ]
+        },
+        {
+          "question": "Số đồng phân cấu tạo ứng với công thức phân tử $\\ce{C3H8O}$ là",
+          "options": [
+            {
+              "text": "$1$",
+              "is_correct": false
+            },
+            {
+              "text": "$2$",
+              "is_correct": false
+            },
+            {
+              "text": "$4$",
+              "is_correct": false
+            },
+            {
+              "text": "$3$",
+              "is_correct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "points": 1,
+      "questions": [
+        {
+          "question": "Chuẩn độ $10{,}0$ mL dung dịch $\\ce{CH3COOH}$ bằng dung dịch $\\ce{NaOH}$ $0{,}1$ M với chất chỉ thị phenolphthalein (hình bên). Kết quả ba lần chuẩn độ, thể tích dung dịch $\\ce{NaOH}$ đã dùng lần lượt là $15{,}0$ mL; $15{,}1$ mL; $14{,}9$ mL. Xét tính đúng, sai của các phát biểu sau:",
+          "statements": [
+            {
+              "text": "Dung dịch $\\ce{NaOH}$ được cho vào burette.",
+              "is_true": true
+            },
+            {
+              "text": "Kết thúc chuẩn độ khi dung dịch trong bình tam giác chuyển sang màu hồng nhạt và bền trong khoảng 20 giây.",
+              "is_true": true
+            },
+            {
+              "text": "Nồng độ của dung dịch $\\ce{CH3COOH}$ là $0{,}15$ M.",
+              "is_true": true
+            },
+            {
+              "text": "Vì $\\ce{CH3COOH}$ là chất điện li mạnh nên pH của dung dịch $\\ce{CH3COOH}$ ban đầu bằng $-\\log 0{,}15$.",
+              "is_true": false
+            }
+          ],
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0NzAnIGhlaWdodD0nMzgwJyB2aWV3Qm94PScwIDAgNDcwIDM4MCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxsaW5lIHgxPSc3MC4wJyB5MT0nMjAuMCcgeDI9JzcwLjAnIHkyPSczNjAuMCcgc3Ryb2tlPScjNDQ0JyBzdHJva2Utd2lkdGg9JzQnLz48cmVjdCB4PSczMC4wJyB5PSczNTYuMCcgd2lkdGg9JzEyMC4wJyBoZWlnaHQ9JzEwLjAnIHJ4PScwJyBmaWxsPScjNDQ0JyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPSc3MC4wJyB5MT0nMTEwLjAnIHgyPScxNTAuMCcgeTI9JzExMC4wJyBzdHJva2U9JyM0NDQnIHN0cm9rZS13aWR0aD0nMycvPjxyZWN0IHg9JzE1MC4wJyB5PScyMC4wJyB3aWR0aD0nMjYuMCcgaGVpZ2h0PScyMzAuMCcgcng9JzAnIGZpbGw9JyNlYWY0ZmYnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS44Jy8+PHJlY3QgeD0nMTUyLjAnIHk9JzYwLjAnIHdpZHRoPScyMi4wJyBoZWlnaHQ9JzE4OC4wJyByeD0nMCcgZmlsbD0nI2NmZTVmYicgc3Ryb2tlPSdub25lJyBzdHJva2Utd2lkdGg9JzEuNicvPjxsaW5lIHgxPScxNTAuMCcgeTE9JzQwLjAnIHgyPScxNjIuMCcgeTI9JzQwLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMScvPjxsaW5lIHgxPScxNTAuMCcgeTE9JzY0LjAnIHgyPScxNjIuMCcgeTI9JzY0LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMScvPjxsaW5lIHgxPScxNTAuMCcgeTE9Jzg4LjAnIHgyPScxNjIuMCcgeTI9Jzg4LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMScvPjxsaW5lIHgxPScxNTAuMCcgeTE9JzExMi4wJyB4Mj0nMTYyLjAnIHkyPScxMTIuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxJy8+PGxpbmUgeDE9JzE1MC4wJyB5MT0nMTM2LjAnIHgyPScxNjIuMCcgeTI9JzEzNi4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEnLz48bGluZSB4MT0nMTUwLjAnIHkxPScxNjAuMCcgeDI9JzE2Mi4wJyB5Mj0nMTYwLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMScvPjxsaW5lIHgxPScxNTAuMCcgeTE9JzE4NC4wJyB4Mj0nMTYyLjAnIHkyPScxODQuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxJy8+PGxpbmUgeDE9JzE1MC4wJyB5MT0nMjA4LjAnIHgyPScxNjIuMCcgeTI9JzIwOC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEnLz48bGluZSB4MT0nMTUwLjAnIHkxPScyMzIuMCcgeDI9JzE2Mi4wJyB5Mj0nMjMyLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMScvPjxwYXRoIGQ9J00xNTAsMjUwIEwxNTgsMjc1IEwxNjgsMjc1IEwxNzYsMjUwJyBmaWxsPSdub25lJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNicvPjxyZWN0IHg9JzE1Ni4wJyB5PScyNjYuMCcgd2lkdGg9JzE0LjAnIGhlaWdodD0nOC4wJyByeD0nMCcgZmlsbD0nIzMzMycgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjYnLz48bGluZSB4MT0nMTYzLjAnIHkxPScyNzUuMCcgeDI9JzE2My4wJyB5Mj0nMjk2LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS42Jy8+PHBhdGggZD0nTTE0OCwzMDAgTDE0OCwzMTggTDExOCwzNTggTDIwOCwzNTggTDE3OCwzMTggTDE3OCwzMDAnIGZpbGw9JyNmZmUzZWYnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS44Jy8+PHRleHQgeD0nMjAwLjAnIHk9JzYwLjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdzdGFydCcgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+TmFPSCAwLDEgTTwvdGV4dD48bGluZSB4MT0nMTk2LjAnIHkxPSc1Ni4wJyB4Mj0nMTc4LjAnIHkyPSc3MC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEnLz48dGV4dCB4PScyMTUuMCcgeT0nMzMwLjAnIGZvbnQtc2l6ZT0nMTUnIHRleHQtYW5jaG9yPSdzdGFydCcgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+MTAsMCBtTCBDSOKCg0NPT0g8L3RleHQ+PHRleHQgeD0nMjE1LjAnIHk9JzM0OC4wJyBmb250LXNpemU9JzE1JyB0ZXh0LWFuY2hvcj0nc3RhcnQnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPisgcGhlbm9scGh0aGFsZWluPC90ZXh0Pjwvc3ZnPg=="
+        },
+        {
+          "question": "Trong công nghiệp, $\\ce{H2SO4}$ được sản xuất bằng phương pháp tiếp xúc theo sơ đồ: $\\ce{S -> SO2 -> SO3 -> H2SO4}$. Cho nguyên tử khối: H = 1; O = 16; S = 32. Xét tính đúng, sai của các phát biểu sau:",
+          "statements": [
+            {
+              "text": "Giai đoạn oxi hóa $\\ce{SO2}$ thành $\\ce{SO3}$ dùng xúc tác $\\ce{V2O5}$ ở khoảng $450 - 500^\\circ$C.",
+              "is_true": true
+            },
+            {
+              "text": "$\\ce{SO3}$ được hấp thụ trực tiếp bằng nước để tạo thành $\\ce{H2SO4}$.",
+              "is_true": false
+            },
+            {
+              "text": "Từ $1$ tấn sulfur (hiệu suất cả quá trình $100$%) điều chế được $3{,}0625$ tấn $\\ce{H2SO4}$.",
+              "is_true": true
+            },
+            {
+              "text": "Phản ứng $\\ce{2SO2 + O2 <=> 2SO3}$ tỏa nhiệt nên tăng nhiệt độ làm cân bằng chuyển dịch theo chiều thuận.",
+              "is_true": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "short_number",
+      "points": 0.5,
+      "questions": [
+        {
+          "question": "Cho $0{,}1$ mol $\\ce{N2O4}$ vào bình kín dung tích $1$ L ở nhiệt độ $T$, xảy ra cân bằng $\\ce{N2O4(g) <=> 2NO2(g)}$. Ở trạng thái cân bằng, trong bình có $0{,}04$ mol $\\ce{NO2}$. Tính hằng số cân bằng $K_C$ của phản ứng ở nhiệt độ $T$.",
+          "answer": "0,02"
+        },
+        {
+          "question": "Cho nguyên tử khối: H = 1; C = 12; N = 14; O = 16; Na = 23; Mg = 24; S = 32; Fe = 56; Cu = 64; Ba = 137. Thể tích mol khí ở điều kiện chuẩn (đkc) là $24{,}79$ L/mol.\nHòa tan hết $7{,}2$ g $\\ce{Mg}$ trong dung dịch $\\ce{HNO3}$ dư, thu được $1{,}2395$ L khí $\\ce{N2O}$ (đkc, là khí duy nhất) và dung dịch $X$. Cô cạn dung dịch $X$ thu được bao nhiêu gam muối khan?",
+          "answer": "46,4"
+        },
+        {
+          "question": "Hình bên là phổ khối lượng của hydrocarbon $X$ (peak ion phân tử có $m/z$ lớn nhất). Số đồng phân cấu tạo ứng với công thức phân tử của $X$ là bao nhiêu?",
+          "answer": "2",
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc1NjAnIGhlaWdodD0nMjgwJyB2aWV3Qm94PScwIDAgNTYwIDI4MCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxsaW5lIHgxPSc1Ni4wJyB5MT0nMjQwLjAnIHgyPSc1NTIuMCcgeTI9JzI0MC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuNCcgbWFya2VyLWVuZD0ndXJsKCNhciknLz48bGluZSB4MT0nNTYuMCcgeTE9JzI0MC4wJyB4Mj0nNTYuMCcgeTI9JzEwLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS40JyBtYXJrZXItZW5kPSd1cmwoI2FyKScvPjx0ZXh0IHg9JzI4MC4wJyB5PScxOC4wJyBmb250LXNpemU9JzE1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXdlaWdodD0nYm9sZCc+UGjhu5Uga2jhu5FpIGzGsOG7o25nIChNUyk8L3RleHQ+PHRleHQgeD0nNTUwLjAnIHk9JzI3Mi4wJyBmb250LXNpemU9JzE1JyB0ZXh0LWFuY2hvcj0nZW5kJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXN0eWxlPSdpdGFsaWMnPm0vejwvdGV4dD48dGV4dCB4PScxNicgeT0nMTQwLjAnIGZvbnQtc2l6ZT0nMTMnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZicgdHJhbnNmb3JtPSdyb3RhdGUoLTkwIDE2IDE0MC4wKSc+Q8aw4budbmcgxJHhu5kgdMawxqFuZyDEkeG7kWkgKCUpPC90ZXh0PjxsaW5lIHgxPSc1Mi4wJyB5MT0nMjQwLjAnIHgyPSc1Ni4wJyB5Mj0nMjQwLjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PHRleHQgeD0nNDkuMCcgeT0nMjQ1LjAnIGZvbnQtc2l6ZT0nMTMnIHRleHQtYW5jaG9yPSdlbmQnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjA8L3RleHQ+PGxpbmUgeDE9JzUyLjAnIHkxPScxNDQuMCcgeDI9JzU2LjAnIHkyPScxNDQuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjInLz48dGV4dCB4PSc0OS4wJyB5PScxNDkuMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J2VuZCcgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+NTA8L3RleHQ+PGxpbmUgeDE9JzUyLjAnIHkxPSc0OC4wJyB4Mj0nNTYuMCcgeTI9JzQ4LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PHRleHQgeD0nNDkuMCcgeT0nNTMuMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J2VuZCcgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+MTAwPC90ZXh0PjxsaW5lIHgxPSc1Ni4wJyB5MT0nMjQwLjAnIHgyPSc1Ni4wJyB5Mj0nMjQ0LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS4yJy8+PHRleHQgeD0nNTYuMCcgeT0nMjU4LjAnIGZvbnQtc2l6ZT0nMTMnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPjA8L3RleHQ+PGxpbmUgeDE9JzEyNS4xJyB5MT0nMjQwLjAnIHgyPScxMjUuMScgeTI9JzI0NC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzEyNS4xJyB5PScyNTguMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+MTA8L3RleHQ+PGxpbmUgeDE9JzE5NC4zJyB5MT0nMjQwLjAnIHgyPScxOTQuMycgeTI9JzI0NC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzE5NC4zJyB5PScyNTguMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+MjA8L3RleHQ+PGxpbmUgeDE9JzI2My40JyB5MT0nMjQwLjAnIHgyPScyNjMuNCcgeTI9JzI0NC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzI2My40JyB5PScyNTguMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+MzA8L3RleHQ+PGxpbmUgeDE9JzMzMi42JyB5MT0nMjQwLjAnIHgyPSczMzIuNicgeTI9JzI0NC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzMzMi42JyB5PScyNTguMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+NDA8L3RleHQ+PGxpbmUgeDE9JzQwMS43JyB5MT0nMjQwLjAnIHgyPSc0MDEuNycgeTI9JzI0NC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzQwMS43JyB5PScyNTguMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+NTA8L3RleHQ+PGxpbmUgeDE9JzQ3MC45JyB5MT0nMjQwLjAnIHgyPSc0NzAuOScgeTI9JzI0NC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzQ3MC45JyB5PScyNTguMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+NjA8L3RleHQ+PGxpbmUgeDE9JzU0MC4wJyB5MT0nMjQwLjAnIHgyPSc1NDAuMCcgeTI9JzI0NC4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzU0MC4wJyB5PScyNTguMCcgZm9udC1zaXplPScxMycgdGV4dC1hbmNob3I9J21pZGRsZScgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+NzA8L3RleHQ+PGxpbmUgeDE9JzE1OS43JyB5MT0nMjQwLjAnIHgyPScxNTkuNycgeTI9JzIyNi42JyBzdHJva2U9JyMxYTRmYTAnIHN0cm9rZS13aWR0aD0nMycvPjxsaW5lIHgxPScyNDIuNycgeTE9JzI0MC4wJyB4Mj0nMjQyLjcnIHkyPScxNzIuOCcgc3Ryb2tlPScjMWE0ZmEwJyBzdHJva2Utd2lkdGg9JzMnLz48bGluZSB4MT0nMjU2LjUnIHkxPScyNDAuMCcgeDI9JzI1Ni41JyB5Mj0nMTUzLjYnIHN0cm9rZT0nIzFhNGZhMCcgc3Ryb2tlLXdpZHRoPSczJy8+PGxpbmUgeDE9JzMyNS43JyB5MT0nMjQwLjAnIHgyPSczMjUuNycgeTI9JzIxMS4yJyBzdHJva2U9JyMxYTRmYTAnIHN0cm9rZS13aWR0aD0nMycvPjxsaW5lIHgxPSczMzkuNScgeTE9JzI0MC4wJyB4Mj0nMzM5LjUnIHkyPScxODIuNCcgc3Ryb2tlPScjMWE0ZmEwJyBzdHJva2Utd2lkdGg9JzMnLz48bGluZSB4MT0nMzUzLjMnIHkxPScyNDAuMCcgeDI9JzM1My4zJyB5Mj0nNDguMCcgc3Ryb2tlPScjMWE0ZmEwJyBzdHJva2Utd2lkdGg9JzMnLz48bGluZSB4MT0nNDUwLjEnIHkxPScyNDAuMCcgeDI9JzQ1MC4xJyB5Mj0nMjMyLjMnIHN0cm9rZT0nIzFhNGZhMCcgc3Ryb2tlLXdpZHRoPSczJy8+PGxpbmUgeDE9JzQ1Ny4wJyB5MT0nMjQwLjAnIHgyPSc0NTcuMCcgeTI9JzIxMS4yJyBzdHJva2U9JyMxYTRmYTAnIHN0cm9rZS13aWR0aD0nMycvPjx0ZXh0IHg9JzM1My4zJyB5PSc0Mi4wJyBmb250LXNpemU9JzE0JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXdlaWdodD0nYm9sZCc+NDM8L3RleHQ+PHRleHQgeD0nNDU3LjAnIHk9JzIwNS4yJyBmb250LXNpemU9JzE0JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSdibGFjaycgZm9udC1mYW1pbHk9J1RpbWVzIE5ldyBSb21hbiwgVGltZXMsIHNlcmlmJyBmb250LXdlaWdodD0nYm9sZCc+NTg8L3RleHQ+PC9zdmc+"
+        },
+        {
+          "question": "Dung dịch $\\ce{HCl}$ có pH $= 2$. Cần thêm bao nhiêu mL nước cất vào $10$ mL dung dịch này để thu được dung dịch có pH $= 3$?",
+          "answer": "90"
+        }
+      ]
+    },
+    {
+      "type": "essay_manual",
+      "points": 1.5,
+      "questions": [
+        {
+          "question": "Cho $4$ mol $\\ce{N2}$ và $14$ mol $\\ce{H2}$ vào bình kín dung tích $10$ L có xúc tác, nung nóng ở nhiệt độ $T$ để thực hiện phản ứng $\\ce{N2(g) + 3H2(g) <=> 2NH3(g)}$. Khi hệ đạt trạng thái cân bằng, tổng số mol khí trong bình giảm $10$% so với ban đầu.\na) Tính nồng độ các chất ở trạng thái cân bằng và hằng số cân bằng $K_C$ ở nhiệt độ $T$ (làm tròn đến hàng phần nghìn).\nb) Tính hiệu suất của phản ứng tổng hợp.",
+          "solution": "a) Số mol khí giảm $= 2x = 1{,}8 \\Rightarrow x = 0{,}9$. Cân bằng: $\\ce{N2}$ $3{,}1$ mol; $\\ce{H2}$ $11{,}3$ mol; $\\ce{NH3}$ $1{,}8$ mol $\\Rightarrow [\\ce{N2}] = 0{,}31$; $[\\ce{H2}] = 1{,}13$; $[\\ce{NH3}] = 0{,}18$ M (0,5đ).\n$K_C = \\frac{0{,}18^2}{0{,}31\\cdot 1{,}13^3} \\approx 0{,}072$ (0,5đ).\nb) $\\frac{n_{\\ce{H2}}}{3} = 4{,}67 > n_{\\ce{N2}} = 4$ nên hiệu suất tính theo $\\ce{N2}$: $H = \\frac{0{,}9}{4} = 22{,}5\\%$ (0,5đ)."
+        },
+        {
+          "question": "Cho nguyên tử khối: H = 1; C = 12; N = 14; O = 16; Na = 23; Mg = 24; S = 32; Fe = 56; Cu = 64; Ba = 137. Thể tích mol khí ở điều kiện chuẩn (đkc) là $24{,}79$ L/mol.\nHình bên là bộ dụng cụ dùng trong phòng thí nghiệm hữu cơ.\na) Bộ dụng cụ trên dùng cho phương pháp tách biệt và tinh chế nào? Nêu nguyên tắc của phương pháp đó.\nb) Đốt cháy hoàn toàn $4{,}4$ g chất hữu cơ $X$ thu được $8{,}8$ g $\\ce{CO2}$ và $3{,}6$ g $\\ce{H2O}$. Phổ khối lượng của $X$ có peak ion phân tử $m/z = 88$. Xác định công thức phân tử của $X$ và viết hai công thức cấu tạo có thể có của $X$.",
+          "solution": "a) Phương pháp chưng cất: dựa vào sự khác nhau về nhiệt độ sôi; chất có nhiệt độ sôi thấp hơn bay hơi trước, được ngưng tụ ở ống sinh hàn và thu ở bình hứng (0,5đ).\nb) $n_C = 0{,}2$; $n_H = 0{,}4$; $m_O = 4{,}4 - 2{,}4 - 0{,}4 = 1{,}6 \\Rightarrow n_O = 0{,}1$. $C : H : O = 2 : 4 : 1$, $(\\ce{C2H4O})_n = 88 \\Rightarrow n = 2$: $\\ce{C4H8O2}$ (0,5đ). Ví dụ: $\\ce{CH3COOC2H5}$; $\\ce{CH3CH2CH2COOH}$ (0,5đ).",
+          "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0NDAnIGhlaWdodD0nMzgwJyB2aWV3Qm94PScwIDAgNDQwIDM4MCc+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsbD0nd2hpdGUnLz48ZGVmcz48bWFya2VyIGlkPSdhcicgbWFya2VyV2lkdGg9JzEwJyBtYXJrZXJIZWlnaHQ9JzgnIHJlZlg9JzknIHJlZlk9JzQnIG9yaWVudD0nYXV0byc+PHBhdGggZD0nTTAsMCBMMTAsNCBMMCw4IHonIGZpbGw9J2JsYWNrJy8+PC9tYXJrZXI+PC9kZWZzPjxwYXRoIGQ9J001MCwyMTUgQTU1LDU1IDAgMSwwIDE1MCwyMTUnIGZpbGw9JyNjZmU1ZmInIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMCcvPjxjaXJjbGUgY3g9JzEwMC4wJyBjeT0nMjE1LjAnIHI9JzU1JyBmaWxsPSdub25lJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48cmVjdCB4PSc4OC4wJyB5PScxMTAuMCcgd2lkdGg9JzI0LjAnIGhlaWdodD0nNTYuMCcgcng9JzAnIGZpbGw9J3doaXRlJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48bGluZSB4MT0nMTAwLjAnIHkxPSc3MC4wJyB4Mj0nMTAwLjAnIHkyPScyMDAuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnLz48Y2lyY2xlIGN4PScxMDAuMCcgY3k9JzIwMi4wJyByPSc0JyBmaWxsPScjYzAzOTJiJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzEuMicvPjx0ZXh0IHg9JzEwOC4wJyB5PSc3OC4wJyBmb250LXNpemU9JzE0JyB0ZXh0LWFuY2hvcj0nc3RhcnQnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPm5oaeG7h3Qga+G6vzwvdGV4dD48bGluZSB4MT0nMTEyLjAnIHkxPScxMzAuMCcgeDI9JzE2NS4wJyB5Mj0nMTU1LjAnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxwb2x5Z29uIHBvaW50cz0nMTYwLjAsMTQwLjAgMzcwLjAsMjQwLjAgMzU4LjAsMjY0LjAgMTQ4LjAsMTY0LjAnIGZpbGw9JyNlZWY3ZWUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxsaW5lIHgxPScxNTQuMCcgeTE9JzE1Mi4wJyB4Mj0nMzY0LjAnIHkyPScyNTIuMCcgc3Ryb2tlPScjNTU1JyBzdHJva2Utd2lkdGg9JzEuNCcvPjxsaW5lIHgxPScxNzYuMCcgeTE9JzE1Mi4wJyB4Mj0nMTc2LjAnIHkyPScxMjguMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PHRleHQgeD0nMTgyLjAnIHk9JzEyNC4wJyBmb250LXNpemU9JzE0JyB0ZXh0LWFuY2hvcj0nc3RhcnQnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPm7GsOG7m2MgcmE8L3RleHQ+PGxpbmUgeDE9JzMzNC4wJyB5MT0nMjUyLjAnIHgyPSczMzQuMCcgeTI9JzI4NS4wJyBzdHJva2U9J2JsYWNrJyBzdHJva2Utd2lkdGg9JzInLz48dGV4dCB4PSczMDAuMCcgeT0nMzAwLjAnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdlbmQnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPm7GsOG7m2MgdsOgbzwvdGV4dD48dGV4dCB4PScyNTUuMCcgeT0nMTg1LjAnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdzdGFydCcgZmlsbD0nYmxhY2snIGZvbnQtZmFtaWx5PSdUaW1lcyBOZXcgUm9tYW4sIFRpbWVzLCBzZXJpZic+4buRbmcgc2luaCBow6BuPC90ZXh0PjxsaW5lIHgxPSczNjQuMCcgeTE9JzI1Mi4wJyB4Mj0nMzgwLjAnIHkyPSczMDAuMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScyJy8+PHBhdGggZD0nTTM1OCwzMDAgTDM0NSwzNTAgTDQxNSwzNTAgTDQwMiwzMDAnIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMicvPjxyZWN0IHg9JzM0OC4wJyB5PSczMzIuMCcgd2lkdGg9JzY0LjAnIGhlaWdodD0nMTYuMCcgcng9JzAnIGZpbGw9JyNjZmU1ZmInIHN0cm9rZT0nbm9uZScgc3Ryb2tlLXdpZHRoPScxLjYnLz48dGV4dCB4PSczODAuMCcgeT0nMzcwLjAnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPmLDrG5oIGjhu6luZzwvdGV4dD48cGF0aCBkPSdNNzAsMjg1IEwxMzAsMjg1IEwxMTgsMzEyIEw4MiwzMTIgWicgZmlsbD0nI2ZmZDlhMCcgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnLz48dGV4dCB4PScxMDAuMCcgeT0nMzMyLjAnIGZvbnQtc2l6ZT0nMTQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZpbGw9J2JsYWNrJyBmb250LWZhbWlseT0nVGltZXMgTmV3IFJvbWFuLCBUaW1lcywgc2VyaWYnPsSRdW4gbsOzbmc8L3RleHQ+PC9zdmc+"
+        }
+      ]
+    }
+  ]
+}
