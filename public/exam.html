@@ -183,6 +183,21 @@
     </div>
   </div>
 
+  <!-- Dang nhap lai ngay trong trang (ve dang nhap het han / chua co): KHONG roi trang de khong bi khoa bai.
+       Nam tren moi lop che (z-index 160); co nut Huy (luat R2). -->
+  <div id="reloginModal" class="overlay" style="display: none; z-index: 160;" role="dialog" aria-modal="true" aria-labelledby="reloginTitle">
+    <form class="lock-screen" style="max-width: 380px;" onsubmit="submitRelogin(event)">
+      <h3 id="reloginTitle" style="margin-bottom: 8px;">Đăng nhập lại</h3>
+      <p class="field-hint" style="margin-bottom: 12px;">Phiên đăng nhập đã hết hạn. Nhập mật khẩu của <strong id="reloginName"></strong> để tiếp tục — bài đang làm vẫn được giữ.</p>
+      <input type="password" id="reloginPassword" class="form-control" placeholder="Mật khẩu" autocomplete="current-password">
+      <div id="reloginError" class="alert-box alert-danger" style="display: none; margin-top: 8px; padding: 8px; font-size: 0.85rem;"></div>
+      <div style="display: flex; gap: 10px; margin-top: 14px;">
+        <button type="button" id="btnReloginCancel" class="btn btn-outline" style="flex: 1;" onclick="cancelRelogin()">Huỷ</button>
+        <button type="submit" id="btnRelogin" class="btn btn-primary" style="flex: 1;">Đăng nhập</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Lich su lam bai cua 1 de (nut "Lich su" tren the de) -->
   <div id="historyModal" class="overlay" style="display: none; z-index: 120;">
     <div class="lock-screen modal-wide" style="max-width: 620px; text-align: left;">

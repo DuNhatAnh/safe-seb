@@ -5,6 +5,8 @@ interface Window {
   KioskBridge?: { startLock(): void; stopLock(): void; unlock?(): void; isDeviceOwner?(): boolean; releaseDevice?(): void; appVersion?(): string; accessibilityServices?(): string; openDownload?(url: string): void; isPinned?(): boolean };
   katex?: { renderToString(tex: string, options?: object): string };
   webkitRequestFullscreen?: () => Promise<void>;
+  // Trang thi sinh: dang nhap lai trong trang khi ve het han (exam.js), apiRequest goi
+  requestStudentRelogin?: () => Promise<boolean>;
 }
 
 // Code goi .value / .disabled / .select() tren ket qua getElementById / querySelector.
@@ -32,6 +34,8 @@ interface EventTarget {
 
 interface HTMLElement {
   webkitRequestFullscreen?: () => Promise<void>;
+  // Trang thi sinh: dang nhap lai trong trang khi ve het han (exam.js), apiRequest goi
+  requestStudentRelogin?: () => Promise<boolean>;
 }
 
 // Keyboard Lock API (Chrome/Edge), chua co trong lib dom

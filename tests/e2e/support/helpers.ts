@@ -88,6 +88,12 @@ export async function seedStudent(name: string, passwordHash = STUDENT_HASH): Pr
   await seed("student_accounts", [{ username_key: key, display_name: cleanDisplayName(name), password_hash: passwordHash, is_locked: false }]);
 }
 
+// Ve dang nhap cua hoc sinh dang mo trong trang (de goi thang API trong test)
+export async function studentHeaders(page: Page): Promise<Record<string, string>> {
+  const token = await page.evaluate(() => sessionStorage.getItem("safe_exam_student_token"));
+  return token ? { "X-Student-Token": token } : {};
+}
+
 export async function loginStudent(page: Page, name: string): Promise<void> {
   await seedStudent(name);
   await page.goto("/index.html");

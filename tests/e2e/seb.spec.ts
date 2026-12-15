@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { APP_URL, PROCTOR_PASSWORD } from "./support/env.ts";
 import { FULL_EXAM, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam, examMenu } from "./support/helpers.ts";
+import { acceptDialogs, answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, submitExam, examMenu, studentHeaders } from "./support/helpers.ts";
 
 // SEB that chay toan man hinh: cua so = man hinh
 const SEB_SCREEN = { viewport: { width: 1280, height: 720 }, screen: { width: 1280, height: 720 } };
@@ -50,7 +50,7 @@ test("trình duyệt thường: đề bắt buộc SEB chỉ có nút mở bằn
   await expect(card.getByRole("button", { name: "Vào làm bài" })).toHaveCount(0);
 
   // Goi thang API cung bi chan (khong chi an nut)
-  const res = await request.get(`/api/exam?id=${examId}&student=hs_trinh_duyet`);
+  const res = await request.get(`/api/exam?id=${examId}&student=hs_trinh_duyet`, { headers: await studentHeaders(page) });
   expect(res.status()).toBe(403);
   expect(await res.json()).toMatchObject({ needsSeb: true });
 });

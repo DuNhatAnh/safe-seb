@@ -21,6 +21,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- Bảo mật: server lấy tên học sinh từ phiên đăng nhập, không xem / nộp bài thay người khác được. Phiên hết hạn giữa lúc thi → đăng nhập lại ngay trong trang, bài vẫn giữ.
 - **Học sinh đăng nhập bằng tên + mật khẩu** (admin cấp ở trang Học sinh). Sai 5 lần tạm khoá 5 phút.
 - Admin: trang **Học sinh** quản lý tài khoản học sinh (thêm, nhập danh sách, đặt lại mật khẩu, khoá, xoá). Có sẵn tài khoản Nguyên Nguyền và anh123.
 - Admin: modal chi tiết bài làm to hơn, **kéo thanh giữa để đổi độ rộng 2 cột**, nút **Phóng to nhật ký** để xem nhật ký thao tác cả màn hình.

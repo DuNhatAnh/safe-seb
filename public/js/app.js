@@ -203,7 +203,20 @@ const ADMIN_TOKEN_KEY = "safe_exam_admin_token";
 // Ve dang nhap cua hoc sinh (trang dang nhap luu): server lay ten thi sinh tu ve nay
 const STUDENT_TOKEN_KEY = "safe_exam_student_token";
 
-async function apiRequest(route, { method = "GET", query = null, body = null, headers: extraHeaders = {} } = {}) {
+async function apiRequest(route, options = {}) {
+  try {
+    return await apiRequestOnce(route, options);
+  } catch (err) {
+    // Trang thi sinh: ve dang nhap het han / chua co -> dang nhap lai ngay trong trang (khong roi trang), roi gui lai 1 lan
+    if (err.status === 401 && err.data && err.data.needsLogin && typeof window !== "undefined" &&
+      typeof window.requestStudentRelogin === "function" && await window.requestStudentRelogin()) {
+      return await apiRequestOnce(route, options);
+    }
+    throw err;
+  }
+}
+
+async function apiRequestOnce(route, { method = "GET", query = null, body = null, headers: extraHeaders = {} } = {}) {
   const qs = query ? "?" + new URLSearchParams(query).toString() : "";
   /** @type {Record<string, string>} */
   const headers = { "Content-Type": "application/json", ...extraHeaders };

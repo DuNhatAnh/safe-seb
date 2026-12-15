@@ -2,7 +2,7 @@
 // -> "Hoan thanh tu luan" -> admin thay ket qua cuoi + anh. Han nop anh = het gio + 5 phut.
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_EXAM, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed } from "./support/helpers.ts";
+import { answerCurrent, dbState, loginAdmin, loginStudent, resetDb, seed, studentHeaders } from "./support/helpers.ts";
 import { APP_URL } from "./support/env.ts";
 
 // Anh PNG 1x1 hop le (trinh duyet doc duoc -> nen lai thanh JPEG truoc khi gui)
@@ -126,6 +126,7 @@ test("ngoài bài thi: thẻ đề / lịch sử báo chưa nộp ảnh và mở
   // Server cung chan (khong chi an nut)
   const [old] = (await dbState()).exam_results;
   const res = await request.post(`${APP_URL}/api/essay-photos/upload`, {
+    headers: await studentHeaders(page),
     data: { result_id: old.id, student: "hs_ngoai", image: `data:image/png;base64,${PNG.toString("base64")}` }
   });
   expect(res.status()).toBe(403);

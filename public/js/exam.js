@@ -26,7 +26,10 @@ let loggedInputs = {};      // { [questionIndex]: gia tri o nhap da ghi log gan 
 // Khoi tao khi tai trang
 window.addEventListener("DOMContentLoaded", () => {
   const urlParams = new URLSearchParams(window.location.search);
-  currentStudent = (urlParams.get("user") || "").trim();
+  // Ten do server tra luc dang nhap (dung voi ve dang nhap); trang mo kieu cu chi co ?user=
+  let savedName = "";
+  try { savedName = sessionStorage.getItem("safe_exam_student_name") || ""; } catch (_) { }
+  currentStudent = (savedName || urlParams.get("user") || "").trim();
   if (!currentStudent) {
     window.location.href = "index.html";
     return;
@@ -74,6 +77,64 @@ function showWelcomeOnce() {
     return;
   }
   openModal("welcomeModal");
+}
+
+// =================================================== DANG NHAP LAI TRONG TRANG
+// apiRequest (app.js) goi khi server bao 401 { needsLogin }: hien modal, tra ve true neu dang nhap lai thanh cong.
+// Nhieu yeu cau loi cung luc dung chung 1 lan hoi.
+let reloginWaiter = null;
+window.requestStudentRelogin = () => {
+  if (reloginWaiter) return reloginWaiter.promise;
+  let resolve;
+  const promise = new Promise(r => { resolve = r; });
+  reloginWaiter = { promise, resolve };
+  document.getElementById("reloginName").textContent = currentStudent;
+  document.getElementById("reloginPassword").value = "";
+  document.getElementById("reloginError").style.display = "none";
+  document.getElementById("reloginModal").style.display = "flex";
+  setTimeout(() => document.getElementById("reloginPassword").focus(), 0);
+  return promise;
+};
+
+function finishRelogin(ok) {
+  document.getElementById("reloginModal").style.display = "none";
+  const waiter = reloginWaiter;
+  reloginWaiter = null;
+  if (waiter) waiter.resolve(ok);
+}
+
+function cancelRelogin() {
+  finishRelogin(false);
+}
+
+const normalizeName = n => String(n || "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+
+async function submitRelogin(e) {
+  e.preventDefault();
+  const err = document.getElementById("reloginError");
+  const btn = document.getElementById("btnRelogin");
+  const password = document.getElementById("reloginPassword").value.trim();
+  const fail = msg => { err.textContent = msg; err.style.display = "block"; };
+  if (!password) return fail("Nhập mật khẩu.");
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/student-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ student: currentStudent, password })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.token) throw new Error(data.error || `Không đăng nhập được (${res.status})`);
+    if (normalizeName(data.student) !== normalizeName(currentStudent)) throw new Error("Không đúng tài khoản đang làm bài.");
+    sessionStorage.setItem(STUDENT_TOKEN_KEY, data.token);
+    sessionStorage.setItem("safe_exam_student_name", data.student);
+    finishRelogin(true);
+  } catch (ex) {
+    document.getElementById("reloginPassword").value = "";
+    fail(ex.message || "Không kết nối được máy chủ.");
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function logoutStudent() {
@@ -291,7 +352,8 @@ async function loadExamPage(page) {
   } catch (err) {
     console.error("Lỗi khi tải danh sách đề thi:", err);
     // Web thuong, tai khoan khong duoc phep (vd mo thang exam.html?user=...): ve trang dang nhap
-    if (err.status === 403 && err.data && err.data.needsApp) {
+    // Chua dang nhap / het phien ma bam Huy o modal dang nhap lai: cung hien nut ve trang dang nhap
+    if ((err.status === 403 && err.data && err.data.needsApp) || (err.status === 401 && err.data && err.data.needsLogin)) {
       pager.innerHTML = "";
       container.innerHTML = `<div class="card alert-box alert-danger" id="needsAppBox">${escapeHtml(err.message)}
         <div style="margin-top:10px"><a class="btn btn-primary" href="index.html">Về trang đăng nhập</a></div></div>`;

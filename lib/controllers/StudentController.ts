@@ -6,6 +6,7 @@ import type { ProctorService } from "../services/ProctorService.ts";
 import type { AppDownloadService } from "../services/AppDownloadService.ts";
 import type { SebConfigService } from "../services/SebConfigService.ts";
 import type { SubmissionService } from "../services/SubmissionService.ts";
+import { UnauthorizedError } from "../errors.ts";
 import { cleanString } from "../utils/input.ts";
 import { APP_VERSION } from "../version.ts";
 import type { VersionService } from "../services/VersionService.ts";
@@ -59,6 +60,15 @@ export class StudentController {
     return { ...access, student, token: this.authService.issueStudentToken(student) };
   }
 
+  // Ten thi sinh LAY TU VE DANG NHAP (header X-Student-Token), khong tin ten client gui (?student= / body).
+  // Khong co / sai / het han ve -> 401 { needsLogin: true }. Khong cau hinh dang nhap (test cu) -> dung ten client gui.
+  private studentOf(req: RouteContext["req"], claimed: unknown): string {
+    if (!this.authService) return cleanString(claimed);
+    const student = this.authService.studentFromToken(StudentController.header(req.headers["x-student-token"]));
+    if (!student) throw new UnauthorizedError("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.", { needsLogin: true });
+    return student;
+  }
+
   register(router: Router): void {
     router
       // Phien ban dang chay (hien o cuoi trang) + phien ban app Android toi thieu (app cu -> yeu cau tai ban moi)
@@ -72,35 +82,35 @@ export class StudentController {
       // Dang nhap hoc sinh: truoc het kiem tra noi duoc phep (web thuong chi tai khoan duoc phep -> 403 needsApp;
       // app / SEB cho moi nguoi), roi kiem tra ten + mat khau -> { via, student (ten hien thi), token (ve dang nhap) }
       .post("student-login", ({ body, client, ip }) => this.studentLogin(body, client, ip))
-      .get("exams", ({ query, client }) => this.examService.listExams({
-        q: query.get("q"), page: query.get("page"), size: query.get("size"), student: query.get("student"), resume: query.get("resume"), subject: query.get("subject")
+      .get("exams", ({ req, query, client }) => this.examService.listExams({
+        q: query.get("q"), page: query.get("page"), size: query.get("size"), student: this.studentOf(req, query.get("student")), resume: query.get("resume"), subject: query.get("subject")
       }, client))
       // Mat khau vao de / ve vao de gui qua header (khong de trong URL de khong luu vao log)
-      .get("exam", ({ req, query, client, ip }) => this.examService.getExamForStudent(query.get("id"), cleanString(query.get("student")), client, {
+      .get("exam", ({ req, query, client, ip }) => this.examService.getExamForStudent(query.get("id"), this.studentOf(req, query.get("student")), client, {
         password: StudentController.header(req.headers["x-exam-password"]),
         token: StudentController.header(req.headers["x-exam-entry"]),
         attemptTicket: StudentController.header(req.headers["x-exam-attempt"]),
         submissionKey: StudentController.header(req.headers["x-exam-submission"]),
         ip
       }))
-      .get("history", ({ query }) => this.submissionService.history(query.get("student"), query.get("page"), query.get("size"), query.get("exam_id")))
-      .post("submit", ({ body, client }) => this.submissionService.submit(body, client))
-      .post("proctor-exit", ({ body, ip }) => this.proctorService.authorizeExit(body, ip))
+      .get("history", ({ req, query }) => this.submissionService.history(this.studentOf(req, query.get("student")), query.get("page"), query.get("size"), query.get("exam_id")))
+      .post("submit", ({ req, body, client }) => this.submissionService.submit({ ...body, student_name: this.studentOf(req, body.student_name) }, client))
+      .post("proctor-exit", ({ req, body, ip }) => this.proctorService.authorizeExit({ ...body, student_name: this.studentOf(req, body.student_name) }, ip))
       // File cau hinh SEB cua de (cong khai: SEB tai qua link sebs://)
       .get("seb-config", async ({ query, client }) => new RawResponse(
         await this.sebConfigService.configFile(query.get("exam_id"), client.origin),
         { "Content-Type": "application/seb", "Content-Disposition": `attachment; filename="safe-exam-de-${Number(query.get("exam_id"))}.seb"` }
       ))
-      .post("retake", ({ body, ip }) => this.proctorService.grantRetake(body, ip));
+      .post("retake", ({ req, body, ip }) => this.proctorService.grantRetake({ ...body, student_name: this.studentOf(req, body.student_name) }, ip));
 
     // Anh bai tu luan (sau khi nop): trang thai nhieu bai, chi tiet 1 bai, tai len / xoa 1 anh, hoan thanh
     const essay = this.essayPhotoService;
     if (!essay) return;
     router
-      .get("essay-status", ({ query }) => essay.statuses(query.get("student"), query.get("ids")))
-      .get("essay-photos", ({ query }) => essay.detail(query.get("result_id"), query.get("student")))
-      .post("essay-photos/upload", ({ body }) => essay.upload(body))
-      .post("essay-photos/delete", ({ body }) => essay.removePhoto(body))
-      .post("essay-photos/complete", ({ body }) => essay.complete(body));
+      .get("essay-status", ({ req, query }) => essay.statuses(this.studentOf(req, query.get("student")), query.get("ids")))
+      .get("essay-photos", ({ req, query }) => essay.detail(query.get("result_id"), this.studentOf(req, query.get("student"))))
+      .post("essay-photos/upload", ({ req, body }) => essay.upload({ ...body, student: this.studentOf(req, body.student) }))
+      .post("essay-photos/delete", ({ req, body }) => essay.removePhoto({ ...body, student: this.studentOf(req, body.student) }))
+      .post("essay-photos/complete", ({ req, body }) => essay.complete({ ...body, student: this.studentOf(req, body.student) }));
   }
 }
