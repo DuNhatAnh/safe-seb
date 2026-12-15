@@ -1,5 +1,5 @@
 // API cong khai cho thi sinh: chi doi HTTP <-> service, khong chua nghiep vu
-import { RawResponse, type Router } from "../http/Router.ts";
+import { RawResponse, type RouteContext, type Router } from "../http/Router.ts";
 import type { EssayPhotoService } from "../services/EssayPhotoService.ts";
 import type { ExamService } from "../services/ExamService.ts";
 import type { ProctorService } from "../services/ProctorService.ts";
@@ -9,6 +9,8 @@ import type { SubmissionService } from "../services/SubmissionService.ts";
 import { cleanString } from "../utils/input.ts";
 import { APP_VERSION } from "../version.ts";
 import type { VersionService } from "../services/VersionService.ts";
+import type { AuthService } from "../services/AuthService.ts";
+import type { StudentAccountService } from "../services/StudentAccountService.ts";
 
 export interface StudentControllerDeps {
   examService: ExamService;
@@ -18,6 +20,9 @@ export interface StudentControllerDeps {
   appDownloadService?: AppDownloadService;
   versionService?: VersionService;
   essayPhotoService?: EssayPhotoService;
+  // Dang nhap hoc sinh bang ten + mat khau -> ve dang nhap (khong truyen = chi kiem tra noi duoc phep, test cu)
+  authService?: AuthService;
+  studentAccountService?: StudentAccountService;
 }
 
 export class StudentController {
@@ -28,8 +33,12 @@ export class StudentController {
   private readonly appDownloadService?: AppDownloadService;
   private readonly versionService?: VersionService;
   private readonly essayPhotoService?: EssayPhotoService;
+  private readonly authService?: AuthService;
+  private readonly studentAccountService?: StudentAccountService;
 
-  constructor({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService, essayPhotoService }: StudentControllerDeps) {
+  constructor({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService, essayPhotoService, authService, studentAccountService }: StudentControllerDeps) {
+    this.authService = authService;
+    this.studentAccountService = studentAccountService;
     this.essayPhotoService = essayPhotoService;
     this.versionService = versionService;
     this.appDownloadService = appDownloadService;
@@ -43,6 +52,13 @@ export class StudentController {
     return (Array.isArray(v) ? v[0] : v) || undefined;
   }
 
+  private async studentLogin(body: RouteContext["body"], client: RouteContext["client"], ip: string): Promise<object> {
+    const access = this.examService.checkStudentAccess(body.student, client);
+    if (!this.authService || !this.studentAccountService) return access;
+    const { student } = await this.studentAccountService.verifyLogin(body.student, body.password, ip);
+    return { ...access, student, token: this.authService.issueStudentToken(student) };
+  }
+
   register(router: Router): void {
     router
       // Phien ban dang chay (hien o cuoi trang) + phien ban app Android toi thieu (app cu -> yeu cau tai ban moi)
@@ -53,8 +69,9 @@ export class StudentController {
       .get("app-download", async () => RawResponse.redirect(
         this.appDownloadService ? await this.appDownloadService.latestUrl() : "https://github.com/DuNhatAnh/safe-seb/releases/download/apk-latest/safe-exam.apk"
       ))
-      // Trang dang nhap hoi truoc: web thuong chi cho tai khoan duoc phep (403 needsApp), app / SEB cho moi nguoi
-      .post("student-login", ({ body, client }) => this.examService.checkStudentAccess((body as { student?: unknown } | null)?.student, client))
+      // Dang nhap hoc sinh: truoc het kiem tra noi duoc phep (web thuong chi tai khoan duoc phep -> 403 needsApp;
+      // app / SEB cho moi nguoi), roi kiem tra ten + mat khau -> { via, student (ten hien thi), token (ve dang nhap) }
+      .post("student-login", ({ body, client, ip }) => this.studentLogin(body, client, ip))
       .get("exams", ({ query, client }) => this.examService.listExams({
         q: query.get("q"), page: query.get("page"), size: query.get("size"), student: query.get("student"), resume: query.get("resume"), subject: query.get("subject")
       }, client))

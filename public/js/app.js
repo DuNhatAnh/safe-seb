@@ -200,6 +200,8 @@ function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
 // 8. Goi API cua server (lib/api.js). Trinh duyet KHONG giu khoa Supabase hay mat khau nao.
 const ADMIN_TOKEN_KEY = "safe_exam_admin_token";
+// Ve dang nhap cua hoc sinh (trang dang nhap luu): server lay ten thi sinh tu ve nay
+const STUDENT_TOKEN_KEY = "safe_exam_student_token";
 
 async function apiRequest(route, { method = "GET", query = null, body = null, headers: extraHeaders = {} } = {}) {
   const qs = query ? "?" + new URLSearchParams(query).toString() : "";
@@ -207,6 +209,8 @@ async function apiRequest(route, { method = "GET", query = null, body = null, he
   const headers = { "Content-Type": "application/json", ...extraHeaders };
   const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
   if (token) headers.Authorization = `Bearer ${token}`;
+  const studentToken = sessionStorage.getItem(STUDENT_TOKEN_KEY);
+  if (studentToken) headers["X-Student-Token"] = studentToken;
 
   const response = await fetch(`/api/${route}${qs}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const text = await response.text();

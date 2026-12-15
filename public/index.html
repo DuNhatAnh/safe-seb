@@ -30,9 +30,9 @@
             required autofocus>
         </div>
 
-        <!-- O nhap mat khau: Chi hien thi khi la admin o buoc 2 -->
-        <div id="passwordGroup" class="form-group" style="display: none; margin-top: 16px;">
-          <label class="form-label sr-only" for="password">Mật khẩu quản trị</label>
+        <!-- Mat khau: hoc sinh (admin cap o trang Hoc sinh) va quan tri -->
+        <div id="passwordGroup" class="form-group" style="margin-top: 16px;">
+          <label class="form-label sr-only" for="password">Mật khẩu</label>
           <input type="password" id="password" class="form-control" placeholder="Mật khẩu"
             autocomplete="current-password">
         </div>
@@ -134,12 +134,10 @@
 
   <script>
     const usernameInput = document.getElementById('username');
-    const passwordGroup = document.getElementById('passwordGroup');
     const passwordInput = document.getElementById('password');
     const submitBtn = document.getElementById('submitBtn');
     const errorBox = document.getElementById('loginErrorBox');
 
-    let currentStep = 'user'; // 'user' | 'admin'
 
     function showError(msg) {
       errorBox.textContent = msg;
@@ -151,34 +149,36 @@
       errorBox.style.display = 'none';
     }
 
-    // Neu sua o tai khoan khi dang o step admin -> reset ve step user
-    usernameInput.addEventListener('input', () => {
-      hideError();
-      if (currentStep === 'admin') {
-        currentStep = 'user';
-        passwordGroup.style.display = 'none';
-        passwordInput.value = '';
-      }
-    });
+    // Ve trang dang nhap (dang xuat / mo lai app) = het phien hoc sinh: phai nhap lai ten + mat khau
+    try {
+      sessionStorage.removeItem('safe_exam_student_token');
+      sessionStorage.removeItem('safe_exam_student_name');
+    } catch (_) { }
 
-    // Hoi server: { via: 'app' | 'seb' | 'account' | 'open' } hoac 403 { needsApp }.
+    usernameInput.addEventListener('input', hideError);
+    passwordInput.addEventListener('input', hideError);
+
+    // Hoi server: kiem tra noi duoc phep (web thuong chi tai khoan duoc phep -> 403 { needsApp }) roi ten + mat khau.
+    // Dung -> { via, student (ten hien thi), token (ve dang nhap, gui kem moi API qua header X-Student-Token) }.
     // Trinh duyet trong Zalo / Facebook cung la WebView (server tuong la app) -> chi app that moi co KioskBridge.
-    async function canStudentLogin(user) {
+    async function studentLogin(user, pass) {
       submitBtn.disabled = true;
       try {
         const res = await fetch('/api/student-login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ student: user })
+          body: JSON.stringify({ student: user, password: pass })
         });
         const data = await res.json().catch(() => ({}));
-        if (res.status === 403 && data.needsApp) { showAppRequired(data.error); return false; }
+        if (res.status === 403 && data.needsApp) { showAppRequired(data.error); return null; }
         if (!res.ok) throw new Error(data.error || 'Không đăng nhập được (' + res.status + ')');
-        if (data.via === 'app' && !window.KioskBridge) { showAppRequired('Hãy mở bằng app OWL SEB để làm bài (không dùng trình duyệt trong Zalo / Facebook).'); return false; }
-        return true;
+        if (data.via === 'app' && !window.KioskBridge) { showAppRequired('Hãy mở bằng app OWL SEB để làm bài (không dùng trình duyệt trong Zalo / Facebook).'); return null; }
+        return data;
       } catch (err) {
         showError(err.message || 'Không kết nối được máy chủ.');
-        return false;
+        passwordInput.value = '';
+        passwordInput.focus();
+        return null;
       } finally {
         submitBtn.disabled = false;
       }
@@ -195,40 +195,20 @@
       hideError();
 
       const user = usernameInput.value.trim();
+      const pass = passwordInput.value.trim();
       if (!user) {
         showError('Nhập tên tài khoản.');
         usernameInput.focus();
         return;
       }
-
-      // Buoc 1: Kiem tra ten tai khoan
-      if (currentStep === 'user') {
-        if (user.toLowerCase() === 'admin') {
-          currentStep = 'admin';
-          passwordGroup.style.display = 'block';
-          passwordInput.value = '';
-          passwordInput.focus();
-          return;
-        }
-
-        // Web thuong chi cho tai khoan duoc phep; hoc sinh phai dung app Android / Safe Exam Browser
-        if (!(await canStudentLogin(user))) return;
-        // Thi sinh vao thang phong thi; trang de thi hien loi nhan chao 1 lan sau moi lan dang nhap
-        try { sessionStorage.setItem('welcomePending', '1'); } catch (_) { }
-        window.location.href = `exam.html?user=${encodeURIComponent(user)}`;
+      if (!pass) {
+        showError('Nhập mật khẩu.');
+        passwordInput.focus();
         return;
       }
 
-      // Buoc 2: Xac thuc mat khau admin
-      if (currentStep === 'admin') {
-        const pass = passwordInput.value.trim();
-        if (!pass) {
-          showError('Nhập mật khẩu quản trị.');
-          passwordInput.focus();
-          return;
-        }
-
-        // Mat khau chi server biet (bien moi truong ADMIN_PASSWORD); server tra token co han 12 gio
+      // Quan tri: mat khau chi server biet (bien moi truong ADMIN_PASSWORD); server tra token co han 12 gio
+      if (user.toLowerCase() === 'admin') {
         try {
           const res = await fetch('/api/admin/login', {
             method: 'POST',
@@ -244,7 +224,20 @@
           passwordInput.value = '';
           passwordInput.focus();
         }
+        return;
       }
+
+      // Hoc sinh: ten + mat khau admin cap; app Android / Safe Exam Browser (web thuong chi tai khoan duoc phep)
+      const data = await studentLogin(user, pass);
+      if (!data) return;
+      const student = data.student || user;
+      try {
+        if (data.token) sessionStorage.setItem('safe_exam_student_token', data.token);
+        sessionStorage.setItem('safe_exam_student_name', student);
+        // Trang de thi hien loi nhan chao 1 lan sau moi lan dang nhap
+        sessionStorage.setItem('welcomePending', '1');
+      } catch (_) { }
+      window.location.href = `exam.html?user=${encodeURIComponent(student)}`;
     }
   </script>
   <div class="app-version"></div>

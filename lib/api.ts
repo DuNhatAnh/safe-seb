@@ -69,7 +69,7 @@ export function createApi({ config = new Config(), fetchImpl }: CreateApiOptions
   const router = new Router();
   const appDownloadService = new AppDownloadService({ repo: process.env.APP_RELEASE_REPO || undefined });
   const versionService = new VersionService({ db, latestApkVersion: () => appDownloadService.latestVersion() });
-  new StudentController({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService, essayPhotoService }).register(router);
+  new StudentController({ examService, submissionService, proctorService, sebConfigService, appDownloadService, versionService, essayPhotoService, authService, studentAccountService }).register(router);
   new AdminController({ authService, adminDataService, proctorCodeService, sebConfigService, entryPasswordService, essayPhotoService, studentAccountService }).register(router);
   return router;
 }

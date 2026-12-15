@@ -13,6 +13,7 @@ test("web: tài khoản không được phép bị chặn ngay ở trang đăng 
   await page.route("**/api/student-login", route => route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: BLOCK_MSG, needsApp: true }) }));
   await page.goto("/index.html");
   await page.locator("#username").fill("hocsinh1");
+  await page.locator("#password").fill("1234");
   await page.locator("#submitBtn").click();
   await expect(page.locator("#loginErrorBox")).toContainText(BLOCK_MSG);
   await expect(page).toHaveURL(/index\.html/);
@@ -23,6 +24,7 @@ test("server báo 'app' nhưng không có KioskBridge (trình duyệt trong Zalo
   await page.route("**/api/student-login", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ via: "app" }) }));
   await page.goto("/index.html");
   await page.locator("#username").fill("hocsinh1");
+  await page.locator("#password").fill("1234");
   await page.locator("#submitBtn").click();
   await expect(page.locator("#loginErrorBox")).toContainText("app OWL SEB");
   await expect(page).toHaveURL(/index\.html/);

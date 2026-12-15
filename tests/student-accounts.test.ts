@@ -109,3 +109,25 @@ test("admin: danh sách phân trang + tìm; đặt lại mật khẩu; xoá", as
   await assert.rejects(service.setLocked("abc", true), status(400));
   await assert.rejects(service.setLocked(1, "yes"), status(400));
 });
+
+test("vé học sinh: ký HMAC, mang tên hiển thị, hết hạn sau 24 giờ, sửa vé / vé admin không thành vé học sinh", async () => {
+  const { AuthService, STUDENT_TOKEN_TTL_MS } = await import("../lib/services/AuthService.ts");
+  const { Config } = await import("../lib/config.ts");
+  let now = 1_000_000;
+  const auth = new AuthService({ config: new Config({ SESSION_SECRET: "s", ADMIN_PASSWORD: "admin-pass" }), limiter: new RateLimiter(), now: () => now });
+  const token = auth.issueStudentToken("Nguyên Nguyền");
+  assert.equal(auth.studentFromToken(token), "Nguyên Nguyền");
+  // Ve hoc sinh khong qua duoc assertAdmin
+  assert.throws(() => auth.assertAdmin(`Bearer ${token}`), (e: AppError) => e.status === 401);
+  // Ve admin khong phai ve hoc sinh
+  const { token: adminToken } = auth.login("admin-pass", "ip");
+  assert.equal(auth.studentFromToken(adminToken), null);
+  // Sua ten trong ve -> chu ky sai
+  const [, sig] = token.split(".");
+  const forged = Buffer.from(JSON.stringify({ role: "student", sub: "Người khác", exp: now + 1000 })).toString("base64url");
+  assert.equal(auth.studentFromToken(`${forged}.${sig}`), null);
+  assert.equal(auth.studentFromToken(undefined), null);
+  assert.equal(auth.studentFromToken("rac"), null);
+  now += STUDENT_TOKEN_TTL_MS + 1;
+  assert.equal(auth.studentFromToken(token), null);
+});

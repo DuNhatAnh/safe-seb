@@ -150,6 +150,8 @@ Giao diện thí sinh (`exam.html`) được thiết kế tối ưu kép: Hoạt
 ### 3.0. Đăng nhập thí sinh: nơi được phép
 - **App Android** (WebView, User-Agent có `; wv)`) và **Safe Exam Browser** (`SEB/x.y`): mọi tên tài khoản.
 - **Trình duyệt web thường**: chỉ `admin` (trang quản trị) và các tài khoản trong biến `WEB_STUDENT_ACCOUNTS` (mặc định `anh123`, để giáo viên thử; nhiều tên cách nhau dấu phẩy, không phân biệt hoa / thường).
+- Học sinh đăng nhập bằng **tên + mật khẩu** (tài khoản admin cấp, xem 2.1b). Trang đăng nhập 1 bước: ô tên + ô mật khẩu luôn hiện; tên `admin` → đăng nhập quản trị, tên khác → `POST /api/student-login { student, password }`.
+- Server kiểm tra **nơi được phép trước** (403 `needsApp` như dưới), rồi tên + mật khẩu: sai → 401 "Sai tên tài khoản hoặc mật khẩu" (sai 5 lần / tài khoản tạm khoá 5 phút, dùng chung giới hạn theo IP với ô mật khẩu đề); tài khoản bị khoá → 401. Đúng → `{ via, student (tên hiển thị), token }`: **vé đăng nhập** ký HMAC (`SESSION_SECRET`, vai trò `student`, hạn 24 giờ), lưu `sessionStorage` (`safe_exam_student_token`), gửi kèm mọi API qua header `X-Student-Token`. Vé học sinh không dùng được cho API quản trị. Mở lại trang đăng nhập (đăng xuất) là xoá vé.
 - Trang đăng nhập gọi `POST /api/student-login` trước khi vào; bị chặn → 403 `{ needsApp: true }`, hiện lời nhắn dùng app / SEB (máy Android hiện link tải app). Server trả `via: "app"` mà trang không có `KioskBridge` (trình duyệt trong Zalo / Facebook) → cũng chặn.
 - `GET /api/exams` và `GET /api/exam` kiểm tra lại cùng luật (mở thẳng `exam.html?user=...` vẫn bị chặn). **Nộp bài không bị chặn** (không mất bài đang làm).
 - Kiểm tra theo User-Agent: mức cơ bản, công cụ chuyên dụng giả mạo được. iPhone / iPad chưa có app → dùng Safe Exam Browser.

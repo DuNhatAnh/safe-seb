@@ -1,4 +1,6 @@
 // Dang nhap admin + token ky HMAC: "<payload base64url>.<chu ky base64url>"
+// Cung kieu token cho hoc sinh (role "student", sub = ten hien thi): ve dang nhap, server lay ten thi sinh tu day.
+// Token hoc sinh khong dung duoc cho API admin (assertAdmin kiem role).
 import crypto from "node:crypto";
 import type { Config } from "../config.ts";
 import { UnauthorizedError } from "../errors.ts";
@@ -7,10 +9,13 @@ import { secureCompare } from "../security/secureCompare.ts";
 import { cleanString } from "../utils/input.ts";
 
 const TOKEN_TTL_MS = 12 * 3600 * 1000;
+// Hoc sinh: 24 gio (ca thi dai + nop anh tu luan sau do khong bi het han giua chung)
+export const STUDENT_TOKEN_TTL_MS = 24 * 3600 * 1000;
 
 export interface TokenPayload {
-  role: "admin";
+  role: "admin" | "student";
   exp: number;
+  sub?: string; // hoc sinh: ten hien thi
 }
 
 export interface AuthServiceDeps {
@@ -50,6 +55,17 @@ export class AuthService {
     return payload;
   }
 
+  // Ve dang nhap cua hoc sinh (sau khi dung ten + mat khau)
+  issueStudentToken(student: string): string {
+    return this.sign({ role: "student", sub: student, exp: this.now() + STUDENT_TOKEN_TTL_MS });
+  }
+
+  // Ten hoc sinh trong ve hop le, khong thi null
+  studentFromToken(token: string | undefined): string | null {
+    const payload = token ? this.verify(token) : null;
+    return payload?.role === "student" && payload.sub ? payload.sub : null;
+  }
+
   sign(payload: TokenPayload): string {
     const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
     return `${body}.${this.signature(body)}`;
@@ -60,9 +76,10 @@ export class AuthService {
     if (!body || !sig || !secureCompare(sig, this.signature(body))) return null;
     try {
       const payload = JSON.parse(Buffer.from(body, "base64url").toString()) as Partial<TokenPayload>;
-      return payload.role === "admin" && typeof payload.exp === "number" && payload.exp > this.now()
-        ? { role: payload.role, exp: payload.exp }
-        : null;
+      if (typeof payload.exp !== "number" || payload.exp <= this.now()) return null;
+      if (payload.role === "admin") return { role: "admin", exp: payload.exp };
+      if (payload.role === "student" && typeof payload.sub === "string" && payload.sub) return { role: "student", exp: payload.exp, sub: payload.sub };
+      return null;
     } catch {
       return null;
     }

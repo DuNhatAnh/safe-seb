@@ -1,8 +1,8 @@
 // Chuc nang quan trong 2: hoc sinh lam de va nop bai
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { FULL_EXAM, FULL_EXAM_CODE, FULL_EXAM_RIGHT } from "./support/fixtures.ts";
-import { PROCTOR_PASSWORD } from "./support/env.ts";
-import { acceptDialogs, answerCurrent, dbState, leaveExam, loginStudent, resetDb, returnToExam, seed, updateRow, type StudentAnswer, submitExam } from "./support/helpers.ts";
+import { PROCTOR_PASSWORD, STUDENT_PASSWORD } from "./support/env.ts";
+import { acceptDialogs, answerCurrent, dbState, leaveExam, loginStudent, resetDb, returnToExam, seed, seedStudent, updateRow, type StudentAnswer, submitExam } from "./support/helpers.ts";
 
 let examId: number;
 
@@ -12,8 +12,10 @@ test.beforeEach(async () => {
 });
 
 test("đăng nhập: hiện lời nhắn 1 lần, bấm Đóng là tắt; tải lại trang không hiện lại; có nút Tải lại danh sách", async ({ page }) => {
+  await seedStudent("hs_chao");
   await page.goto("/index.html");
   await page.locator("#username").fill("hs_chao");
+  await page.locator("#password").fill(STUDENT_PASSWORD);
   await page.locator("#submitBtn").click();
   const modal = page.locator("#welcomeModal");
   await expect(modal).toBeVisible();

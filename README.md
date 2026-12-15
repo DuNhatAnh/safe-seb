@@ -12,7 +12,7 @@ Hệ thống thi trực tuyến: khoá máy khi thi, ghi log thao tác, lưu k�
 
 ## Đăng nhập
 
-- Học sinh: nhập tên bất kỳ, không cần mật khẩu. Chỉ làm bài được trong app Android hoặc Safe Exam Browser; trình duyệt thường chỉ cho tài khoản trong `WEB_STUDENT_ACCOUNTS`.
+- Học sinh: tên + mật khẩu do admin cấp ở trang **Học sinh** (có sẵn `Nguyên Nguyền` / `1201`, `anh123` / `123456`). Chỉ làm bài được trong app Android hoặc Safe Exam Browser; trình duyệt thường chỉ cho tài khoản trong `WEB_STUDENT_ACCOUNTS`.
 - Admin: tài khoản `admin`, mật khẩu là `ADMIN_PASSWORD` trên server.
 
 ## Chạy trên máy

@@ -6,3 +6,4 @@ export const MOCK_URL = `http://localhost:${MOCK_PORT}`;
 
 export const ADMIN_PASSWORD = "e2e-admin-pass";
 export const PROCTOR_PASSWORD = "e2e-proctor-pass";
+export const STUDENT_PASSWORD = "e2e-student-pass";

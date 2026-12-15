@@ -1,7 +1,8 @@
 /// <reference lib="dom" />  // page.evaluate() chay trong trinh duyet
 // Ham dung chung cho test giao dien
 import { expect, type Page } from "@playwright/test";
-import { ADMIN_PASSWORD, MOCK_URL } from "./env.ts";
+import { cleanDisplayName, hashStudentPassword, normalizeStudentName } from "../../../lib/security/studentPassword.ts";
+import { ADMIN_PASSWORD, MOCK_URL, STUDENT_PASSWORD } from "./env.ts";
 import { SERVICE_KEY } from "./mockSupabase.ts";
 
 type Row = Record<string, unknown>;
@@ -73,14 +74,25 @@ export async function submitExam(page: Page): Promise<void> {
 export async function loginAdmin(page: Page, password = ADMIN_PASSWORD): Promise<void> {
   await page.goto("/index.html");
   await page.locator("#username").fill("admin");
-  await page.locator("#submitBtn").click();
   await page.locator("#password").fill(password);
   await page.locator("#submitBtn").click();
 }
 
+// Tai khoan hoc sinh cho test (mat khau STUDENT_PASSWORD). Bam 1 lan cho moi test (scrypt cham).
+const STUDENT_HASH = hashStudentPassword(STUDENT_PASSWORD);
+export async function seedStudent(name: string, passwordHash = STUDENT_HASH): Promise<void> {
+  const key = normalizeStudentName(name);
+  const res = await fetch(`${MOCK_URL}/__test/state`);
+  const state = (await res.json()) as DbState;
+  if (state.student_accounts.some(r => r.username_key === key)) return;
+  await seed("student_accounts", [{ username_key: key, display_name: cleanDisplayName(name), password_hash: passwordHash, is_locked: false }]);
+}
+
 export async function loginStudent(page: Page, name: string): Promise<void> {
+  await seedStudent(name);
   await page.goto("/index.html");
   await page.locator("#username").fill(name);
+  await page.locator("#password").fill(STUDENT_PASSWORD);
   await page.locator("#submitBtn").click();
   await expect(page).toHaveURL(/exam\.html\?user=/);
   // Loi nhan sau khi dang nhap: dong lai truoc khi thao tac
