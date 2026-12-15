@@ -19,7 +19,7 @@ test("admin: nút ⋮ mở menu đủ thao tác; bấm ra ngoài / Esc là đón
   const menu = page.locator("#examActionMenu");
   await kebab.click();
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole("menuitem")).toHaveText(["Mật khẩu & cài đặt", "SEB · Safe Exam Browser", "✎ Sửa", "🚫 Ẩn đề", "Xoá"]);
+  await expect(menu.getByRole("menuitem")).toHaveText(["Mật khẩu & cài đặt", "📋 Xem lượt làm bài", "SEB · Safe Exam Browser", "✎ Sửa", "🚫 Ẩn đề", "Xoá"]);
   await page.locator("h1, h2, h3").first().click(); // bam ra ngoai
   await expect(menu).toBeHidden();
   await kebab.click();

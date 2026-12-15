@@ -21,6 +21,8 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- Admin: menu ⋮ của đề có **Xem lượt làm bài** → mở trang Kết quả chỉ của đề đó (mọi ngày).
+
 ## 2.1 · 2026-12-11
 
 - **Tự luận: điền kết quả cuối (bắt buộc), nộp xong chụp tối đa 3 ảnh bài làm** rồi bấm "Hoàn thành tự luận" (hạn: 7 phút sau khi bấm nộp bài; cảnh báo đỏ lúc vào đề, khi còn 10 phút và khi nộp). Admin xem kết quả cuối + ảnh khi chấm. Ảnh lưu 5 ngày gần nhất có ảnh. Chụp ảnh ngay trong app.

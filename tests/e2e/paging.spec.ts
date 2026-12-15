@@ -1,6 +1,6 @@
 // Phan trang phia server: danh sach de + lich su (3 / trang, moi nhat truoc), tim kiem; admin loc ket qua theo ngay
 import { expect, test } from "@playwright/test";
-import { acceptDialogs, dbState, loginAdmin, loginStudent, resetDb, seed } from "./support/helpers.ts";
+import { acceptDialogs, dbState, examMenu, loginAdmin, loginStudent, resetDb, seed } from "./support/helpers.ts";
 
 const LONG_TITLE = "Toán 11 - giữa kì I - THPT Lương Ngọc Quyến, Thái Nguyên (2024-2025) - Mã đề 101";
 
@@ -76,4 +76,30 @@ test("admin: kết quả mặc định lọc 3 ngày gần nhất; đổi ngày 
   await expect(rows).toHaveCount(3);
   await expect(page.locator("#resultsTableBody")).toContainText("dung_tuan_truoc");
   expect((await dbState()).exam_results).toHaveLength(4);
+});
+
+test("admin: menu ⋮ của đề → Xem lượt làm bài: mở Kết quả chỉ của đề đó, mọi ngày", async ({ page }) => {
+  acceptDialogs(page);
+  const [exam] = await seed("exams", [{ title: "Đề xem lượt", duration_minutes: 10, questions: [] }]);
+  const [other] = await seed("exams", [{ title: "Đề khác", duration_minutes: 10, questions: [] }]);
+  await seed("exam_results", [
+    { exam_id: exam.id, student_name: "luot_hom_nay", score: 8, answers: [], submitted_at: new Date().toISOString() },
+    { exam_id: exam.id, student_name: "luot_thang_truoc", score: 7, answers: [], submitted_at: "2026-01-02T03:00:00Z" },
+    { exam_id: other.id, student_name: "luot_de_khac", score: 5, answers: [], submitted_at: new Date().toISOString() }
+  ]);
+  await loginAdmin(page);
+  // Dang loc ten thi sinh khac truoc do -> bi xoa khi xem luot cua de
+  await page.locator('.sidebar-item[data-page="pageResults"]').click();
+  await page.locator("#filterStudent").fill("zzz");
+  await page.locator('.sidebar-item[data-page="pageCreate"]').click();
+
+  await examMenu(page, exam.id, "📋 Xem lượt làm bài");
+  await expect(page.locator("#pageResults")).toBeVisible();
+  await expect(page.locator("#filterExam")).toHaveValue(String(exam.id));
+  await expect(page.locator("#filterFrom")).toHaveValue("");
+  await expect(page.locator("#filterStudent")).toHaveValue("");
+  const rows = page.locator("#resultsTableBody tr");
+  await expect(rows).toHaveCount(2);
+  await expect(page.locator("#resultsTableBody")).toContainText("luot_thang_truoc");
+  await expect(page.locator("#resultsTableBody")).not.toContainText("luot_de_khac");
 });

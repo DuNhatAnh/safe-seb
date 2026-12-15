@@ -666,6 +666,7 @@ function openExamMenu(event, examId, hidden) {
   const item = (label, action, cls = "") => `<button type="button" role="menuitem" class="action-menu-item ${cls}" onclick="closeExamMenu(); ${action}">${label}</button>`;
   menu.innerHTML = [
     item(`${KEY_ICON} Mật khẩu &amp; cài đặt`, `showProctorCode(${examId})`),
+    item("📋 Xem lượt làm bài", `viewExamAttempts(${examId})`),
     item("SEB · Safe Exam Browser", `showSebSettings(${examId})`),
     item("✎ Sửa", `editExam(${examId})`),
     item(hidden ? "👁 Hiện đề" : "🚫 Ẩn đề", `setExamHidden(${examId}, ${!hidden})`),
@@ -1009,6 +1010,15 @@ function setFilterRange(fromOffset, toOffset, reload = true) {
   document.getElementById("filterFrom").value = fromOffset === null ? "" : localDateValue(fromOffset);
   document.getElementById("filterTo").value = toOffset === null ? "" : localDateValue(toOffset);
   if (reload) applyResultFilters();
+}
+
+// Menu ⋮ cua de -> trang Ket qua chi loc theo ma de nay, moi ngay (luot lam bai cu van hien)
+function viewExamAttempts(examId) {
+  document.getElementById("filterFrom").dataset.init = "1"; // khong ap bo loc mac dinh 3 ngay
+  setFilterRange(null, null, false);
+  document.getElementById("filterStudent").value = "";
+  document.getElementById("filterExam").value = String(examId);
+  showPage("pageResults");
 }
 
 function onResultFilterInput() {
