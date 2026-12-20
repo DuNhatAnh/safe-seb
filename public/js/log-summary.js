@@ -13,10 +13,50 @@ const SUMMARY_FAST_STREAK = 5;         // so cau lien tiep rat nhanh, khong doi 
 
 const ANSWER_LOG_TYPES = ["CHON_DAP_AN", "NHAP_DAP_AN"];
 const CHANGE_MARKERS = ["(đổi từ", "(trước:"];
+const AWAY_START_TYPES = ["MAT_TIEU_DIEM", "ROI_MAN_HINH"];
+const AWAY_ACTION_TYPES = ["CHON_DAP_AN", "NHAP_DAP_AN", "CHUYEN_CAU", "DANH_DAU", "BO_DANH_DAU", "KHOI_PHUC"];
+const AWAY_FINISH_TYPES = ["NOP_BAI", "HET_GIO", "THOAT_KHAN_CAP"];
 
 function summaryTime(log) {
   const t = Date.parse(log && log.timestamp);
   return Number.isFinite(t) ? t : null;
+}
+
+// Gop cac khoang roi bai chong lan va tim lan tra loi dau tien sau khi quay lai
+function mergeAwayPeriods(raw, answerEvents) {
+  const sorted = [...raw].sort((a, b) => a.from - b.from || a.to - b.to);
+  const merged = [];
+  for (const cur of sorted) {
+    const prev = merged[merged.length - 1];
+    if (prev && cur.from < prev.to) {
+      // Reload khi dang roi: QUAY_LAI chinh xac ghi de uoc luong cua KHOI_PHUC
+      if (!cur.estimated && prev.estimated && cur.from <= prev.from + 1500 && cur.to >= prev.to) {
+        prev.estimated = false;
+        if (cur.question) prev.question = cur.question;
+      } else {
+        prev.estimated = prev.estimated || cur.estimated;
+      }
+      if (cur.to >= prev.to) prev.unreturned = cur.unreturned;
+      prev.to = Math.max(prev.to, cur.to);
+      prev.question = prev.question ?? cur.question;
+    } else {
+      merged.push({ ...cur });
+    }
+  }
+  return merged.map((p, idx) => {
+    const nextFrom = idx + 1 < merged.length ? merged[idx + 1].from : Infinity;
+    const ans = !p.estimated && !p.unreturned ? answerEvents.find(a => a.t >= p.to && a.t < nextFrom) : null;
+    return {
+      from: p.from,
+      to: p.to,
+      ms: Math.max(0, p.to - p.from),
+      question: p.question ?? null,
+      estimated: !!p.estimated,
+      unreturned: !!p.unreturned,
+      firstAnswerAfterMs: ans ? ans.t - p.to : null,
+      firstAnswerQuestion: ans ? ans.q : null
+    };
+  });
 }
 
 // logs: action_logs cua bai; answers: mang answers da cham (moi phan tu co type, part) - dung de biet so cau + phan
@@ -40,6 +80,7 @@ function summarizeAttempt(logs, answers) {
     precise: list.some(l => l.type === "CHUYEN_CAU"),
     start: null, end: null, totalMs: 0,
     questions, parts: [], idleGaps: [], fastStreaks: [],
+    awayPeriods: [], awayTotalMs: 0, awayEstimated: false,
     firstAnswerAt: null, lastAnswerAt: null, afterLastAnswerMs: null
   };
   if (!list.length) return result;
@@ -50,6 +91,11 @@ function summarizeAttempt(logs, answers) {
   let prevTime = result.start;
   let ended = false;
   const firstAnswers = []; // { q, ms } lan tra loi dau tien cua moi cau, theo thu tu
+  const answerEvents = []; // { t, q } moi lan tra loi (de tinh thoi gian tra loi sau khi quay lai)
+  const rawAway = [];
+  let openAwayStart = null;
+  let openAwayQuestion = null;
+  let lastReturnTime = null;
   if (questions[0]) questions[0].visits = 1;
 
   const closeSegment = t => {
@@ -61,6 +107,40 @@ function summarizeAttempt(logs, answers) {
     const t = summaryTime(log);
     const gap = t - prevTime;
     if (gap > SUMMARY_IDLE_MS) result.idleGaps.push({ from: prevTime, to: t, ms: gap, beforeType: log.type });
+
+    if (AWAY_START_TYPES.includes(log.type)) {
+      if (openAwayStart === null) {
+        openAwayStart = t;
+        openAwayQuestion = Number.isInteger(log.question_index) ? log.question_index : (result.precise ? cur + 1 : null);
+      }
+    } else if (log.type === "QUAY_LAI") {
+      const hasSecs = log.selected_option !== null && log.selected_option !== undefined && Number.isFinite(Number(log.selected_option));
+      const unreturned = /chưa quay lại/i.test(String(log.detail || ""));
+      const q = Number.isInteger(log.question_index) ? log.question_index : openAwayQuestion;
+      if (openAwayStart !== null) {
+        rawAway.push({ from: openAwayStart, to: t, question: q, estimated: false, unreturned });
+        openAwayStart = null;
+        openAwayQuestion = null;
+        lastReturnTime = t;
+      } else if (hasSecs) {
+        const secs = Math.max(0, Number(log.selected_option));
+        let from = Math.max(result.start, t - secs * 1000);
+        // Hai lan roi < 2s: lan 2 bi luoc MAT_TIEU_DIEM, tranh giao nhau gia do lam tron giay
+        if (lastReturnTime !== null && t - lastReturnTime < 2000 && from <= lastReturnTime) from = lastReturnTime;
+        rawAway.push({ from, to: t, question: q, estimated: false, unreturned });
+        lastReturnTime = t;
+      }
+    } else if (openAwayStart !== null && (AWAY_ACTION_TYPES.includes(log.type) || AWAY_FINISH_TYPES.includes(log.type))) {
+      rawAway.push({
+        from: openAwayStart,
+        to: t,
+        question: openAwayQuestion,
+        estimated: true,
+        unreturned: AWAY_FINISH_TYPES.includes(log.type)
+      });
+      openAwayStart = null;
+      openAwayQuestion = null;
+    }
 
     if (log.type === "CHON_DE") {
       segStart = t;
@@ -78,6 +158,7 @@ function summarizeAttempt(logs, answers) {
         questions[to].visits++;
       }
     } else if (ANSWER_LOG_TYPES.includes(log.type) && Number.isInteger(log.question_index)) {
+      answerEvents.push({ t, q: log.question_index });
       const q = questions[log.question_index - 1];
       if (q) {
         q.answerEvents++;
@@ -104,6 +185,12 @@ function summarizeAttempt(logs, answers) {
     closeSegment(prevTime);
     result.end = prevTime;
   }
+  if (openAwayStart !== null) {
+    rawAway.push({ from: openAwayStart, to: result.end, question: openAwayQuestion, estimated: true, unreturned: true });
+  }
+  result.awayPeriods = mergeAwayPeriods(rawAway, answerEvents);
+  result.awayTotalMs = result.awayPeriods.reduce((sum, p) => sum + p.ms, 0);
+  result.awayEstimated = result.awayPeriods.some(p => p.estimated);
   result.totalMs = result.end - result.start;
   if (result.lastAnswerAt !== null) result.afterLastAnswerMs = result.end - result.lastAnswerAt;
 

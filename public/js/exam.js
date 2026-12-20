@@ -554,7 +554,15 @@ async function startExam(examId) {
     const lock = resume && draft.lock ? draft.lock : {};
     // strict = admin bat "Khoa bai khi roi trang" cho de nay (mac dinh tat: roi trang chi canh bao + ghi log)
     const strict = !!examDetail.lock_on_leave;
-    Lockdown.start(tracker, { leaves: lock.leaves || 0, locked: strict && !!lock.locked, onChange: saveDraftNow, strict });
+    Lockdown.start(tracker, {
+      leaves: lock.leaves || 0,
+      locked: strict && !!lock.locked,
+      awayAt: lock.awayAt || 0,
+      awayQuestion: lock.awayQuestion ?? null,
+      getQuestion: () => currentQuestionIndex + 1,
+      onChange: saveDraftNow,
+      strict
+    });
     saveDraftNow();
 
     // Khoi dong dong ho dem nguoc
@@ -592,6 +600,7 @@ function tick() {
   remindEssayPhotos();
   if (remainingSeconds <= 0) {
     clearInterval(timerInterval);
+    Lockdown.finishAway("lúc hết giờ");
     tracker.addLog("HET_GIO", "Đồng hồ về 00:00, tự động nộp bài");
     doSubmitExam();
   }
@@ -811,6 +820,7 @@ async function doSubmitExam() {
   isSubmitting = true;
   if (timerInterval) clearInterval(timerInterval);
   closeSubmitConfirm(); // het gio luc modal xac nhan dang mo
+  Lockdown.finishAway("lúc nộp bài");
 
   const btnSubmit = document.getElementById("btnSubmit");
   btnSubmit.disabled = true;
@@ -1071,6 +1081,8 @@ async function verifyUnlock() {
   const mins = Math.floor(remainingSeconds / 60), secs = remainingSeconds % 60;
   const detail = `Giám thị cho thoát khẩn cấp. Lý do: ${reason}. Đã trả lời ${getAnsweredCount()}/${answerableIndexes().length} câu, còn ${mins} phút ${secs} giây.${wrongNote}`;
 
+  const awayLog = Lockdown.awayLogPayload("lúc thoát khẩn cấp");
+  const exitLog = { time: new Date().toLocaleTimeString("vi-VN"), timestamp: new Date().toISOString(), type: "THOAT_KHAN_CAP", detail };
   try {
     // Mat khau chi server biet; dung -> server ghi su co vao exam_events
     await StudentApi.proctorExit({
@@ -1080,13 +1092,17 @@ async function verifyUnlock() {
       exam_id: currentExam.id,
       exam_title: currentExam.title,
       detail,
-      action_logs: [...tracker.getLogs(), { time: new Date().toLocaleTimeString("vi-VN"), timestamp: new Date().toISOString(), type: "THOAT_KHAN_CAP", detail }]
+      action_logs: [...tracker.getLogs(), ...(awayLog ? [awayLog] : []), exitLog]
     });
   } catch (err) {
     return showProctorError(err, "thoát khẩn cấp");
   }
 
   if (timerInterval) clearInterval(timerInterval);
+  if (awayLog) {
+    Lockdown.clearAway();
+    tracker.addLog(awayLog.type, awayLog.detail, awayLog.question_index, awayLog.selected_option);
+  }
   tracker.addLog("THOAT_KHAN_CAP", detail);
   saveDraftNow(); // giu bai lam + nhat ky de vao lam tiep ("Tiep tuc lam bai" o danh sach de)
   tracker.stop();

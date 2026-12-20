@@ -1108,11 +1108,31 @@ function renderTimeSummary(item) {
     ? '<p class="field-hint">Tính chính xác từ log chuyển câu: thời gian xem = tổng thời gian câu đó đang mở trên màn hình.</p>'
     : '<p class="field-hint">⚠️ Bài làm trước khi có log chuyển câu: chỉ <strong>ước lượng</strong> từ khoảng cách giữa các lần trả lời (không biết học sinh đang xem câu nào).</p>';
 
+  let awayHtml = "";
+  if (s.awayPeriods.length) {
+    const pct = s.totalMs > 0 ? Math.round((s.awayTotalMs / s.totalMs) * 100) : 0;
+    const pctText = s.totalMs > 0 ? ` (${pct}% giờ làm)` : "";
+    const head = s.awayEstimated
+      ? `Rời bài ${s.awayPeriods.length} lần, tổng tối đa ${formatDuration(s.awayTotalMs)}${pctText} (bài cũ: chỉ có mốc bắt đầu, tính đến thao tác kế tiếp)`
+      : `Rời bài ${s.awayPeriods.length} lần, tổng ${formatDuration(s.awayTotalMs)}${pctText}`;
+    const lines = s.awayPeriods.map((p, idx) => {
+      const parts = [];
+      if (p.question) parts.push(`câu ${p.question}`);
+      parts.push(`${formatClock(p.from - s.start)} → ${formatClock(p.to - s.start)}`);
+      parts.push(`${p.estimated ? "tối đa " : ""}${formatDuration(p.ms)}`);
+      if (p.unreturned) parts.push("chưa quay lại đến lúc kết thúc");
+      else if (p.firstAnswerAfterMs !== null) parts.push(`trả lời câu ${p.firstAnswerQuestion} sau khi quay lại ${formatDuration(p.firstAnswerAfterMs)}`);
+      return `<div class="away-detail">Lần ${idx + 1}: ${escapeHtml(parts.join(" · "))}</div>`;
+    }).join("");
+    awayHtml = `<div>⚠️ ${escapeHtml(head)}${lines}</div>`;
+  }
+
   const warnings = [];
   s.fastStreaks.forEach(f => warnings.push(`${f.count} câu liên tiếp (câu ${f.from} → ${f.to}) trả lời dưới 5 giây/câu (trung bình ${formatDuration(f.avgMs)}), không đổi đáp án.`));
   s.idleGaps.forEach(g => warnings.push(`${formatDuration(g.ms)} không có thao tác nào (từ ${formatClock(g.from - s.start)} đến ${formatClock(g.to - s.start)}${g.beforeType === "NOP_BAI" ? ", ngay trước khi nộp – có thể đang làm tự luận trên giấy" : ""}).`));
   const flagged = s.questions.filter(q => q.flagged).map(q => q.num);
   if (flagged.length) warnings.push(`Còn đánh dấu 🚩 lúc nộp: câu ${flagged.join(", ")}.`);
+  const warningHtml = [awayHtml, ...warnings.map(w => `<div>⚠️ ${escapeHtml(w)}</div>`)].filter(Boolean).join("");
 
   const partRows = s.parts.map(p => {
     const first = s.questions.find(q => q.part === p.part);
@@ -1147,7 +1167,7 @@ function renderTimeSummary(item) {
       <span>Đến lần trả lời đầu: <strong>${formatDuration(s.firstAnswerAt === null ? null : s.firstAnswerAt - s.start)}</strong></span>
       <span>Trả lời cuối → nộp: <strong>${formatDuration(s.afterLastAnswerMs)}</strong></span>
     </div>
-    ${warnings.length ? `<div class="alert-box alert-danger time-warnings">${warnings.map(w => `<div>⚠️ ${escapeHtml(w)}</div>`).join("")}</div>` : ""}
+    ${warningHtml ? `<div class="alert-box alert-danger time-warnings">${warningHtml}</div>` : ""}
     <div class="table-responsive"><table class="wrap-table time-table">
       <thead><tr><th>Phần</th><th>Dạng</th><th>Số câu</th><th>Thời gian</th><th>TB / câu</th></tr></thead>
       <tbody>${partRows}</tbody>

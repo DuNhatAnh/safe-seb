@@ -16,6 +16,14 @@ const FREE_LEAVES = 0;
 // van con sau khoang nay nen lan cham tiep theo bi bat nhu cu.
 const PIN_GRACE_MS = 8000;
 
+// 166 -> "2 phút 46 giây", 45 -> "45 giây"
+function formatAwaySeconds(secs) {
+  const total = Math.max(0, Math.round(secs));
+  if (total < 60) return `${total} giây`;
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  return (h ? `${h} giờ ` : "") + `${m} phút` + (s ? ` ${s} giây` : "");
+}
+
 const Lockdown = {
   active: false,
   leaves: 0,           // so lan roi bai (moi lan roi + quay lai = 1 lan)
@@ -57,12 +65,15 @@ const Lockdown = {
   startedAt: 0,          // luc vao bai (start)
   pinnedAt: 0,           // luc vua chuyen sang ghim (app bao "pinned" sau khi chua ghim / bi go ghim)
   shrunk: false,        // cua so bai thi bi hep di nhieu (chia doi man hinh / thu nho cua so)
-  hiddenAt: 0,          // thoi diem roi bai (tinh so giay roi bai)
+  webBlur: false,       // cua so web dang mat tieu diem (sau kiem tra 150ms)
+  awayAt: 0,            // luc bat dau roi bai (ms), 0 = dang o trong bai
+  awayQuestion: null,   // so cau (1..n) dang mo luc bat dau roi bai
+  getQuestion: null,    // ham tra ve so cau dang mo (exam.js truyen vao)
   // Loai con tro cua lan cham / bam gan nhat: "touch" (dien thoai) / "mouse" / "pen"
   lastPointer: "mouse",
 
-  // state: { leaves, locked } khoi phuc tu ban nhap; onChange: luu lai khi doi
-  start(tracker, { leaves = 0, locked = false, onChange = null, strict = false } = {}) {
+  // state: { leaves, locked, awayAt, awayQuestion } khoi phuc tu ban nhap; onChange: luu lai khi doi
+  start(tracker, { leaves = 0, locked = false, awayAt = 0, awayQuestion = null, getQuestion = null, onChange = null, strict = false } = {}) {
     this.nativeOverlay = false;
     this.nativeBlur = false;
     this.nativeSplit = false;
@@ -79,7 +90,10 @@ const Lockdown = {
       }
     } catch (e) { }
     this.shrunk = this.isShrunk();
-    this.hiddenAt = 0;
+    this.webBlur = this.env() === "WEB" && !document.hasFocus();
+    this.awayAt = Number.isFinite(Number(awayAt)) && Number(awayAt) > 0 ? Number(awayAt) : 0;
+    this.awayQuestion = Number.isInteger(awayQuestion) && awayQuestion > 0 ? awayQuestion : null;
+    this.getQuestion = typeof getQuestion === "function" ? getQuestion : null;
     this.strict = !!strict;
     this.tracker = tracker;
     this.violations = (tracker.getLogs() || []).filter(l => VIOLATION_TYPES.includes(l.type)).length;
@@ -98,6 +112,7 @@ const Lockdown = {
     this.log("MOI_TRUONG", `Môi trường thi: ${env === "SEB" ? "Safe Exam Browser" : env === "ANDROID_KIOSK" ? "Ứng dụng Android (Kiosk)" : "Trình duyệt web"}`, false);
     this.logDevice(env);
     this.logAccessibilityApps();
+    this.endAway(); // tai lai trang khi dang roi -> chot QUAY_LAI neu da quay lai
     this.enterFullscreen().then(() => this.check());
   },
 
@@ -109,12 +124,67 @@ const Lockdown = {
     if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
     this.keyboardLocked = false;
     this.locked = false;
+    this.clearAway();
+    this.webBlur = false;
+    this.getQuestion = null;
     this.onChange = null;
     this.hideShield();
   },
 
   state() {
-    return { leaves: this.leaves, locked: this.locked };
+    return { leaves: this.leaves, locked: this.locked, awayAt: this.awayAt, awayQuestion: this.awayQuestion };
+  },
+
+  isAway() {
+    return document.hidden || this.nativeBlur || this.webBlur;
+  },
+
+  // Bat dau tinh thoi gian roi bai (dang roi san thi giu moc cu)
+  beginAway() {
+    if (!this.active || this.awayAt) return;
+    this.awayAt = Date.now();
+    const q = this.getQuestion ? this.getQuestion() : null;
+    this.awayQuestion = Number.isInteger(q) && q > 0 ? q : null;
+    if (this.onChange) this.onChange();
+  },
+
+  clearAway() {
+    this.awayAt = 0;
+    this.awayQuestion = null;
+  },
+
+  // Tao du lieu log QUAY_LAI neu dang roi; tra null neu dang o trong bai
+  awayLogPayload(reason = "") {
+    if (!this.active || !this.awayAt) return null;
+    const secs = Math.max(0, Math.round((Date.now() - this.awayAt) / 1000));
+    const q = this.awayQuestion;
+    const qText = q ? (reason ? `, đang ở câu ${q}` : ` (đang ở câu ${q})`) : "";
+    const detail = reason
+      ? `Chưa quay lại bài thi đến ${reason} (rời ${formatAwaySeconds(secs)}${qText})`
+      : `Quay lại bài thi sau ${formatAwaySeconds(secs)}${qText}`;
+    return {
+      type: "QUAY_LAI",
+      detail,
+      question_index: q,
+      selected_option: secs,
+      time: new Date().toLocaleTimeString("vi-VN"),
+      timestamp: new Date().toISOString()
+    };
+  },
+
+  // Chot log QUAY_LAI va xoa moc roi bai (dung khi quay lai, hoac khi nop / het gio luc dang roi)
+  finishAway(reason = "") {
+    const entry = this.awayLogPayload(reason);
+    if (!entry) return null;
+    this.clearAway();
+    this.log(entry.type, entry.detail, false, entry.question_index, entry.selected_option);
+    return entry;
+  },
+
+  endAway() {
+    if (!this.active || !this.awayAt || this.isAway()) return;
+    this.finishAway();
+    if (this.onChange) this.onChange();
   },
 
   // Dang trong PIN_GRACE_MS dau tinh tu luc vao bai hoac luc vua ghim lai
@@ -145,13 +215,13 @@ const Lockdown = {
   },
 
   // Ghi log; violation=true -> dem vi pham. Gioi han 1 log / 2s moi loai de khong spam.
-  log(type, detail, violation = true) {
+  log(type, detail, violation = true, questionIndex = null, selectedOption = null) {
     if (!this.tracker) return;
     const now = Date.now();
     if (violation && now - (this.lastLogAt[type] || 0) < 2000) return;
     this.lastLogAt[type] = now;
     if (violation) this.violations++;
-    this.tracker.addLog(type, detail);
+    this.tracker.addLog(type, detail, questionIndex, selectedOption);
   },
 
   async enterFullscreen() {
@@ -320,12 +390,10 @@ const Lockdown = {
 
     const onVisibility = () => {
       if (document.hidden) {
-        this.hiddenAt = Date.now();
+        this.beginAway();
         this.log("ROI_MAN_HINH", "Rời khỏi tab hoặc chuyển ứng dụng khác");
       } else {
-        const secs = this.hiddenAt ? Math.round((Date.now() - this.hiddenAt) / 1000) : 0;
-        this.hiddenAt = 0;
-        this.log("QUAY_LAI", secs ? `Quay lại màn hình bài thi sau ${secs} giây` : "Quay lại màn hình bài thi", false);
+        this.endAway();
       }
       this.check();
     };
@@ -364,12 +432,21 @@ const Lockdown = {
       // Doi 1 nhip: chuyen focus vao iframe khong tinh
       setTimeout(() => {
         if (!this.active || document.hasFocus()) return;
+        this.webBlur = true;
+        this.beginAway();
         this.log("MAT_TIEU_DIEM", "Cửa sổ bài thi mất tiêu điểm (Alt+Tab, bấm ra ngoài, mở ứng dụng khác)");
         this.check();
       }, 150);
     };
 
-    const onFocus = e => { if (e.target === window) this.check(); };
+    const onFocus = e => {
+      if (e.target !== window) return;
+      if (this.env() === "WEB") {
+        this.webBlur = false;
+        this.endAway();
+      }
+      this.check();
+    };
 
     const onPointerDown = e => { this.lastPointer = e.pointerType || "mouse"; };
 
@@ -395,9 +472,11 @@ const Lockdown = {
         this.log("CUA_SO_NOI", "Có bong bóng chat / cửa sổ nổi của ứng dụng khác trên màn hình bài thi");
       } else if (type === "blur") {
         this.nativeBlur = true;
+        this.beginAway();
         this.log("MAT_TIEU_DIEM", "Màn hình bài thi mất tiêu điểm: bấm vào bong bóng chat / thanh thông báo / cửa sổ ứng dụng khác");
       } else if (type === "focus") {
         this.nativeBlur = false;
+        this.endAway();
       } else if (type === "pinned") {
         // App chi bao "pinned" khi vua chuyen sang ghim -> thong bao ghim cua Android sap hien
         this.pinnedAt = Date.now();

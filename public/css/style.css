@@ -548,7 +548,8 @@ textarea.form-control {
 /* Admin: tong hop thoi gian lam bai */
 .time-totals { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 6px 0 10px; font-size: 0.9rem; }
 .time-warnings { margin-bottom: 10px; font-size: 0.85rem; }
-.time-warnings div + div { margin-top: 4px; }
+.time-warnings > div + div { margin-top: 4px; }
+.away-detail { margin: 3px 0 0 1.35em; font-size: 0.82rem; opacity: 0.92; }
 .time-table { font-size: 0.85rem; }
 .time-table td, .time-table th { padding: 6px 8px; }
 .time-table tr.row-fast td { background: #fef2f2; }

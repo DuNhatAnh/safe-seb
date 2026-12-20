@@ -102,3 +102,108 @@ test("formatDuration: giây có phẩy, phút + giây, giờ", () => {
   assert.equal(formatDuration(3_725_000), "1 giờ 2 phút 5 giây");
   assert.equal(formatDuration(null), "--");
 });
+
+test("rời bài 1 lần (có QUAY_LAI): tính đúng câu, thời gian rời và thời gian trả lời sau khi quay lại", () => {
+  const logs = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(10, "CHUYEN_CAU", "", 1, 2),
+    log(20, "MAT_TIEU_DIEM", "Màn hình bài thi mất tiêu điểm"),
+    log(186, "QUAY_LAI", "Quay lại bài thi sau 2 phút 46 giây (đang ở câu 2)", 2, 166),
+    log(227, "CHON_DAP_AN", "Câu 2: chọn A", 2, 0),
+    log(240, "NOP_BAI", "Gửi bài")
+  ];
+  const s = summarizeAttempt(logs, [single(), single()]);
+  assert.equal(s.awayEstimated, false);
+  assert.equal(s.awayTotalMs, 166_000);
+  assert.equal(s.awayPeriods.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(s.awayPeriods[0])), {
+    from: Date.parse(at(20)),
+    to: Date.parse(at(186)),
+    ms: 166_000,
+    question: 2,
+    estimated: false,
+    unreturned: false,
+    firstAnswerAfterMs: 41_000,
+    firstAnswerQuestion: 2
+  });
+});
+
+test("nhiều lần rời + lần rời bị lược MAT_TIEU_DIEM (dưới 2 giây): vẫn đủ số lần và tổng thời gian", () => {
+  const logs = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    { ...log(10, "MAT_TIEU_DIEM"), timestamp: new Date(T0 + 10_000).toISOString() },
+    { ...log(10, "QUAY_LAI", "Quay lại bài thi sau 1 giây (đang ở câu 1)", 1, 1), timestamp: new Date(T0 + 10_500).toISOString() },
+    // Lan 2 bat dau luc 10.8s (duoi 2s -> bi luoc MAT_TIEU_DIEM), quay lai luc 11.4s (lam tron 1s)
+    { ...log(11, "QUAY_LAI", "Quay lại bài thi sau 1 giây (đang ở câu 1)", 1, 1), timestamp: new Date(T0 + 11_400).toISOString() },
+    log(50, "MAT_TIEU_DIEM"),
+    log(80, "QUAY_LAI", "Quay lại bài thi sau 30 giây (đang ở câu 1)", 1, 30),
+    log(100, "NOP_BAI")
+  ];
+  const s = summarizeAttempt(logs, [single()]);
+  assert.equal(s.awayPeriods.length, 3);
+  assert.equal(s.awayTotalMs, 500 + 900 + 30_000);
+});
+
+test("các khoảng rời bài chồng nhau được gộp lại, không cộng trùng thời gian", () => {
+  const logs = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(10, "MAT_TIEU_DIEM"),
+    log(15, "ROI_MAN_HINH"),
+    log(30, "QUAY_LAI", "Quay lại bài thi sau 20 giây (đang ở câu 1)", 1, 20),
+    // Gia su them 1 QUAY_LAI khac chong lan vao khoang [20, 35]
+    log(35, "QUAY_LAI", "Quay lại bài thi sau 15 giây (đang ở câu 1)", 1, 15),
+    log(50, "NOP_BAI")
+  ];
+  const s = summarizeAttempt(logs, [single()]);
+  assert.equal(s.awayPeriods.length, 1);
+  assert.equal(s.awayTotalMs, 25_000);
+  assert.equal(s.awayPeriods[0].from, Date.parse(at(10)));
+  assert.equal(s.awayPeriods[0].to, Date.parse(at(35)));
+});
+
+test("bài cũ (không có QUAY_LAI): gộp các MAT_TIEU_DIEM liên tiếp, tính tối đa đến thao tác kế tiếp", () => {
+  // Kieu bai #34/#35: nhieu blur lien tiep roi moi chon dap an
+  const logs = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(10, "CHUYEN_CAU", "", 1, 2),
+    log(20, "MAT_TIEU_DIEM"),
+    log(25, "MAT_TIEU_DIEM"),
+    log(32, "MAT_MANG"), // log mang khong phai thao tac quay lai
+    log(65, "CHON_DAP_AN", "Câu 2: chọn C", 2, 2),
+    log(100, "NOP_BAI")
+  ];
+  const s = summarizeAttempt(logs, [single(), single()]);
+  assert.equal(s.awayEstimated, true);
+  assert.equal(s.awayPeriods.length, 1);
+  assert.equal(s.awayPeriods[0].estimated, true);
+  assert.equal(s.awayPeriods[0].question, 2);
+  assert.equal(s.awayPeriods[0].from, Date.parse(at(20)));
+  assert.equal(s.awayPeriods[0].to, Date.parse(at(65)));
+  assert.equal(s.awayTotalMs, 45_000);
+});
+
+test("chưa quay lại đến lúc nộp (mới & cũ): ghi nhận khoảng rời kết thúc ở lúc nộp", () => {
+  const logsNew = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(30, "MAT_TIEU_DIEM"),
+    log(90, "QUAY_LAI", "Chưa quay lại bài thi đến lúc nộp bài (rời 1 phút, đang ở câu 1)", 1, 60),
+    log(90, "NOP_BAI")
+  ];
+  const sNew = summarizeAttempt(logsNew, [single()]);
+  assert.equal(sNew.awayPeriods.length, 1);
+  assert.equal(sNew.awayPeriods[0].unreturned, true);
+  assert.equal(sNew.awayPeriods[0].estimated, false);
+  assert.equal(sNew.awayPeriods[0].firstAnswerAfterMs, null);
+  assert.equal(sNew.awayTotalMs, 60_000);
+
+  const logsOld = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(30, "MAT_TIEU_DIEM"),
+    log(90, "NOP_BAI")
+  ];
+  const sOld = summarizeAttempt(logsOld, [single()]);
+  assert.equal(sOld.awayPeriods.length, 1);
+  assert.equal(sOld.awayPeriods[0].unreturned, true);
+  assert.equal(sOld.awayPeriods[0].estimated, true);
+  assert.equal(sOld.awayTotalMs, 60_000);
+});
