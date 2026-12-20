@@ -861,6 +861,7 @@ async function doSubmitExam() {
   // Trang tong ket: ve trang chu / xem lich su (+ "Thoat Safe Exam Browser" neu dang chay trong SEB).
   lastSebQuitUrl = result.seb_quit_url || null;
   document.getElementById("btnSebQuit").style.display = lastSebQuitUrl ? "" : "none";
+  document.getElementById("resultTapHint").style.display = lastSebQuitUrl ? "none" : "";
   const inApp = !!(window.KioskBridge && typeof window.KioskBridge.unlock === "function");
   if (inApp) window.KioskBridge.unlock();
   document.getElementById("resultUnpinNote").style.display = inApp ? "" : "none";

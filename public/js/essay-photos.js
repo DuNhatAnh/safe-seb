@@ -13,6 +13,8 @@ const ESSAY_IMAGE_QUALITY = 0.8;
 let essayReminderShown = false;
 let lastEssayResultId = null;           // bai vua nop (nut "Nop anh tu luan" o trang tong ket)
 let essayResultTimer = null;
+const ESSAY_TAP_GRACE_MS = 600;         // vua hien: bo qua cham (bam dup nut truoc do) de khong tat mat thong bao
+let essayNoticeShownAt = 0;
 const essayModalState = { resultId: null, title: "", detail: null, timer: null, busy: false };
 
 // "09:25"
@@ -34,7 +36,35 @@ function examPhotoDeadline() {
   return new Date(Date.now() + ESSAY_PHOTO_MINUTES * 60000);
 }
 
+// ------------------------------------------------------------ Cham cho bat ky de an (dien thoai: nut dong co the nam ngoai man hinh)
+function markEssayNoticeShown() {
+  essayNoticeShownAt = performance.now();
+}
+
+// Cham vao nut / o nhap thi de nut do tu xu ly
+function isDismissTap(event) {
+  return performance.now() - essayNoticeShownAt >= ESSAY_TAP_GRACE_MS && !event.target.closest("button, a, input, label");
+}
+
+function dismissEssayWarning(event) {
+  if (isDismissTap(event)) closeModal("essayStartModal");
+}
+
+// Trang tong ket: ve trang chu, the de van co nut "Nop anh" khi con han.
+// Trong SEB thi giu: nut "Thoat Safe Exam Browser" chi co o trang nay, cham nham la mat
+function dismissResultPage(event) {
+  if (isDismissTap(event) && !lastSebQuitUrl) backToList();
+}
+
+// Khung chup anh: chi vung toi ben ngoai (cham truot trong khung khong mat khung); dang gui anh thi giu
+function dismissEssayModal(event) {
+  if (event.target !== event.currentTarget || essayModalState.busy || !isDismissTap(event)) return;
+  closeEssayModal();
+  if (document.getElementById("viewLockScreen").style.display !== "none" && !lastSebQuitUrl) backToList();
+}
+
 function showEssayWarning(title, text) {
+  markEssayNoticeShown();
   document.getElementById("essayStartTitle").textContent = title;
   document.getElementById("essayStartText").textContent = text;
   document.getElementById("essayStartModal").style.display = "flex";
@@ -78,6 +108,7 @@ function stopEssayResultCountdown() {
 
 // Hop do "CHUA XONG! Chup anh" + dem nguoc han nop anh (lay han tu server, mat mang thi tinh tren may)
 async function showEssayResultBox(result) {
+  markEssayNoticeShown();
   stopEssayResultCountdown();
   closeModal("essayStartModal"); // het gio tu nop luc modal nhac 10 phut dang mo: khong che trang tong ket
   const box = document.getElementById("essayResultBox");
@@ -144,6 +175,7 @@ async function openEssayModal(resultId, title = "") {
   document.getElementById("essayFileInput").disabled = true;
   document.getElementById("btnEssayComplete").disabled = true;
   setEssayError("");
+  markEssayNoticeShown();
   document.getElementById("essayModal").style.display = "flex";
   try {
     essayModalState.detail = await StudentApi.essayPhotos(resultId, currentStudent);

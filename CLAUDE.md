@@ -74,3 +74,4 @@ Cập nhật bảng này mỗi khi sửa lỗi người dùng báo.
 | Tải toàn bộ danh sách | 1 | R6 (phòng ngừa) |
 | Tăng phiên bản cho từng PR (quá nhiều bản) | 1 | R7 — gom vào mục "Chưa phát hành" |
 | Báo nhầm `CUA_SO_NOI` ở giây 4–6 (thông báo ghim của Android), che bài + tính rời bài | 1 | v1.14: bỏ qua 8 giây đầu / sau khi ghim (`PIN_GRACE_MS`), có test e2e |
+| Thông báo / trang tổng kết tự luận che hết màn hình điện thoại, nút thoát nằm ngoài tầm nhìn | 1 | Chạm chỗ bất kỳ là ẩn, có test e2e màn hình 360×640 |

@@ -21,6 +21,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- Sửa: thông báo tự luận che hết màn hình điện thoại, không thấy nút thoát. Nay **chạm chỗ bất kỳ là ẩn** (khung chụp ảnh: chạm ra ngoài khung); vẫn nộp ảnh được từ thẻ đề khi còn hạn.
 - Tự luận: thời gian chụp và nộp ảnh sau khi nộp bài tăng **từ 7 lên 10 phút**.
 - Bảo mật: server lấy tên học sinh từ phiên đăng nhập, không xem / nộp bài thay người khác được. Phiên hết hạn giữa lúc thi → đăng nhập lại ngay trong trang, bài vẫn giữ.
 - **Học sinh đăng nhập bằng tên + mật khẩu** (admin cấp ở trang Học sinh). Sai 5 lần tạm khoá 5 phút.

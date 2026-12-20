@@ -100,9 +100,10 @@
   </div>
 
   <!-- Man hinh 3: Trang tong ket sau khi nop bai (khong hien dap an tung cau) -->
-  <div id="viewLockScreen" class="overlay" style="display: none;">
+  <div id="viewLockScreen" class="overlay" style="display: none;" onclick="dismissResultPage(event)">
     <div class="lock-screen result-page">
       <div class="lock-title">ĐÃ NỘP BÀI THÀNH CÔNG</div>
+      <p id="resultTapHint" class="field-hint">Chạm chỗ bất kỳ để về trang chủ</p>
       <p id="resultExamTitle" class="result-exam-title"></p>
       <p id="resultStudent" class="field-hint"></p>
       <div id="finalScore" class="score-display">--</div>
@@ -164,7 +165,7 @@
   </div>
 
   <!-- Canh bao de co tu luan: luc vao de va khi con 10 phut (modal trong trang, duoi man che roi bai 105) -->
-  <div id="essayStartModal" class="overlay" style="display: none; z-index: 104;" role="alertdialog" aria-modal="true" aria-labelledby="essayStartTitle">
+  <div id="essayStartModal" class="overlay" style="display: none; z-index: 104;" role="alertdialog" aria-modal="true" aria-labelledby="essayStartTitle" onclick="dismissEssayWarning(event)">
     <div class="lock-screen notice-danger" style="max-width: 440px; text-align: left;">
       <h3 id="essayStartTitle" style="margin-bottom: 12px;">⚠ Đề có tự luận</h3>
       <p id="essayStartText" style="margin-bottom: 20px; line-height: 1.55;"></p>
@@ -211,7 +212,7 @@
   </div>
 
   <!-- Nop anh bai tu luan (sau khi nop bai, ngoai bai thi): toi da 3 anh roi bam "Hoan thanh tu luan" -->
-  <div id="essayModal" class="overlay" style="display: none; z-index: 130;" role="dialog" aria-modal="true" aria-labelledby="essayModalTitle">
+  <div id="essayModal" class="overlay" style="display: none; z-index: 130;" role="dialog" aria-modal="true" aria-labelledby="essayModalTitle" onclick="dismissEssayModal(event)">
     <div class="lock-screen modal-wide essay-modal">
       <div class="modal-head">
         <h3 id="essayModalTitle">📷 Ảnh bài tự luận</h3>

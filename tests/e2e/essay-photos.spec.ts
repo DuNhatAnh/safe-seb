@@ -195,3 +195,81 @@ test("còn 10 phút: nhắc lại phải chừa thời gian chụp ảnh (1 lầ
   await page.clock.fastForward("01:00");
   await expect(warn).toBeHidden(); // khong nhac lai
 });
+
+test("điện thoại: chạm chỗ bất kỳ là ẩn cảnh báo / trang tổng kết / khung chụp ảnh, vẫn nộp ảnh lại được từ thẻ đề", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true })).newPage();
+  failOnNativeDialog(page);
+  await loginStudent(page, "hs_cham_an");
+  await page.removeLocatorHandler(page.locator("#essayStartModal"));
+  await page.getByRole("button", { name: "Vào làm bài" }).click();
+
+  // Canh bao luc vao de: cham vao chu cung dong, van dang trong bai thi
+  const warn = page.locator("#essayStartModal");
+  await expect(warn).toBeVisible();
+  await page.waitForTimeout(700); // 0,6 giay dau bo qua cham (bam dup)
+  await page.locator("#essayStartText").tap();
+  await expect(warn).toBeHidden();
+  await expect(page.locator("#viewExamPlay")).toBeVisible();
+
+  await answerAllAndSubmit(page);
+  const result = page.locator("#viewLockScreen");
+  // Cham ngay khi vua hien (bam dup nut Nop bai): khong duoc tat mat thong bao
+  await page.evaluate(() => {
+    (window as unknown as { showEssayResultBox(r: null): void }).showEssayResultBox(null);
+    document.getElementById("resultTable")!.click();
+  });
+  await expect(result).toBeVisible();
+
+  // Cham vao noi dung trang tong ket -> ve trang chu, the de van nhac nop anh
+  await page.waitForTimeout(700);
+  await page.locator("#resultTable").tap();
+  await expect(result).toBeHidden();
+  const card = page.locator(".exam-card", { hasText: FULL_EXAM.title });
+  await expect(card).toContainText("Chưa nộp ảnh tự luận");
+
+  // Khung chup anh: cham ben trong khong dong, cham vung toi ben ngoai thi dong
+  await card.getByRole("button", { name: "📷 Nộp ảnh" }).tap();
+  const modal = page.locator("#essayModal");
+  await expect(page.locator("#essayFileInput")).toBeEnabled();
+  await page.waitForTimeout(700);
+  await page.locator("#essayPhotoGrid").tap();
+  await expect(modal).toBeVisible();
+  await page.touchscreen.tap(180, 8);
+  await expect(modal).toBeHidden();
+  await expect(card.getByRole("button", { name: "📷 Nộp ảnh" })).toBeVisible();
+});
+
+test("mở khung chụp ảnh từ trang tổng kết: chạm ra ngoài là ẩn hết, về trang chủ", async ({ page }) => {
+  failOnNativeDialog(page);
+  await loginStudent(page, "hs_an_het");
+  await page.getByRole("button", { name: "Vào làm bài" }).click();
+  await answerAllAndSubmit(page);
+  await page.locator("#btnEssayAfterSubmit").click();
+  await expect(page.locator("#essayFileInput")).toBeEnabled();
+  await page.waitForTimeout(700);
+  await page.mouse.click(8, 8);
+  await expect(page.locator("#essayModal")).toBeHidden();
+  await expect(page.locator("#viewLockScreen")).toBeHidden();
+  await expect(page.locator(".exam-card")).toContainText("Chưa nộp ảnh tự luận");
+});
+
+test("trong Safe Exam Browser: chạm trang tổng kết không làm mất nút Thoát SEB", async ({ page }) => {
+  await page.route("**/api/submit", async route => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, json: { ...(await res.json()), seb_quit_url: `${APP_URL}/seb-quit.html` } });
+  });
+  await loginStudent(page, "hs_seb_cham");
+  await page.getByRole("button", { name: "Vào làm bài" }).click();
+  await answerAllAndSubmit(page);
+  await expect(page.locator("#resultTapHint")).toBeHidden();
+  await page.waitForTimeout(700);
+  await page.locator("#resultTable").click();
+  await expect(page.locator("#btnSebQuit")).toBeVisible();
+  // Khung chup anh: cham ngoai chi dong khung, van con trang tong ket
+  await page.locator("#btnEssayAfterSubmit").click();
+  await expect(page.locator("#essayFileInput")).toBeEnabled();
+  await page.waitForTimeout(700);
+  await page.mouse.click(8, 8);
+  await expect(page.locator("#essayModal")).toBeHidden();
+  await expect(page.locator("#btnSebQuit")).toBeVisible();
+});
