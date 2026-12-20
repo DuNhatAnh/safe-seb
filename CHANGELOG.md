@@ -21,6 +21,7 @@ Hiện ở cuối mọi trang ("Phiên bản 1.1 · mã commit"), trong app Andr
 
 ## Chưa phát hành
 
+- Sửa: thời gian rời bài của bài cũ bị tính dư (nay dừng ở lúc chạm lại vào bài thi); hai lần rời sát nhau không còn bị gộp thành một.
 - Nhật ký & thống kê thời gian rời bài: ghi nhận `QUAY_LAI` kèm câu đang mở và số giây đã rời (khi `blur` hoặc ẩn trang kết thúc, giữ mốc qua tải lại trang, chốt nếu nộp / hết giờ / thoát khẩn cấp lúc đang rời); trang admin hiện số lần rời, tổng thời gian (% giờ làm) và từng lần (bài cũ ghi rõ tối đa).
 - Sửa: thông báo tự luận che hết màn hình điện thoại, không thấy nút thoát. Nay **chạm chỗ bất kỳ là ẩn** (khung chụp ảnh: chạm ra ngoài khung); vẫn nộp ảnh được từ thẻ đề khi còn hạn.
 - Tự luận: thời gian chụp và nộp ảnh sau khi nộp bài tăng **từ 7 lên 10 phút**.

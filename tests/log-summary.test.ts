@@ -207,3 +207,56 @@ test("chưa quay lại đến lúc nộp (mới & cũ): ghi nhận khoảng rờ
   assert.equal(sOld.awayPeriods[0].estimated, true);
   assert.equal(sOld.awayTotalMs, 60_000);
 });
+
+test("bài cũ: CUA_SO_NOI (chạm lại vào bài thi) kết thúc lần rời, không tính dồn đến lúc trả lời (mốc thật bài #35)", () => {
+  const m = (min: number, sec: number) => min * 60 + sec;
+  const logs = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(m(9, 25), "CHUYEN_CAU", "", 13, 14),
+    log(m(14, 54), "MAT_TIEU_DIEM"),
+    log(m(18, 16), "CUA_SO_NOI"), log(m(18, 20), "CUA_SO_NOI"), log(m(18, 22), "CUA_SO_NOI"),
+    log(m(18, 26), "CHON_DAP_AN", "Câu 14: ý d chọn Đúng", 14, 1),
+    log(m(26, 52), "CHUYEN_CAU", "", 18, 19),
+    log(m(27, 45), "MAT_TIEU_DIEM"),
+    log(m(34, 23), "CUA_SO_NOI"),
+    log(m(35, 24), "NHAP_DAP_AN", "Câu 19", 19),
+    log(m(35, 24), "CHUYEN_CAU", "", 19, 20),
+    log(m(38, 36), "MAT_TIEU_DIEM"),
+    log(m(42, 1), "CUA_SO_NOI"),
+    log(m(42, 1), "MAT_TIEU_DIEM"), // vua cham lai thi mat tieu diem lan nua -> lan roi thu 4
+    log(m(43, 48), "NHAP_DAP_AN", "Câu 20", 20),
+    log(m(51, 27), "NOP_BAI")
+  ];
+  const s = summarizeAttempt(logs, Array.from({ length: 21 }, () => single()));
+  assert.equal(s.awayEstimated, true);
+  assert.deepEqual(Array.from(s.awayPeriods as { question: number; ms: number }[], p => [p.question, p.ms / 1000]),
+    [[14, m(3, 22)], [19, m(6, 38)], [20, m(3, 25)], [20, m(1, 47)]]);
+});
+
+test("bài mới: CUA_SO_NOI trước QUAY_LAI không làm tách / sai lần rời chính xác", () => {
+  const logs = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(20, "MAT_TIEU_DIEM"),
+    log(200, "CUA_SO_NOI"),
+    log(203, "QUAY_LAI", "Quay lại bài thi sau 3 phút 3 giây (đang ở câu 1)", 1, 183),
+    log(300, "NOP_BAI")
+  ];
+  const s = summarizeAttempt(logs, [single()]);
+  assert.equal(s.awayPeriods.length, 1);
+  assert.equal(s.awayEstimated, false);
+  assert.equal(s.awayTotalMs, 183_000);
+});
+
+test("đóng rồi mở lại bong bóng dưới nửa giây, lần sau rời lâu: vẫn là 2 lần rời", () => {
+  const logs = [
+    log(0, "BAT_DAU"), log(0, "CHON_DE"),
+    log(10, "MAT_TIEU_DIEM"),
+    log(10.8, "QUAY_LAI", "Quay lại bài thi sau 1 giây (đang ở câu 1)", 1, 1),
+    // Roi lai luc 11.0s (MAT_TIEU_DIEM bi luoc), quay lai sau 180.6s -> ghi tron 181 giay
+    log(191.6, "QUAY_LAI", "Quay lại bài thi sau 3 phút 1 giây (đang ở câu 1)", 1, 181),
+    log(300, "NOP_BAI")
+  ];
+  const s = summarizeAttempt(logs, [single()]);
+  assert.equal(s.awayPeriods.length, 2);
+  assert.equal(s.awayTotalMs, 800 + 180_800);
+});

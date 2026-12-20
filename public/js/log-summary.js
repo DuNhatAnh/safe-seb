@@ -14,7 +14,10 @@ const SUMMARY_FAST_STREAK = 5;         // so cau lien tiep rat nhanh, khong doi 
 const ANSWER_LOG_TYPES = ["CHON_DAP_AN", "NHAP_DAP_AN"];
 const CHANGE_MARKERS = ["(đổi từ", "(trước:"];
 const AWAY_START_TYPES = ["MAT_TIEU_DIEM", "ROI_MAN_HINH"];
-const AWAY_ACTION_TYPES = ["CHON_DAP_AN", "NHAP_DAP_AN", "CHUYEN_CAU", "DANH_DAU", "BO_DANH_DAU", "KHOI_PHUC"];
+// Bai cu chua co QUAY_LAI: lan roi ket thuc o thao tac dau tien tren bai thi. CUA_SO_NOI cung la thao tac:
+// app chi ghi khi hoc sinh da cham lai vao bai thi (bai #35). Bai moi: QUAY_LAI den sau se ghi de uoc luong nay.
+const AWAY_ACTION_TYPES = ["CHON_DAP_AN", "NHAP_DAP_AN", "CHUYEN_CAU", "DANH_DAU", "BO_DANH_DAU", "KHOI_PHUC", "CUA_SO_NOI"];
+const AWAY_ROUNDING_MS = 1000; // QUAY_LAI ghi so giay lam tron -> moc bat dau tinh nguoc co the lech
 const AWAY_FINISH_TYPES = ["NOP_BAI", "HET_GIO", "THOAT_KHAN_CAP"];
 
 function summaryTime(log) {
@@ -125,8 +128,8 @@ function summarizeAttempt(logs, answers) {
       } else if (hasSecs) {
         const secs = Math.max(0, Number(log.selected_option));
         let from = Math.max(result.start, t - secs * 1000);
-        // Hai lan roi < 2s: lan 2 bi luoc MAT_TIEU_DIEM, tranh giao nhau gia do lam tron giay
-        if (lastReturnTime !== null && t - lastReturnTime < 2000 && from <= lastReturnTime) from = lastReturnTime;
+        // Lan roi bi luoc MAT_TIEU_DIEM (< 2s sau lan truoc): tranh giao nhau gia do lam tron giay
+        if (lastReturnTime !== null && from < lastReturnTime && lastReturnTime - from <= AWAY_ROUNDING_MS) from = lastReturnTime;
         rawAway.push({ from, to: t, question: q, estimated: false, unreturned });
         lastReturnTime = t;
       }
